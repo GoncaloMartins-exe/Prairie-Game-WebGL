@@ -3,8 +3,9 @@
 ## Group T0xG0y
 | Name             | Number    | E-Mail             |
 | ---------------- | --------- | ------------------ |
-| John Doe         | 201901010 | ...                |
-| Jane Doe         | 201901011 | ...                |
+| Gonçalo Martins     | 202306967 | up202306967@up.pt  |
+| Guilherme Sá        | 202409670 | up202409670@up.pt  |
+| Henrique Vilarinho  | 202307037 | up202307037@up.pt  |
 
 ----
 
