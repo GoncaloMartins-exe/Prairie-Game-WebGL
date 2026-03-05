@@ -15,6 +15,7 @@ export class MyTangram extends CGFobject{
         this.PinkTriangle = new MyTriangle (this.scene);
         this.OrangeTriangle = new MyTriangleBig (this.scene);
         this.RedTriangle = new MyTriangleSmall(this.scene);
+        this.GreenDiamond = new MyDiamond(this.scene);
     }
 
     display(){
@@ -51,6 +52,15 @@ export class MyTangram extends CGFobject{
         this.scene.translate(-Math.sqrt(8) + 2, Math.sqrt(8) + 2, 0);
         this.scene.rotate(Math.PI / 4*2, 0, 0, 1);
         this.RedTriangle.display();
+
+        this.scene.popMatrix();
+
+        //Green______________________________________
+        this.scene.pushMatrix();
+
+        this.scene.translate(-Math.sqrt(8) + Math.sqrt(2), (2 - Math.sqrt(2)) - 1, 0);
+        this.scene.rotate(0, 0, 0, 1);
+        this.GreenDiamond.display();
 
         this.scene.popMatrix();
     }
