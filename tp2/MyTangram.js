@@ -2,6 +2,7 @@ import {CGFobject} from '../lib/CGF.js';
 import {MyDiamond} from './MyDiamond.js';
 import {MyTriangle} from './MyTriangle.js';
 import { MyTriangleBig } from './MyTriangleBig.js';
+import { MyTriangleSmall } from './MyTriangleSmall.js';
 
 /**
  * MyTangram
@@ -13,6 +14,7 @@ export class MyTangram extends CGFobject{
         super(scene);
         this.PinkTriangle = new MyTriangle (this.scene);
         this.OrangeTriangle = new MyTriangleBig (this.scene);
+        this.RedTriangle = new MyTriangleSmall(this.scene);
     }
 
     display(){
@@ -43,6 +45,14 @@ export class MyTangram extends CGFobject{
 
         this.scene.popMatrix();
 
+        //Red_______________________________________
+        this.scene.pushMatrix();
+
+        this.scene.translate(-Math.sqrt(8) + 2, Math.sqrt(8) + 2, 0);
+        this.scene.rotate(Math.PI / 4*2, 0, 0, 1);
+        this.RedTriangle.display();
+
+        this.scene.popMatrix();
     }
 }
 
