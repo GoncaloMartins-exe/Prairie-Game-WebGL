@@ -18,6 +18,7 @@ export class MyTangram extends CGFobject{
         this.RedTriangle = new MyTriangleSmall(this.scene);
         this.GreenDiamond = new MyDiamond(this.scene);
         this.YellowParallelogram = new MyParallelogram(this.scene);
+        this.PurpleTriangle = new MyTriangleSmall(this.scene);
     }
 
     display(){
@@ -73,6 +74,15 @@ export class MyTangram extends CGFobject{
         this.scene.translate(2*Math.sqrt(2)-2, -(Math.sqrt(8)-2 + Math.sqrt(2)), 0);
         this.scene.rotate((Math.PI / 4*3), 0, 0, 1);
         this.YellowParallelogram.display();
+
+        this.scene.popMatrix();
+
+        //Purple______________________________________
+        this.scene.pushMatrix();
+
+        this.scene.translate(Math.sqrt(8)-Math.sqrt(2)-(Math.sqrt(2)/2), -Math.sqrt(2)-(Math.sqrt(2)/2), 0);
+        this.scene.rotate((Math.PI / 4)*5, 0, 0, 1);
+        this.PurpleTriangle.display();
 
         this.scene.popMatrix();
     }
