@@ -22,6 +22,14 @@ export class MyTangram extends CGFobject{
     }
 
     display(){
+        // MATRIZ TRANSLATION (2,2,0)
+        // var m = [
+        //     1.0, 0.0, 0.0, 0.0,
+        //     0.0, 1.0, 0.0, 0.0,
+        //     0.0, 0.0, 1.0, 0.0,
+        //     2.0, 2.0, 0.0, 1.0,
+        // ];
+
         //Pink______________________________________
         this.scene.pushMatrix();
 
