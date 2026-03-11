@@ -12,4 +12,4 @@ ScreenShots
 
 ![Tangram](screenshots/cg-t01g02-tp2-1.png)
 ![Cube](screenshots/cg-t01g02-tp2-2.png)
-![CubeQuad](screenshots/cg-t01g02-tp2-1.png)
+![CubeQuad](screenshots/cg-t01g02-tp2-3.png)
