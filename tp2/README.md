@@ -5,6 +5,7 @@
 ## TP 2 Notes
 
 1 - We add some difficulties finding the alignments for some points of the tangram.
+
 2 - Had a bit of doubt about the meaning of "top left vertex of cube being in the origin"
 
 ScreenShots
