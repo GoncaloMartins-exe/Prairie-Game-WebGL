@@ -38,7 +38,7 @@ export class MyScene extends CGFscene {
     this.triangleSmall = new MyTriangleSmall(this);
     this.triangleBig = new MyTriangleBig(this);
     this.tangram = new MyTangram(this);
-    this.unitCube = new MyUnitCube(this)
+    this.unitCube = new MyUnitCube(this);
     this.unitCubeQuad = new MyUnitCubeQuad(this);
 
     //Objects connected to MyInterface
