@@ -24,6 +24,8 @@ export class MyInterface extends CGFinterface {
 
         //Dropdown for textures
         this.gui.add(this.scene, 'selectedTexture', this.scene.textureIds).name('Selected Texture').onChange(this.scene.updateAppliedTexture.bind(this.scene));
+        //Dropdown for objects
+        this.gui.add(this.scene, 'selectedObject', this.scene.objectIds).name('Selected Object').onChange(this.scene.updateSelectedObject.bind(this.scene));
         //Dropdown for wrapping (S)
         this.gui.add(this.scene, 'wrapS', this.scene.wrappingS).name('Wrap S').onChange(this.scene.updateTextureWrapping.bind(this.scene));
         this.gui.add(this.scene, 'wrapT', this.scene.wrappingT).name('Wrap T').onChange(this.scene.updateTextureWrapping.bind(this.scene));

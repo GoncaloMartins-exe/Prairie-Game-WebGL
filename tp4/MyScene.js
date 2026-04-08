@@ -1,6 +1,7 @@
 import { CGFscene, CGFcamera, CGFaxis, CGFappearance, CGFtexture } from "../lib/CGF.js";
 import { MyQuad } from "./MyQuad.js";
 import { MyTangram } from "./MyTangram.js";
+import { MyUnitCubeQuad } from "./MyUnitCubeQuad.js"
 
 /**
  * MyScene
@@ -25,10 +26,43 @@ export class MyScene extends CGFscene {
         this.gl.depthFunc(this.gl.LEQUAL);
         this.enableTextures(true);
 
+        //Initialize Materials for Cube
+        this.materials = [];
+
+        for (let i = 0; i < 4; i++) {
+            let mat = new CGFappearance(this);
+            mat.setAmbient(0.1, 0.1, 0.1, 1);
+            mat.setDiffuse(0.9, 0.9, 0.9, 1);
+            mat.setSpecular(0.1, 0.1, 0.1, 1);
+            mat.setShininess(10.0);
+            mat.loadTexture(`images/mineSide.png`);
+
+            this.materials.push(mat);
+        }
+
+        let mat = new CGFappearance(this);
+        mat.setAmbient(0.1, 0.1, 0.1, 1);
+        mat.setDiffuse(0.9, 0.9, 0.9, 1);
+        mat.setSpecular(0.1, 0.1, 0.1, 1);
+        mat.setShininess(10.0);
+        mat.loadTexture(`images/mineTop.png`);
+
+        this.materials.push(mat);
+
+        mat = new CGFappearance(this);
+        mat.setAmbient(0.1, 0.1, 0.1, 1);
+        mat.setDiffuse(0.9, 0.9, 0.9, 1);
+        mat.setSpecular(0.1, 0.1, 0.1, 1);
+        mat.setShininess(10.0);
+        mat.loadTexture(`images/mineBottom.png`);
+
+        this.materials.push(mat);
+
         //Initialize scene objects
         this.axis = new CGFaxis(this);
         this.quad = new MyQuad(this);
         this.tangram = new MyTangram(this);
+        this.cube = new MyUnitCubeQuad(this, this.materials)
 
         //------ Applied Material
         this.quadMaterial = new CGFappearance(this);
@@ -50,15 +84,18 @@ export class MyScene extends CGFscene {
         //-------Objects connected to MyInterface
         this.displayAxis = true;
         this.scaleFactor = 5;
-        this.selectedTexture = -1;        
+        this.selectedTexture = -1;
+        this.selectedObject = 0;        
         this.wrapS = 0;
         this.wrapT = 0;
 
         this.textures = [this.texture1, this.texture2, this.texture3, this.texture4];
+        this.objects = [this.quad, this.tangram, this.cube];
         this.texCoords = [0.0, 1.0, 1.0, 1.0, 0.0, 0.0, 1.0, 0.0];
         this.wrappingMethods = ['REPEAT', 'CLAMP_TO_EDGE', 'MIRRORED_REPEAT'];
 
         this.textureIds = { 'Board': 0, 'Floor': 1, 'Window': 2, 'Tangram': 3};
+        this.objectIds = {'Quad': 0, 'Tangram': 1, 'Cube': 2};
         this.wrappingS = { 'Repeat': 0, 'Clamp to edge': 1, 'Mirrored repeat': 2 };
         this.wrappingT = { 'Repeat': 0, 'Clamp to edge': 1, 'Mirrored repeat': 2 };
 
@@ -86,6 +123,11 @@ export class MyScene extends CGFscene {
     //Function that resets selected texture in quadMaterial
     updateAppliedTexture() {
         this.quadMaterial.setTexture(this.textures[this.selectedTexture]);
+    }
+
+    updateSelectedObject() {
+        // nothing needed here for now
+        // display() already uses this.selectedObject
     }
 
     //Function that updates wrapping mode in quadMaterial
@@ -120,7 +162,7 @@ export class MyScene extends CGFscene {
 
         // ---- BEGIN Primitive drawing section
 
-        // this.quadMaterial.apply();
+        this.quadMaterial.apply();
 
         // Default texture filtering in WebCGF is LINEAR. 
         // Uncomment next line for NEAREST when magnifying, or 
@@ -128,7 +170,7 @@ export class MyScene extends CGFscene {
         
         // this.gl.texParameteri(this.gl.TEXTURE_2D, this.gl.TEXTURE_MAG_FILTER, this.gl.NEAREST);
 
-        this.tangram.display();
+        this.objects[this.selectedObject].display();
 
         // ---- END Primitive drawing section
     }
