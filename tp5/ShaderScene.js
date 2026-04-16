@@ -91,6 +91,7 @@ export class ShaderScene extends CGFscene {
 			new CGFshader(this.gl, "shaders/texture1.vert", "shaders/sepia.frag"),
 			new CGFshader(this.gl, "shaders/texture1.vert", "shaders/convolution.frag"),
 			new CGFshader(this.gl, "shaders/ex1.vert", "shaders/ex1.frag"),
+			new CGFshader(this.gl, "shaders/ex1-2.vert", "shaders/ex1-2.frag"),
 			new CGFshader(this.gl, "shaders/texture1.vert", "shaders/ex1-3.frag"),
 			new CGFshader(this.gl, "shaders/water.vert", "shaders/water.frag"),
 		];
@@ -100,8 +101,9 @@ export class ShaderScene extends CGFscene {
 		this.testShaders[5].setUniformsValues({ uSampler2: 1 });
 		this.testShaders[6].setUniformsValues({ uSampler2: 1 });
 		this.testShaders[6].setUniformsValues({ timeFactor: 0 });
-		this.testShaders[11].setUniformsValues({ uSampler2: 1 });
-		this.testShaders[11].setUniformsValues({ timeFactor: 0 });
+		this.testShaders[10].setUniformsValues({ timeFacotr: 0});
+		this.testShaders[12].setUniformsValues({ uSampler2: 1 });
+		this.testShaders[12].setUniformsValues({ timeFactor: 0 });
 
 
 		// Shaders interface variables
@@ -117,8 +119,9 @@ export class ShaderScene extends CGFscene {
 			'Sepia': 7,
 			'Convolution': 8,
 			'Exercicio 1.1': 9,
-			'Exercicio 1.3': 10,
-			'Water': 11
+			'Exercicio 1.2': 10,
+			'Exercicio 1.3': 11,
+			'Water': 12
 		};
 
 		// shader code panels references
@@ -205,8 +208,11 @@ export class ShaderScene extends CGFscene {
 			// ( so the loop period of timeFactor is 100 times 100 ms = 10s ; the actual animation loop depends on how timeFactor is used in the shader )
 			this.testShaders[6].setUniformsValues({ timeFactor: t / 100 % 100 });
 		}
-		else if (this.selectedExampleShader == 11) {
-			this.testShaders[11].setUniformsValues({ timeFactor: t / 1000 % 100 });
+		else if(this.selectedExampleShader == 10) {
+			this.testShaders[10].setUniformsValues({ timeFactor: t / 1000 % 100 });
+		}
+		else if (this.selectedExampleShader == 12) {
+			this.testShaders[12].setUniformsValues({ timeFactor: t / 1000 % 100 });
 		}
 	}
 
@@ -238,7 +244,7 @@ export class ShaderScene extends CGFscene {
 		this.pushMatrix();
 
 		// bind additional texture to texture unit 1
-		if (this.selectedExampleShader == 11) {
+		if (this.selectedExampleShader == 12) {
 			this.appearance.setTexture(this.waterTexture);
 			this.appearance.setTextureWrap('REPEAT', 'REPEAT');
 
