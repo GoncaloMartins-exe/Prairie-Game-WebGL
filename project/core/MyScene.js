@@ -1,14 +1,17 @@
 import { CGFscene, CGFcamera, CGFaxis } from '../lib/CGF.js';
+
 import { PrairieWorld } from '../world/PrairieWorld.js';
 import { Wagon } from '../entities/wagon/Wagon.js';
 import { Barn } from '../entities/barn/Barn.js';
 import { DeliveryZone } from '../entities/barn/DeliveryZone.js';
+
 import { InputSystem } from '../systems/InputSystem.js';
 import { MovementSystem } from '../systems/MovementSystem.js';
 import { CollisionSystem } from '../systems/CollisionSystem.js';
 import { GameplaySystem } from '../systems/GameplaySystem.js';
 import { SpawnSystem } from '../systems/SpawnSystem.js';
 import { UISystem } from '../systems/UISystem.js';
+
 import { GameState } from '../state/GameState.js';
 import { WorldState } from '../state/WorldState.js';
 
@@ -25,7 +28,7 @@ export class MyScene extends CGFscene {
     this.initCameras();
     this.initLights();
 
-    this.gl.clearColor(0.0, 0.0, 0.0, 1.0);
+    this.gl.clearColor(0.5, 0.7, 1.0, 1.0);
     this.gl.clearDepth(100.0);
     this.gl.enable(this.gl.DEPTH_TEST);
     this.gl.enable(this.gl.CULL_FACE);
