@@ -1,6 +1,7 @@
 import { CGFscene, CGFcamera, CGFaxis } from '../lib/CGF.js';
 
 import { PrairieWorld } from '../world/PrairieWorld.js';
+import { SkyDome } from '../world/SkyDome.js'
 import { Wagon } from '../entities/wagon/Wagon.js';
 import { Barn } from '../entities/barn/Barn.js';
 import { DeliveryZone } from '../entities/barn/DeliveryZone.js';
@@ -33,9 +34,11 @@ export class MyScene extends CGFscene {
     this.gl.enable(this.gl.DEPTH_TEST);
     this.gl.enable(this.gl.CULL_FACE);
     this.gl.depthFunc(this.gl.LEQUAL);
+    this.enableTextures(true);
 
     this.axis = new CGFaxis(this);
 
+    this.skyDome = new SkyDome(this);
     this.gameState = new GameState();
     this.worldState = new WorldState();
 
@@ -71,6 +74,7 @@ export class MyScene extends CGFscene {
   initLights() {
     this.lights[0].setPosition(15, 20, 5, 1);
     this.lights[0].setDiffuse(1.0, 1.0, 1.0, 1.0);
+    this.lights[0].setAmbient(1.0, 1.0, 1.0, 1.0);
     this.lights[0].enable();
     this.lights[0].update();
   }
@@ -108,6 +112,10 @@ export class MyScene extends CGFscene {
     this.world.display();
     for (const entity of this.entities) {
       if (entity.visible) entity.display();
+    }
+
+    if (this.skyDome) {
+        this.skyDome.display();
     }
   }
 }
