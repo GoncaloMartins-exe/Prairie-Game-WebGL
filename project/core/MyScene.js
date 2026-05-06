@@ -90,6 +90,7 @@ export class MyScene extends CGFscene {
     const input = this.checkKeys();
 
     this.world.update(dt);
+    this.skyDome.update(dt);
     for (const entity of this.entities) entity.update(dt);
 
     this.movementSystem.update(this.wagon, input, dt);
