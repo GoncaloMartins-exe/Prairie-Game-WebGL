@@ -1,11 +1,14 @@
 import { CGFobject } from '../lib/CGF.js';
 
 export class MyHalfSphere extends CGFobject {
-  constructor(scene, slices = 20, stacks = 10, invertNormals = false) {
+  constructor(scene, slices = 20, stacks = 10, invertNormals = false, phiStart = 0, phiRange = Math.PI * 2, flipS = false) {
     super(scene);
     this.slices = slices;
     this.stacks = stacks;
     this.invertNormals = invertNormals;
+    this.phiStart = phiStart;
+    this.phiRange = phiRange;
+    this.flipS = flipS;
     this.initBuffers();
   }
 
@@ -18,7 +21,7 @@ export class MyHalfSphere extends CGFobject {
     for (let stack = 0; stack <= this.stacks; stack++) {
       const phi = (Math.PI / 2 * stack) / this.stacks;
       for (let slice = 0; slice <= this.slices; slice++) {
-        const theta = (2 * Math.PI * slice) / this.slices;
+        const theta = this.phiStart + (this.phiRange * slice) / this.slices;
         const x = Math.sin(phi) * Math.cos(theta);
         const y = Math.cos(phi);
         const z = Math.sin(phi) * Math.sin(theta);
@@ -28,7 +31,9 @@ export class MyHalfSphere extends CGFobject {
 
         this.vertices.push(x, y, z);
         this.normals.push(nx, ny, nz);
-        this.texCoords.push(slice / this.slices, stack / this.stacks);
+
+        const s = this.flipS ? 1 - (slice / this.slices) : (slice / this.slices);
+        this.texCoords.push(s, stack / this.stacks);
       }
     }
 
