@@ -4,18 +4,16 @@ import { MyIncrementalScene } from './core/MyIncrementalScene.js';
 
 function main() {
     const app = new CGFapplication(document.body);
-    const myInterface = new MyInterface();
-    const myScene = new MyIncrementalScene();
+    const scene = new MyIncrementalScene();
+    const ui = new MyInterface();
 
     app.init();
 
-    myScene.init(app);
-    myInterface.init(app);
+    // setScene/setInterface own initialization order for scene and input handlers.
+    app.setScene(scene);
+    app.setInterface(ui);
 
-    app.setScene(myScene);
-    app.setInterface(myInterface);
-    myInterface.setActiveCamera(myScene.camera);
-
+    ui.setActiveCamera(scene.camera);
     app.run();
 }
 
