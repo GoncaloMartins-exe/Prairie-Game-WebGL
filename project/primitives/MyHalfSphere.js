@@ -22,6 +22,7 @@ export class MyHalfSphere extends CGFobject {
         const x = Math.sin(phi) * Math.cos(theta);
         const y = Math.cos(phi);
         const z = Math.sin(phi) * Math.sin(theta);
+
         const nx = this.invertNormals ? -x : x;
         const ny = this.invertNormals ? -y : y;
         const nz = this.invertNormals ? -z : z;
@@ -36,6 +37,7 @@ export class MyHalfSphere extends CGFobject {
       for (let slice = 0; slice < this.slices; slice++) {
         const current = stack * (this.slices + 1) + slice;
         const next = current + this.slices + 1;
+
         if (this.invertNormals) {
           this.indices.push(current, current + 1, next);
           this.indices.push(current + 1, next + 1, next);
