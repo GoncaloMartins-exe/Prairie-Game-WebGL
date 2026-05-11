@@ -325,6 +325,10 @@ export const WAGON = {
     AXLE_WIDTH: 3.3,
     AXLE_RADIUS: 0.08,
 
+    N_SPOKES: 8,
+    SPOKE_RADIUS: 0.03,
+    HUB_RADIUS: 0.08,
+
     HORSE_SCALE: [1.2, 1.2, 1.2],
     HORSE_OFFSET: [0, 0, 4.3],
 
