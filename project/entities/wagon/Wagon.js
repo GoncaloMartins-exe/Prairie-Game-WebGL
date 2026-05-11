@@ -1,3 +1,5 @@
+import { CGFappearance } from '../../lib/CGF.js';
+import { MyCylinder } from '../../primitives/MyCylinder.js';
 import { WAGON } from '../../core/SceneConstants.js';
 
 import { WagonBody } from './WagonBody.js';
@@ -25,6 +27,15 @@ export class Wagon {
             rearLeft: new WagonWheel(scene),
             rearRight: new WagonWheel(scene)
         };
+
+        // Eixos
+        this.axleCylinder = new MyCylinder(scene, 16, 1);
+
+        this.axleAppearance = new CGFappearance(scene);
+        this.axleAppearance.setAmbient(0.15, 0.1, 0.05, 1);
+        this.axleAppearance.setDiffuse(0.3, 0.2, 0.1, 1);
+        this.axleAppearance.setSpecular(0.2, 0.2, 0.2, 1);
+        this.axleAppearance.setShininess(20);
     }
 
     update(dt) {
@@ -32,11 +43,25 @@ export class Wagon {
 
         for (const wheel of Object.values(this.wheels)) {
             wheel.update(dt);
-        }        
+        }
+    }
+
+    displayAxle(x, y, z) {
+        this.axleAppearance.apply();
+
+        const r = WAGON.AXLE_RADIUS ?? 0.08;
+        const length = WAGON.AXLE_WIDTH;
+
+        this.scene.pushMatrix();
+        this.scene.translate(x, y, z);
+        this.scene.rotate(Math.PI / 2, 0, 1, 0);
+        this.scene.scale(r, r, length);
+        this.scene.translate(0, 0, -0.5);
+        this.axleCylinder.display();
+        this.scene.popMatrix();
     }
 
     display() {
-        console.log("WagonBody display");
         if (!this.visible) return;
 
         this.scene.pushMatrix();
@@ -47,31 +72,37 @@ export class Wagon {
         this.body.display();
 
         const w = this.wheels;
-        
-        const xOffset = WAGON.AXLE_WIDTH * 0.5;
-        const zFront = WAGON.FRONT_AXLE_Z;
-        const zRear = WAGON.REAR_AXLE_Z;
-        const yOffset = WAGON.WHEEL_RADIUS + 0.02; //modificar para ficar consoante o chão em baixo (automatizar)
 
-        // front left
+        const xOffset = WAGON.AXLE_WIDTH * 0.5;
+        const zFront  = WAGON.FRONT_AXLE_Z;
+        const zRear   = WAGON.REAR_AXLE_Z;
+        const yOffset = WAGON.WHEEL_RADIUS + 0.02;
+
+        // Eixo dianteiro
+        this.displayAxle(0, yOffset, zFront);
+
+        // Eixo traseiro
+        this.displayAxle(0, yOffset, zRear);
+
+        // Roda dianteira esquerda
         this.scene.pushMatrix();
         this.scene.translate(xOffset, yOffset, zFront);
         w.frontLeft.display();
         this.scene.popMatrix();
 
-        // front right
+        // Roda dianteira direita
         this.scene.pushMatrix();
         this.scene.translate(-xOffset, yOffset, zFront);
         w.frontRight.display();
         this.scene.popMatrix();
 
-        // rear left
+        // Roda traseira esquerda
         this.scene.pushMatrix();
         this.scene.translate(xOffset, yOffset, zRear);
         w.rearLeft.display();
         this.scene.popMatrix();
 
-        // rear right
+        // Roda traseira direita
         this.scene.pushMatrix();
         this.scene.translate(-xOffset, yOffset, zRear);
         w.rearRight.display();
