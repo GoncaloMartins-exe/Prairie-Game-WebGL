@@ -9,6 +9,7 @@ import { DeliveryZone } from '../entities/barn/DeliveryZone.js';
 import { GameState } from '../state/GameState.js';
 import { UISystem } from '../systems/UISystem.js';
 import { createMaterial } from '../rendering/MaterialFactory.js';
+import { Wagon } from '../entities/wagon/Wagon.js';
 
 import { CAMERA, DEBUG, GAMEPLAY, HAY_BALE, LIGHTING, ROCK, WORLD } from './SceneConstants.js';
 
@@ -67,6 +68,7 @@ export class MyIncrementalScene extends CGFscene {
 
         this.initTerrain();
         this.initBarn();
+        this.wagon = new Wagon(this);
     }
 
     initGui(datGui) {
@@ -145,6 +147,7 @@ export class MyIncrementalScene extends CGFscene {
 
         this.barn.update(dt);
         this.deliveryZone.update(dt);
+        if (this.wagon) this.wagon.update(dt);
 
         this.updateGameStateForTesting(dt);
         this.handleUITestKeys();
@@ -230,6 +233,8 @@ export class MyIncrementalScene extends CGFscene {
         this.setActiveShader(this.defaultShader);
         this.barn.display();
         this.setActiveShader(this.defaultShader);
+
+        if (this.wagon) this.wagon.display();
 
         if (DEBUG.SHOW_AXIS) this.axis.display();
     }
