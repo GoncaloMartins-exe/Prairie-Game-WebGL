@@ -48,10 +48,10 @@ export class Wagon {
 
         const w = this.wheels;
         
-        const xOffset = WAGON.BED_WIDTH * 0.5;
+        const xOffset = WAGON.AXLE_WIDTH * 0.5;
         const zFront = WAGON.FRONT_AXLE_Z;
         const zRear = WAGON.REAR_AXLE_Z;
-        const yOffset = WAGON.WHEEL_RADIUS;
+        const yOffset = WAGON.WHEEL_RADIUS + 0.02; //modificar para ficar consoante o chão em baixo (automatizar)
 
         // front left
         this.scene.pushMatrix();
