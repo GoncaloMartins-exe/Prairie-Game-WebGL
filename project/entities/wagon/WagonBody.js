@@ -36,7 +36,7 @@ export class WagonBody {
 
         this.scene.pushMatrix();
 
-        this.scene.translate(0, BED_HEIGHT * 0.5 + 0.8, 0);
+        this.scene.translate(0, WAGON.WHEEL_RADIUS + WAGON.BED_HEIGHT + 0.3, 0);
 
         this.scene.scale(
             BED_WIDTH,

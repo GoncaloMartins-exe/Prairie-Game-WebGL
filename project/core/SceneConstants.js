@@ -60,8 +60,8 @@ export const WORLD = {
 };
 
 export const CAMERA = {
-    INITIAL_POSITION: [16, 9, -58],
-    INITIAL_TARGET: [0, 3.5, -85],
+    INITIAL_POSITION: [0, 6, -50],
+    INITIAL_TARGET: [0, 2.5, -67],
     NEAR: 0.1,
     FAR: 1000,
     FOV: 0.6
