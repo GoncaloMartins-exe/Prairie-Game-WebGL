@@ -318,7 +318,7 @@ export const WAGON = {
     TONGUE_WIDTH: 0.18,
 
     WHEEL_RADIUS: 0.65,
-    WHEEL_WIDTH: 0.35,
+    WHEEL_WIDTH: 0.20,
 
     FRONT_AXLE_Z: 1.9,
     REAR_AXLE_Z: -1.9,

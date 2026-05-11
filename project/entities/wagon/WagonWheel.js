@@ -27,7 +27,7 @@ export class WagonWheel {
         this.scene.pushMatrix();
 
         this.scene.rotate(Math.PI / 2, 0, 1, 0);
-        this.scene.scale(WAGON.WHEEL_RADIUS, WAGON.WHEEL_WIDTH, WAGON.WHEEL_RADIUS);
+        this.scene.scale(WAGON.WHEEL_RADIUS, WAGON.WHEEL_RADIUS, WAGON.WHEEL_WIDTH);
         this.scene.translate(0, 0, -0.5);
 
         this.cylinder.display();
