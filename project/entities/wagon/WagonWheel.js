@@ -29,12 +29,21 @@ export class WagonWheel {
     display() {
         const r = WAGON.WHEEL_RADIUS;
         const w = WAGON.WHEEL_WIDTH;
+        const innerR = r - WAGON.RIM_THICKNESS + 0.04;
 
         // Aro exterior
         this.rimAppearance.apply();
         this.scene.pushMatrix();
         this.scene.rotate(Math.PI / 2, 0, 1, 0);
         this.scene.scale(r, r, w);
+        this.scene.translate(0, 0, -0.5);
+        this.cylinder.display();
+        this.scene.popMatrix();
+
+        // Superfície interior do aro
+        this.scene.pushMatrix();
+        this.scene.rotate(Math.PI / 2, 0, 1, 0);
+        this.scene.scale(innerR, innerR, w);
         this.scene.translate(0, 0, -0.5);
         this.cylinder.display();
         this.scene.popMatrix();

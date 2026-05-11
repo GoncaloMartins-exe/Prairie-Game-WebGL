@@ -328,6 +328,7 @@ export const WAGON = {
     N_SPOKES: 8,
     SPOKE_RADIUS: 0.03,
     HUB_RADIUS: 0.08,
+    RIM_THICKNESS: 0.1,
 
     HORSE_SCALE: [1.2, 1.2, 1.2],
     HORSE_OFFSET: [0, 0, 4.3],
