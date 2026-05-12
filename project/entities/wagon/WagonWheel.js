@@ -1,5 +1,6 @@
 import { CGFappearance } from '../../lib/CGF.js';
 import { MyCylinder } from '../../primitives/MyCylinder.js';
+import { MyRing } from '../../primitives/MyRing.js';
 import { WAGON } from '../../core/SceneConstants.js';
 
 export class WagonWheel {
@@ -8,7 +9,8 @@ export class WagonWheel {
 
         this.cylinder = new MyCylinder(scene, 32, 1);
         this.spokeCylinder = new MyCylinder(scene, 8, 1);
-
+        this.rimFace = new MyRing(scene, WAGON.WHEEL_RADIUS - WAGON.RIM_THICKNESS, WAGON.WHEEL_RADIUS, 32);        
+        
         // Aro exterior (ferro)
         this.rimAppearance = new CGFappearance(scene);
         this.rimAppearance.setAmbient(0.2, 0.2, 0.2, 1);
@@ -48,13 +50,27 @@ export class WagonWheel {
         this.cylinder.display();
         this.scene.popMatrix();
 
+        // Face lateral esquerda do aro
+        this.scene.pushMatrix();
+        this.scene.rotate(Math.PI / 2, 0, 1, 0);
+        this.scene.translate(0, 0, w / 2);
+        this.rimFace.display();
+        this.scene.popMatrix();
+
+        // Face lateral direita do aro
+        this.scene.pushMatrix();
+        this.scene.rotate(-Math.PI / 2, 0, 1, 0);
+        this.scene.translate(0, 0, w / 2);
+        this.rimFace.display();
+        this.scene.popMatrix();
+
         // Raios
         this.woodAppearance.apply();
         for (let i = 0; i < WAGON.N_SPOKES; i++) {
             const angle = (2 * Math.PI * i) / WAGON.N_SPOKES;
             this.scene.pushMatrix();
             this.scene.rotate(angle, 1, 0, 0);
-            this.scene.scale(WAGON.SPOKE_RADIUS, WAGON.SPOKE_RADIUS, r);
+            this.scene.scale(WAGON.SPOKE_RADIUS, WAGON.SPOKE_RADIUS, innerR);
             this.spokeCylinder.display();
             this.scene.popMatrix();
         }
