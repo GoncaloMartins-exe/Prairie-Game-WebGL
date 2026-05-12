@@ -321,7 +321,7 @@ export const WAGON = {
     BED_LENGTH: 4.8,
     BED_WIDTH: 2.6,
     BED_HEIGHT: 0.2,
-    WALL_HEIGHT: 0.5,
+    WALL_HEIGHT: 1.2,
     WALL_THICKNESS: 0.08,
 
     COVER_LENGTH: 2.7,
@@ -333,15 +333,20 @@ export const WAGON = {
     WHEEL_RADIUS: 0.65,
     WHEEL_WIDTH: 0.20,
 
+    RIM_THICKNESS: 0.13,
+    RIM_DEPTH: 0.06,
+
+    HUB_RADIUS: 0.08,
+    HUB_WIDTH_EXTRA: 0.12,
+
+    N_SPOKES: 10,
+    SPOKE_RADIUS: 0.03,
+    SPOKE_OFFSET: 0.04,
+
     FRONT_AXLE_Z: 1.9,
     REAR_AXLE_Z: -1.9,
     AXLE_WIDTH: 3.3,
     AXLE_RADIUS: 0.08,
-
-    N_SPOKES: 10,
-    SPOKE_RADIUS: 0.03,
-    HUB_RADIUS: 0.08,
-    RIM_THICKNESS: 0.1,
 
     HORSE_SCALE: [1.2, 1.2, 1.2],
     HORSE_OFFSET: [0, 0, 4.3],

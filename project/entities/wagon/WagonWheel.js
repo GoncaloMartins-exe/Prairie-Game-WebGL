@@ -38,15 +38,16 @@ export class WagonWheel {
 
     display(scale = 1.0) {
         const r = WAGON.WHEEL_RADIUS * scale;
-        const w = WAGON.WHEEL_WIDTH * scale;
-        const innerR = r - WAGON.RIM_THICKNESS * scale + 0.04;
+        const wheelWidth = WAGON.WHEEL_WIDTH * scale;
+        const rimDepth   = WAGON.RIM_DEPTH * scale;
+        const innerR = r - (WAGON.RIM_THICKNESS * scale) + WAGON.SPOKE_OFFSET;
         const rimFace = new MyRing(this.scene, innerR, r, 32);
 
         // Aro exterior
         this.rimAppearance.apply();
         this.scene.pushMatrix();
         this.scene.rotate(Math.PI / 2, 0, 1, 0);
-        this.scene.scale(r, r, w);
+        this.scene.scale(r, r, wheelWidth);
         this.scene.translate(0, 0, -0.5);
         this.cylinder.display();
         this.scene.popMatrix();
@@ -54,7 +55,7 @@ export class WagonWheel {
         // Superfície interior do aro
         this.scene.pushMatrix();
         this.scene.rotate(Math.PI / 2, 0, 1, 0);
-        this.scene.scale(innerR, innerR, w);
+        this.scene.scale(innerR, innerR, wheelWidth);
         this.scene.translate(0, 0, -0.5);
         this.cylinder.display();
         this.scene.popMatrix();
@@ -62,14 +63,14 @@ export class WagonWheel {
         // Face lateral esquerda do aro
         this.scene.pushMatrix();
         this.scene.rotate(Math.PI / 2, 0, 1, 0);
-        this.scene.translate(0, 0, w / 2);
+        this.scene.translate(0, 0, wheelWidth / 2);
         rimFace.display();
         this.scene.popMatrix();
 
         // Face lateral direita do aro
         this.scene.pushMatrix();
         this.scene.rotate(-Math.PI / 2, 0, 1, 0);
-        this.scene.translate(0, 0, w / 2);
+        this.scene.translate(0, 0, wheelWidth / 2);
         rimFace.display();
         this.scene.popMatrix();
 
@@ -88,7 +89,7 @@ export class WagonWheel {
         this.rimAppearance.apply();
         this.scene.pushMatrix();
         this.scene.rotate(Math.PI / 2, 0, 1, 0);
-        this.scene.scale(WAGON.HUB_RADIUS, WAGON.HUB_RADIUS, w + 0.12);
+        this.scene.scale(WAGON.HUB_RADIUS, WAGON.HUB_RADIUS, wheelWidth + WAGON.HUB_WIDTH_EXTRA);
         this.scene.translate(0, 0, -0.5);
 
         this.cylinder.display();
