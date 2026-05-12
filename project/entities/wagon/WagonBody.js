@@ -58,6 +58,9 @@ class WagonWalls {
 
         appearance.apply();
 
+        const frameHeight  = WAGON.WALL_HEIGHT + WAGON.BED_HEIGHT;
+        const frameCenterY = baseTopY - WAGON.BED_HEIGHT * 0.5 + WAGON.WALL_HEIGHT * 0.5;
+
         // Parede lateral esquerda
         this.scene.pushMatrix();
         this.scene.translate(bedWidth * 0.5 - WAGON.WALL_THICKNESS * 0.5, baseTopY + WAGON.WALL_HEIGHT * 0.5, 0);
@@ -83,6 +86,76 @@ class WagonWalls {
         this.scene.pushMatrix();
         this.scene.translate(0, baseTopY + WAGON.WALL_HEIGHT * 0.5, -bedLength * 0.5 + WAGON.WALL_THICKNESS * 0.5);
         this.scene.scale(bedWidth, WAGON.WALL_HEIGHT, WAGON.WALL_THICKNESS);
+        this.plank.display();
+        this.scene.popMatrix();
+
+        // Frames (fora da carroça)
+        appearance.setAmbient(0.95, 0.88, 0.72, 1.0);
+        appearance.setDiffuse(1.0,  0.92, 0.75, 1.0);
+        appearance.apply();
+        
+        // Frame lateral esquerdo
+        this.scene.pushMatrix();
+        this.scene.translate(bedWidth * 0.5 + WAGON.WALL_FRAME_DEPTH * 0.5, frameCenterY, 0);
+        this.scene.rotate(Math.PI / 2, 0, 1, 0);
+        this.drawWallFrame(bedLength, frameHeight, WAGON.WALL_FRAME_DEPTH);
+        this.scene.popMatrix();
+
+        // Frame lateral direito
+        this.scene.pushMatrix();
+        this.scene.translate(-bedWidth * 0.5 - WAGON.WALL_FRAME_DEPTH * 0.5, frameCenterY, 0);
+        this.scene.rotate(Math.PI / 2, 0, 1, 0);
+        this.drawWallFrame(bedLength, frameHeight, WAGON.WALL_FRAME_DEPTH);
+        this.scene.popMatrix();
+
+        // Frame da frente
+        this.scene.pushMatrix();
+        this.scene.translate(0, frameCenterY, bedLength * 0.5 + WAGON.WALL_FRAME_DEPTH * 0.5);
+        this.drawWallFrame(bedWidth, frameHeight, WAGON.WALL_FRAME_DEPTH);
+        this.scene.popMatrix();
+
+        // Frame de trás
+        this.scene.pushMatrix();
+        this.scene.translate(0, frameCenterY, -bedLength * 0.5 - WAGON.WALL_FRAME_DEPTH * 0.5);
+        this.drawWallFrame(bedWidth, frameHeight, WAGON.WALL_FRAME_DEPTH);
+        this.scene.popMatrix();
+
+        appearance.setAmbient(0.7, 0.7, 0.7, 1.0);
+        appearance.setDiffuse(0.9, 0.9, 0.9, 1.0);
+        appearance.apply();
+    }
+
+    drawWallFrame(width, height, depth) {
+
+        const t = WAGON.WALL_FRAME_THICKNESS;
+
+        // vertical esquerda
+        this.scene.pushMatrix();
+        this.scene.translate(-width * 0.5 + t * 0.5, 0, 0);
+        this.scene.scale(t, height, depth);
+        this.plank.display();
+        this.scene.popMatrix();
+
+        // vertical direita
+        this.scene.pushMatrix();
+        this.scene.translate(width * 0.5 - t * 0.5, 0, 0);
+        this.scene.scale(t, height, depth);
+        this.plank.display();
+        this.scene.popMatrix();
+
+        // horizontal cima
+        this.scene.pushMatrix();
+        this.scene.translate(0, height * 0.5 - t * 0.5, 0);
+        this.scene.rotate(Math.PI / 2, 0, 0, 1);
+        this.scene.scale(t, width, depth);
+        this.plank.display();
+        this.scene.popMatrix();
+
+        // horizontal baixo
+        this.scene.pushMatrix();
+        this.scene.translate(0, -height * 0.5 + t * 0.5, 0);
+        this.scene.rotate(Math.PI / 2, 0, 0, 1);
+        this.scene.scale(t, width, depth);
         this.plank.display();
         this.scene.popMatrix();
     }

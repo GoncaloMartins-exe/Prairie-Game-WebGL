@@ -324,6 +324,9 @@ export const WAGON = {
     WALL_HEIGHT: 1.2,
     WALL_THICKNESS: 0.08,
 
+    WALL_FRAME_THICKNESS: 0.1,
+    WALL_FRAME_DEPTH: 0.05,
+
     COVER_LENGTH: 2.7,
     COVER_HEIGHT: 1.7,
 
