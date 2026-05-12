@@ -40,7 +40,7 @@ export class WagonWheel {
         const r = WAGON.WHEEL_RADIUS * scale;
         const wheelWidth = WAGON.WHEEL_WIDTH * scale;
         const rimDepth   = WAGON.RIM_DEPTH * scale;
-        const innerR = r - (WAGON.RIM_THICKNESS * scale) + WAGON.SPOKE_OFFSET;
+        const innerR = r - (WAGON.RIM_THICKNESS * scale) + WAGON.SPOKE_LENGTH_OFFSET;
         const rimFace = new MyRing(this.scene, innerR, r, 32);
 
         // Aro exterior
@@ -80,7 +80,7 @@ export class WagonWheel {
             const angle = (2 * Math.PI * i) / WAGON.N_SPOKES;
             this.scene.pushMatrix();
             this.scene.rotate(angle, 1, 0, 0);
-            this.scene.scale(WAGON.SPOKE_RADIUS, WAGON.SPOKE_RADIUS, innerR);
+            this.scene.scale(WAGON.SPOKE_RADIUS * scale, WAGON.SPOKE_RADIUS * scale, innerR * WAGON.SPOKE_DEPTH_SCALE);
             this.spokeCylinder.display();
             this.scene.popMatrix();
         }
