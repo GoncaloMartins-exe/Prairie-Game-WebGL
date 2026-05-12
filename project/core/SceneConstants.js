@@ -34,7 +34,8 @@ export const TEXTURES = {
     },
 
     TERRAIN: {
-        GROUND: "assets/textures/world/terrain/prairie_ground.jpg"
+        GROUND: "assets/textures/world/terrain/prairie_ground.jpg",
+        HEIGHT_MAP: 'assets/textures/world/terrain/terrain_heightmap_subtle.png',
     }
 };
 
@@ -46,7 +47,10 @@ export const SHADERS = {
     CLOUD_FRAG: 'assets/shaders/cloud.frag?v=82',
 
     DELIVERY_AURA_VERT: 'assets/shaders/deliveryAura.vert?v=4',
-    DELIVERY_AURA_FRAG: 'assets/shaders/deliveryAura.frag?v=4'
+    DELIVERY_AURA_FRAG: 'assets/shaders/deliveryAura.frag?v=4',
+
+    ELEVATION_VERT: 'assets/shaders/elevation.vert?v=2',
+    ELEVATION_FRAG: 'assets/shaders/elevation.frag?v=2'
 };
 
 export const WORLD = {

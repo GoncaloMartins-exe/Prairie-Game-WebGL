@@ -1,7 +1,9 @@
-import { CGFobject } from '../lib/CGF.js';
+import { CGFappearance, CGFobject, CGFshader, CGFtexture } from '../lib/CGF.js';
+import { SHADERS, TEXTURES } from '../core/SceneConstants.js';
+import { createMaterial } from '../rendering/MaterialFactory.js';
 
 export class MyGroundPlane extends CGFobject {
-    constructor(scene, size = 1000, nrDivs = 100, textureRepeat = 80) {
+    constructor(scene, size = 1000, nrDivs = 100, textureRepeat = 1) {
         super(scene);
 
         this.size = size;
@@ -10,6 +12,22 @@ export class MyGroundPlane extends CGFobject {
 
         this.patchLength = size/nrDivs;
 
+        const vertPath = SHADERS?.ELEVATION_VERT;
+        const fragPath = SHADERS?.ELEVATION_FRAG;
+        this.shader = new CGFshader(scene.gl, vertPath, fragPath);
+        this.shader.setUniformsValues({
+            uSampler: 0,
+            uSampler2: 1,
+            heightScale: 30.0,
+            texelSize: 1.0 / 1024.0
+        });
+
+
+        this.texture = new CGFtexture(this.scene, TEXTURES?.TERRAIN?.GROUND);
+        this.heightMapTexture = new CGFtexture(this.scene, TEXTURES?.TERRAIN?.HEIGHT_MAP);
+        this.appearance;
+        
+        this.initAppearance();
         this.initBuffers();
     }
 
@@ -67,11 +85,37 @@ export class MyGroundPlane extends CGFobject {
         this.initGLBuffers();
     }
 
+    initAppearance() {
+
+        this.appearance = new CGFappearance(this.scene);
+
+        this.appearance.setAmbient(1,0,0,1);
+        this.appearance.setDiffuse(0,0,0,1);
+        this.appearance.setSpecular(1,1,1,1);
+        this.appearance.setShininess(10);
+        this.appearance.setTexture(this.texture);
+    }
+
     setFillMode() {
         this.primitiveType = this.scene.gl.TRIANGLE_STRIP;
     }
 
     setLineMode() {
         this.primitiveType = this.scene.gl.LINES;
+    }
+
+    display() {
+
+        this.scene.setActiveShader(this.shader);
+
+        this.appearance.apply();
+
+        this.heightMapTexture.bind(1);
+
+        super.display();
+
+        this.heightMapTexture.unbind(1);
+
+        this.scene.setActiveShader(this.scene.defaultShader);
     }
 }
