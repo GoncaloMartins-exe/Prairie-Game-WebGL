@@ -64,28 +64,32 @@ class WagonWalls {
         // Parede lateral esquerda
         this.scene.pushMatrix();
         this.scene.translate(bedWidth * 0.5 - WAGON.WALL_THICKNESS * 0.5, baseTopY + WAGON.WALL_HEIGHT * 0.5, 0);
-        this.scene.scale(WAGON.WALL_THICKNESS, WAGON.WALL_HEIGHT, bedLength);
+        this.scene.rotate(Math.PI / 2, 0, 0, 1);
+        this.scene.scale(WAGON.WALL_HEIGHT, WAGON.WALL_THICKNESS, bedLength);
         this.plank.display();
         this.scene.popMatrix();
 
         // Parede lateral direita
         this.scene.pushMatrix();
         this.scene.translate(-bedWidth * 0.5 + WAGON.WALL_THICKNESS * 0.5, baseTopY + WAGON.WALL_HEIGHT * 0.5, 0);
-        this.scene.scale(WAGON.WALL_THICKNESS, WAGON.WALL_HEIGHT, bedLength);
+        this.scene.rotate(Math.PI / 2, 0, 0, 1);
+        this.scene.scale(WAGON.WALL_HEIGHT, WAGON.WALL_THICKNESS, bedLength);
         this.plank.display();
         this.scene.popMatrix();
 
         // Parede da frente
         this.scene.pushMatrix();
         this.scene.translate(0, baseTopY + WAGON.WALL_HEIGHT * 0.5, bedLength * 0.5 - WAGON.WALL_THICKNESS * 0.5);
-        this.scene.scale(bedWidth, WAGON.WALL_HEIGHT, WAGON.WALL_THICKNESS);
+        this.scene.rotate(Math.PI / 2, 0, 0, 1);
+        this.scene.scale(WAGON.WALL_HEIGHT, bedWidth, WAGON.WALL_THICKNESS);
         this.plank.display();
         this.scene.popMatrix();
 
         // Parede de trás
         this.scene.pushMatrix();
         this.scene.translate(0, baseTopY + WAGON.WALL_HEIGHT * 0.5, -bedLength * 0.5 + WAGON.WALL_THICKNESS * 0.5);
-        this.scene.scale(bedWidth, WAGON.WALL_HEIGHT, WAGON.WALL_THICKNESS);
+        this.scene.rotate(Math.PI / 2, 0, 0, 1);
+        this.scene.scale(WAGON.WALL_HEIGHT, bedWidth, WAGON.WALL_THICKNESS);
         this.plank.display();
         this.scene.popMatrix();
 
