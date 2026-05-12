@@ -173,9 +173,10 @@ class WagonWalls {
         this.plank.display();
         this.scene.popMatrix();
 
-        const sectionHeight = (height * 0.5) - t - 0.025;
         const yUpper = height * 0.25;
         const yLower = -height * 0.25;
+
+        const plankHeight = height * 0.45;
 
         for (let i = 0; i < numPlanks; i++) {
             const xPos = -width * 0.5 + (width / (numPlanks + 1)) * (i + 1);
@@ -183,14 +184,14 @@ class WagonWalls {
             // Tábua superior
             this.scene.pushMatrix();
             this.scene.translate(xPos, yUpper, 0);
-            this.scene.scale(t * 0.8, sectionHeight, depth * 0.9);
+            this.scene.scale(t * 0.8, plankHeight, depth * 0.9);
             this.plank.display();
             this.scene.popMatrix();
 
             // Tábua inferior
             this.scene.pushMatrix();
             this.scene.translate(xPos, yLower, 0);
-            this.scene.scale(t * 0.8, sectionHeight, depth * 0.9);
+            this.scene.scale(t * 0.8, plankHeight, depth * 0.9);
             this.plank.display();
             this.scene.popMatrix();
         }
