@@ -321,6 +321,8 @@ export const WAGON = {
     BED_LENGTH: 4.8,
     BED_WIDTH: 2.6,
     BED_HEIGHT: 0.2,
+    WALL_HEIGHT: 0.5,
+    WALL_THICKNESS: 0.08,
 
     COVER_LENGTH: 2.7,
     COVER_HEIGHT: 1.7,
