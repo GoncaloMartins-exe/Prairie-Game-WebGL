@@ -31,6 +31,17 @@ export const TEXTURES = {
         WATER_TROUGH: 'assets/textures/barn/barn_water_trough_wood.jpg',
         SIGN: 'assets/textures/barn/barn_sign_wood.jpg',
         ROOF_VENT: 'assets/textures/barn/barn_roof_vent_wood.jpg'
+    },
+
+    WAGON: {
+        BODY: 'assets/textures/wagon/wagon_dark_wood.jpg',
+        WHEELS_METAL: 'assets/textures/wagon/wagon_rusty_metal.jpg',
+        WHEELS_WOOD: 'assets/textures/wagon/wagon_wheel_wood.jpg',
+        HORSE_COAT: 'assets/textures/wagon/horse_coat_brown.jpg',
+        AXLE: 'assets/textures/wagon/wagon_axle_wood.jpg',
+        CANVAS: 'assets/textures/wagon/wagon_canvas_cloth.jpg',
+        DARK_WOOD: 'assets/textures/wagon/wagon_dark_wood.jpg',
+        WEATHERED_WOOD: 'assets/textures/wagon/wagon_weathered_wood.jpg',
     }
 };
 

@@ -1,7 +1,7 @@
-import { CGFappearance } from '../../lib/CGF.js';
+import { CGFappearance, CGFtexture } from '../../lib/CGF.js';
 import { MyCylinder } from '../../primitives/MyCylinder.js';
 import { MyRing } from '../../primitives/MyRing.js';
-import { WAGON } from '../../core/SceneConstants.js';
+import { TEXTURES, WAGON } from '../../core/SceneConstants.js';
 
 export class WagonWheel {
     constructor(scene) {
@@ -11,12 +11,19 @@ export class WagonWheel {
         this.spokeCylinder = new MyCylinder(scene, 8, 1);
         this.rimFace = new MyRing(scene, WAGON.WHEEL_RADIUS - WAGON.RIM_THICKNESS, WAGON.WHEEL_RADIUS, 32);        
         
+        // Texturas
+        this.metalTexture = new CGFtexture(scene, TEXTURES.WAGON.WHEELS_METAL);
+        this.woodTexture = new CGFtexture(scene, TEXTURES.WAGON.WHEELS_WOOD);
+        
         // Aro exterior (ferro)
         this.rimAppearance = new CGFappearance(scene);
-        this.rimAppearance.setAmbient(0.2, 0.2, 0.2, 1);
-        this.rimAppearance.setDiffuse(0.4, 0.4, 0.4, 1);
-        this.rimAppearance.setSpecular(0.1, 0.1, 0.1, 1);
-        this.rimAppearance.setShininess(10);
+        this.rimAppearance.setAmbient(0.9, 0.9, 0.9, 1);
+        this.rimAppearance.setDiffuse(1.0, 1.0, 1.0, 1);
+        this.rimAppearance.setSpecular(1.0, 1.0, 1.0, 1);
+
+        this.rimAppearance.setShininess(120);
+        this.rimAppearance.setTexture(this.metalTexture);
+        this.rimAppearance.setTextureWrap('REPEAT', 'REPEAT');
 
         // Raios e cubo (madeira)
         this.woodAppearance = new CGFappearance(scene);
@@ -24,6 +31,8 @@ export class WagonWheel {
         this.woodAppearance.setDiffuse(0.55, 0.35, 0.15, 1);
         this.woodAppearance.setSpecular(0.05, 0.05, 0.05, 1);
         this.woodAppearance.setShininess(5);
+        this.woodAppearance.setTexture(this.woodTexture);
+        this.woodAppearance.setTextureWrap('REPEAT', 'REPEAT');
     }
 
     update(dt) {}

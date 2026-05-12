@@ -19,7 +19,7 @@ export class WagonBody {
         this.woodAppearance.setSpecular(0.1, 0.1, 0.1, 1.0);
         this.woodAppearance.setShininess(8.0);
 
-        this.woodAppearance.loadTexture(TEXTURES.BARN.PLANKS);
+        this.woodAppearance.loadTexture(TEXTURES.WAGON.BODY);
         this.woodAppearance.setTextureWrap('REPEAT', 'REPEAT');
     }
 

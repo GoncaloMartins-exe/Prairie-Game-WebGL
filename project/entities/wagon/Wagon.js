@@ -1,6 +1,6 @@
-import { CGFappearance } from '../../lib/CGF.js';
+import { CGFappearance, CGFtexture } from '../../lib/CGF.js';
 import { MyCylinder } from '../../primitives/MyCylinder.js';
-import { WAGON } from '../../core/SceneConstants.js';
+import { WAGON, TEXTURES } from '../../core/SceneConstants.js';
 
 import { WagonBody } from './WagonBody.js';
 import { WagonWheel } from './WagonWheel.js';
@@ -29,6 +29,7 @@ export class Wagon {
         };
 
         // Eixos
+        this.axleTexture = new CGFtexture(scene, TEXTURES.WAGON.AXLE);
         this.axleCylinder = new MyCylinder(scene, 16, 1);
 
         this.axleAppearance = new CGFappearance(scene);
@@ -36,6 +37,9 @@ export class Wagon {
         this.axleAppearance.setDiffuse(0.3, 0.2, 0.1, 1);
         this.axleAppearance.setSpecular(0.2, 0.2, 0.2, 1);
         this.axleAppearance.setShininess(20);
+
+        this.axleAppearance.setTexture(this.axleTexture);
+        this.axleAppearance.setTextureWrap('REPEAT', 'REPEAT');
     }
 
     update(dt) {
