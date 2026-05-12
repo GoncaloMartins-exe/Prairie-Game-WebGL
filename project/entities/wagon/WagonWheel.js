@@ -8,8 +8,7 @@ export class WagonWheel {
         this.scene = scene;
 
         this.cylinder = new MyCylinder(scene, 32, 1);
-        this.spokeCylinder = new MyCylinder(scene, 8, 1);
-        this.rimFace = new MyRing(scene, WAGON.WHEEL_RADIUS - WAGON.RIM_THICKNESS, WAGON.WHEEL_RADIUS, 32);        
+        this.spokeCylinder = new MyCylinder(scene, 8, 1);      
         
         // Texturas
         this.metalTexture = new CGFtexture(scene, TEXTURES.WAGON.WHEELS_METAL);
@@ -37,10 +36,11 @@ export class WagonWheel {
 
     update(dt) {}
 
-    display() {
-        const r = WAGON.WHEEL_RADIUS;
-        const w = WAGON.WHEEL_WIDTH;
-        const innerR = r - WAGON.RIM_THICKNESS + 0.04;
+    display(scale = 1.0) {
+        const r = WAGON.WHEEL_RADIUS * scale;
+        const w = WAGON.WHEEL_WIDTH * scale;
+        const innerR = r - WAGON.RIM_THICKNESS * scale + 0.04;
+        const rimFace = new MyRing(this.scene, innerR, r, 32);
 
         // Aro exterior
         this.rimAppearance.apply();
@@ -63,14 +63,14 @@ export class WagonWheel {
         this.scene.pushMatrix();
         this.scene.rotate(Math.PI / 2, 0, 1, 0);
         this.scene.translate(0, 0, w / 2);
-        this.rimFace.display();
+        rimFace.display();
         this.scene.popMatrix();
 
         // Face lateral direita do aro
         this.scene.pushMatrix();
         this.scene.rotate(-Math.PI / 2, 0, 1, 0);
         this.scene.translate(0, 0, w / 2);
-        this.rimFace.display();
+        rimFace.display();
         this.scene.popMatrix();
 
         // Raios

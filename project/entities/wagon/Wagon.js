@@ -9,6 +9,8 @@ WAGON.WHEEL_Y = WAGON.HEIGHT;
 WAGON.WHEEL_X = WAGON.WIDTH;
 WAGON.WHEEL_Z_FRONT = WAGON.FRONT_AXLE_Z;
 WAGON.WHEEL_Z_REAR = WAGON.REAR_AXLE_Z;
+WAGON.FRONT_WHEEL_SCALE = 1.0;
+WAGON.REAR_WHEEL_SCALE = 1.3;
 
 export class Wagon {
     constructor(scene) {
@@ -76,40 +78,43 @@ export class Wagon {
         this.body.display();
 
         const w = this.wheels;
+        const frontRadius = WAGON.WHEEL_RADIUS * WAGON.FRONT_WHEEL_SCALE;
+        const rearRadius  = WAGON.WHEEL_RADIUS * WAGON.REAR_WHEEL_SCALE;
 
         const xOffset = WAGON.AXLE_WIDTH * 0.5;
         const zFront  = WAGON.FRONT_AXLE_Z;
         const zRear   = WAGON.REAR_AXLE_Z;
-        const yOffset = WAGON.WHEEL_RADIUS + 0.02;
+        const yFront = frontRadius + 0.02;
+        const yRear  = rearRadius + 0.02;
 
         // Eixo dianteiro
-        this.displayAxle(0, yOffset, zFront);
+        this.displayAxle(0, yFront, zFront);
 
         // Eixo traseiro
-        this.displayAxle(0, yOffset, zRear);
+        this.displayAxle(0, yRear, zRear);
 
         // Roda dianteira esquerda
         this.scene.pushMatrix();
-        this.scene.translate(xOffset, yOffset, zFront);
-        w.frontLeft.display();
+        this.scene.translate(xOffset, yFront, zFront);
+        w.frontLeft.display(WAGON.FRONT_WHEEL_SCALE);
         this.scene.popMatrix();
 
         // Roda dianteira direita
         this.scene.pushMatrix();
-        this.scene.translate(-xOffset, yOffset, zFront);
-        w.frontRight.display();
+        this.scene.translate(-xOffset, yFront, zFront);
+        w.frontRight.display(WAGON.FRONT_WHEEL_SCALE);
         this.scene.popMatrix();
 
         // Roda traseira esquerda
         this.scene.pushMatrix();
-        this.scene.translate(xOffset, yOffset, zRear);
-        w.rearLeft.display();
+        this.scene.translate(xOffset, yRear, zRear);
+        w.rearLeft.display(WAGON.REAR_WHEEL_SCALE);
         this.scene.popMatrix();
 
         // Roda traseira direita
         this.scene.pushMatrix();
-        this.scene.translate(-xOffset, yOffset, zRear);
-        w.rearRight.display();
+        this.scene.translate(-xOffset, yRear, zRear);
+        w.rearRight.display(WAGON.REAR_WHEEL_SCALE);
         this.scene.popMatrix();
 
         this.scene.popMatrix();
