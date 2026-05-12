@@ -31,6 +31,10 @@ export const TEXTURES = {
         WATER_TROUGH: 'assets/textures/barn/barn_water_trough_wood.jpg',
         SIGN: 'assets/textures/barn/barn_sign_wood.jpg',
         ROOF_VENT: 'assets/textures/barn/barn_roof_vent_wood.jpg'
+    },
+
+    TERRAIN: {
+        GROUND: "assets/textures/world/terrain/prairie_ground.jpg"
     }
 };
 

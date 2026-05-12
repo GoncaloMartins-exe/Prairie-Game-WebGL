@@ -8,9 +8,9 @@ import { Barn } from '../entities/barn/Barn.js';
 import { DeliveryZone } from '../entities/barn/DeliveryZone.js';
 import { GameState } from '../state/GameState.js';
 import { UISystem } from '../systems/UISystem.js';
-import { createMaterial } from '../rendering/MaterialFactory.js';
+import { createMaterial, resolveTexture } from '../rendering/MaterialFactory.js';
 
-import { CAMERA, DEBUG, GAMEPLAY, HAY_BALE, LIGHTING, ROCK, WORLD } from './SceneConstants.js';
+import { CAMERA, DEBUG, GAMEPLAY, HAY_BALE, LIGHTING, ROCK, TEXTURES, WORLD } from './SceneConstants.js';
 
 export class MyIncrementalScene extends CGFscene {
     constructor() {
@@ -102,12 +102,13 @@ export class MyIncrementalScene extends CGFscene {
 
     initTerrain() {
         const terrainSize = Math.max(WORLD.SKY_SCALE[0], WORLD.SKY_SCALE[2]) * 2.1;
-        this.terrain = new MyGroundPlane(this, terrainSize);
+        this.terrain = new MyGroundPlane(this, terrainSize, 150);
         this.terrainAppearance = createMaterial(this, {
             ambient: [0.22, 0.38, 0.16, 1.0],
             diffuse: [0.34, 0.58, 0.24, 1.0],
             specular: [0.02, 0.02, 0.02, 1.0],
-            shininess: 4.0
+            shininess: 4.0,
+            texture: resolveTexture(TEXTURES?.TERRAIN?.GROUND)
         });
     }
 
@@ -223,6 +224,7 @@ export class MyIncrementalScene extends CGFscene {
         if (this.showHorizon) this.horizonRing.display();
 
         this.terrainAppearance.apply();
+        this.terrain.enableNormalViz();
         this.terrain.display();
 
         this.setActiveShader(this.defaultShader);
