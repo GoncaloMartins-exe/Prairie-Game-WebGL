@@ -136,14 +136,14 @@ class WagonWalls {
         // vertical esquerda
         this.scene.pushMatrix();
         this.scene.translate(-width * 0.5 + t * 0.5, 0, 0);
-        this.scene.scale(t, height, depth);
+        this.scene.scale(t, height - (t + 0.025) * 2, depth);
         this.plank.display();
         this.scene.popMatrix();
 
         // vertical direita
         this.scene.pushMatrix();
         this.scene.translate(width * 0.5 - t * 0.5, 0, 0);
-        this.scene.scale(t, height, depth);
+        this.scene.scale(t, height - (t + 0.025) * 2, depth);
         this.plank.display();
         this.scene.popMatrix();
 
@@ -151,7 +151,15 @@ class WagonWalls {
         this.scene.pushMatrix();
         this.scene.translate(0, height * 0.5 - t * 0.5, 0);
         this.scene.rotate(Math.PI / 2, 0, 0, 1);
-        this.scene.scale(t, width, depth);
+        this.scene.scale(t + 0.05, width, depth);
+        this.plank.display();
+        this.scene.popMatrix();
+
+        // horizontal meio
+        this.scene.pushMatrix();
+        this.scene.translate(0, 0, 0);
+        this.scene.rotate(Math.PI / 2, 0, 0, 1);
+        this.scene.scale(t, width - t * 2, depth);
         this.plank.display();
         this.scene.popMatrix();
 
@@ -159,7 +167,7 @@ class WagonWalls {
         this.scene.pushMatrix();
         this.scene.translate(0, -height * 0.5 + t * 0.5, 0);
         this.scene.rotate(Math.PI / 2, 0, 0, 1);
-        this.scene.scale(t, width, depth);
+        this.scene.scale(t + 0.05, width, depth);
         this.plank.display();
         this.scene.popMatrix();
     }
