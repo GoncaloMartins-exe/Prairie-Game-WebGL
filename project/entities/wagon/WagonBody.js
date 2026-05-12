@@ -103,34 +103,35 @@ class WagonWalls {
         this.scene.pushMatrix();
         this.scene.translate(bedWidth * 0.5 + WAGON.WALL_FRAME_DEPTH * 0.5, newCenterY, 0);
         this.scene.rotate(Math.PI / 2, 0, 1, 0);
-        this.drawWallFrame(bedLength, totalHeight, WAGON.WALL_FRAME_DEPTH);
+        this.drawWallFrame(bedLength, totalHeight, WAGON.WALL_FRAME_DEPTH, 4);
         this.scene.popMatrix();
 
         // Frame lateral direito
         this.scene.pushMatrix();
         this.scene.translate(-bedWidth * 0.5 - WAGON.WALL_FRAME_DEPTH * 0.5, newCenterY, 0);
         this.scene.rotate(Math.PI / 2, 0, 1, 0);
-        this.drawWallFrame(bedLength, totalHeight, WAGON.WALL_FRAME_DEPTH);
+        this.drawWallFrame(bedLength, totalHeight, WAGON.WALL_FRAME_DEPTH, 4);
         this.scene.popMatrix();
 
         // Frame da frente
         this.scene.pushMatrix();
         this.scene.translate(0, newCenterY, bedLength * 0.5 + WAGON.WALL_FRAME_DEPTH * 0.5);
-        this.drawWallFrame(bedWidth, totalHeight, WAGON.WALL_FRAME_DEPTH);
+        this.drawWallFrame(bedWidth, totalHeight, WAGON.WALL_FRAME_DEPTH, 2);
         this.scene.popMatrix();
 
         // Frame de trás
         this.scene.pushMatrix();
         this.scene.translate(0, newCenterY, -bedLength * 0.5 - WAGON.WALL_FRAME_DEPTH * 0.5);
-        this.drawWallFrame(bedWidth, totalHeight, WAGON.WALL_FRAME_DEPTH);
+        this.drawWallFrame(bedWidth, totalHeight, WAGON.WALL_FRAME_DEPTH, 2);
         this.scene.popMatrix();
 
+        // Reset da aparência
         appearance.setAmbient(0.7, 0.7, 0.7, 1.0);
         appearance.setDiffuse(0.9, 0.9, 0.9, 1.0);
         appearance.apply();
     }
 
-    drawWallFrame(width, height, depth) {
+    drawWallFrame(width, height, depth, numPlanks) {
 
         const t = WAGON.WALL_FRAME_THICKNESS;
 
@@ -171,5 +172,27 @@ class WagonWalls {
         this.scene.scale(t + 0.05, width, depth);
         this.plank.display();
         this.scene.popMatrix();
+
+        const sectionHeight = (height * 0.5) - t - 0.025;
+        const yUpper = height * 0.25;
+        const yLower = -height * 0.25;
+
+        for (let i = 0; i < numPlanks; i++) {
+            const xPos = -width * 0.5 + (width / (numPlanks + 1)) * (i + 1);
+
+            // Tábua superior
+            this.scene.pushMatrix();
+            this.scene.translate(xPos, yUpper, 0);
+            this.scene.scale(t * 0.8, sectionHeight, depth * 0.9);
+            this.plank.display();
+            this.scene.popMatrix();
+
+            // Tábua inferior
+            this.scene.pushMatrix();
+            this.scene.translate(xPos, yLower, 0);
+            this.scene.scale(t * 0.8, sectionHeight, depth * 0.9);
+            this.plank.display();
+            this.scene.popMatrix();
+        }
     }
 }
