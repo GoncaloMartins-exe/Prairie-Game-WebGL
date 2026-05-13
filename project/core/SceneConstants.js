@@ -70,7 +70,7 @@ export const WORLD = {
 
 export const CAMERA = {
     INITIAL_POSITION: [16, 9, -58],
-    INITIAL_TARGET: [0, 3.5, -85],
+    INITIAL_TARGET: [0, 5, 0],
     NEAR: 0.1,
     FAR: 1000,
     FOV: 0.6
@@ -96,7 +96,7 @@ export const TERRAIN = {
 };
 
 export const BARN = {
-    POSITION: [0, 0, -85],
+    POSITION: [0, 0.035, -40],
 
     // Main barn body
     WIDTH: 14,
@@ -247,7 +247,7 @@ export const BARN_PROPS = {
 
 
 export const DELIVERY_ZONE = {
-    POSITION: [0, 0.035, -72],
+    POSITION: [0, 0.035, -27],
 
     RADIUS: 8.5,
     INNER_RADIUS: 7.65,

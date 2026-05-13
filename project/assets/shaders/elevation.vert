@@ -38,7 +38,7 @@ void main() {
 
     // Alterar altura com base no height map
     vec3 displacedPosition = aVertexPosition;
-    displacedPosition.y += height * heightScale - 45.0;
+    displacedPosition.y += height * heightScale;
 
     vPosition = displacedPosition;
 
