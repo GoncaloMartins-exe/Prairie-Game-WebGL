@@ -18,7 +18,7 @@ export class MyGroundPlane extends CGFobject {
         this.shader.setUniformsValues({
             uSampler: 0,
             uSampler2: 1,
-            heightScale: 30.0,
+            heightScale: 100.0,
             texelSize: 1.0 / 1024.0
         });
 

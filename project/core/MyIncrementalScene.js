@@ -224,7 +224,6 @@ export class MyIncrementalScene extends CGFscene {
         if (this.showClouds) this.cloudLayer.display();
         if (this.showHorizon) this.horizonRing.display();
 
-        this.terrain.enableNormalViz();
         this.terrain.display();
 
         this.setActiveShader(this.defaultShader);
