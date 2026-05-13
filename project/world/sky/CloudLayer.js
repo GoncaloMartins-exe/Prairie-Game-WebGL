@@ -1,10 +1,9 @@
-import { CGFappearance, CGFshader, CGFtexture } from '../../lib/CGF.js';
+import { CGFappearance, CGFtexture } from '../../lib/CGF.js';
 import { MyCloudHalfSphere } from '../../primitives/MyCloudHalfSphere.js';
 
 import {
     WORLD,
-    TEXTURES,
-    SHADERS
+    TEXTURES
 } from '../../core/SceneConstants.js';
 
 export class CloudLayer {
@@ -12,6 +11,8 @@ export class CloudLayer {
         this.scene = scene;
         this.time = 0;
 
+        // Same half-sphere idea as the sky, but rendered slightly closer
+        // so the cloud texture appears in front of the sky dome.
         this.mesh = new MyCloudHalfSphere(scene, 160, 40, true);
 
         this.appearance = new CGFappearance(scene);
@@ -21,45 +22,40 @@ export class CloudLayer {
         this.appearance.setEmission(1.0, 1.0, 1.0, 1.0);
         this.appearance.setShininess(1.0);
 
-        this.cloudTexture = new CGFtexture(
-            scene,
-            TEXTURES.CLOUDS
-        );
+        this.texture = new CGFtexture(scene, TEXTURES.CLOUDS);
 
-        this.appearance.setTexture(this.cloudTexture);
-        this.appearance.setTextureWrap('REPEAT', 'REPEAT');
+        this.appearance.setTexture(this.texture);
+        this.appearance.setTextureWrap('REPEAT', 'CLAMP_TO_EDGE');
 
-        this.shader = new CGFshader(
-            scene.gl,
-            SHADERS.CLOUD_VERT,
-            SHADERS.CLOUD_FRAG
-        );
-
-        this.shader.setUniformsValues({
-            uSampler: 0,
-            uTime: 0.0,
-            uAlpha: 0.34
-        });
+        // Slow rotation gives the cloud layer a subtle drifting feeling
+        // without needing the previous procedural cloud shader.
+        this.rotationSpeed = 0.012;
     }
 
     update(dt) {
-        this.time += dt;
+        this.time += dt ?? 0;
     }
 
     display() {
         const gl = this.scene.gl;
 
-        this.scene.setActiveShader(this.shader);
-        this.shader.setUniformsValues({
-            uTime: this.time
-        });
+        const previousDepthMask = gl.getParameter(gl.DEPTH_WRITEMASK);
+        const wasBlendEnabled = gl.isEnabled(gl.BLEND);
+
+        this.scene.setActiveShader(this.scene.defaultShader);
 
         gl.enable(gl.BLEND);
         gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+
+        // Transparent sky/cloud layers should not write depth.
         gl.depthMask(false);
 
         this.scene.pushMatrix();
 
+        this.scene.rotate(this.time * this.rotationSpeed, 0, 1, 0);
+
+        // CLOUD_SCALE should be slightly smaller than SKY_SCALE.
+        // Since the camera is inside the dome, smaller = visually in front.
         this.scene.scale(...WORLD.CLOUD_SCALE);
 
         this.appearance.apply();
@@ -67,9 +63,10 @@ export class CloudLayer {
 
         this.scene.popMatrix();
 
-        gl.depthMask(true);
-        gl.disable(gl.BLEND);
+        gl.depthMask(previousDepthMask);
 
-        this.scene.setActiveShader(this.scene.defaultShader);
+        if (!wasBlendEnabled) {
+            gl.disable(gl.BLEND);
+        }
     }
 }

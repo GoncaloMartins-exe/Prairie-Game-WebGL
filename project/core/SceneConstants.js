@@ -5,7 +5,7 @@ export const SCALE = {
 
 export const TEXTURES = {
     SKY: 'assets/textures/world/sky/sky_gradient.png',
-    CLOUDS: 'assets/textures/world/sky/sky_clouds.png',
+    CLOUDS: 'assets/textures/world/sky/sky_clouds_4k.png',
     HORIZON: 'assets/textures/world/sky/sky_horizon.png',
 
     BARN: {
@@ -439,7 +439,7 @@ export const DEBUG = {
     AXIS_SIZE: 10,
 
     SHOW_CLOUDS: true,
-    SHOW_HORIZON: false,
+    SHOW_HORIZON: true,
 
     SHOW_COLLISION_RADII: false,
     SHOW_SPAWN_POINTS: false
