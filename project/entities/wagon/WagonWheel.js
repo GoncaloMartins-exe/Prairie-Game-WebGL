@@ -52,6 +52,8 @@ export class WagonWheel {
         this.cylinder.display();
         this.scene.popMatrix();
 
+        this.woodAppearance.apply();
+        
         // Superfície interior do aro
         this.scene.pushMatrix();
         this.scene.rotate(Math.PI / 2, 0, 1, 0);
@@ -59,7 +61,7 @@ export class WagonWheel {
         this.scene.translate(0, 0, -0.5);
         this.cylinder.display();
         this.scene.popMatrix();
-
+        
         // Face lateral esquerda do aro
         this.scene.pushMatrix();
         this.scene.rotate(Math.PI / 2, 0, 1, 0);
