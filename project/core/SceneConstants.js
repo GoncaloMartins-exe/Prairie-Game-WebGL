@@ -349,10 +349,28 @@ export const WAGON = {
 
     FRONT_AXLE_Z: 1.9,
     REAR_AXLE_Z: -1.9,
-    AXLE_WIDTH: 3.3,
+
+    FRONT_AXLE_LENGTH: 4,
+    REAR_AXLE_LENGTH: 3.3,
+
     AXLE_RADIUS: 0.08,
+    
     FRONT_WHEEL_SCALE: 1.0,
     REAR_WHEEL_SCALE: 1.3,
+
+    get FRONT_WHEEL_OFFSET_X() {
+        return (
+            this.FRONT_AXLE_LENGTH * 0.5
+            - (this.WHEEL_WIDTH * this.FRONT_WHEEL_SCALE * 0.5)
+        );
+    },
+
+    get REAR_WHEEL_OFFSET_X() {
+        return (
+            this.REAR_AXLE_LENGTH * 0.5
+            - (this.WHEEL_WIDTH * this.REAR_WHEEL_SCALE * 0.5)
+        );
+    },
 
     HORSE_SCALE: [1.2, 1.2, 1.2],
     HORSE_OFFSET: [0, 0, 4.3],
@@ -364,12 +382,12 @@ export const WAGON = {
     INITIAL_SPEED: 0,
     MAX_SPEED: 6,
 
-    ACCELERATION: 1.4,
+    ACCELERATION: 3,
     BRAKE_FACTOR: 3,
     FRICTION: 0.8,
 
     TURN_RATE: 1.6,
-    MAX_STEERING_ANGLE: 0.2,
+    MAX_STEERING_ANGLE: 0.4,
 
     WHEEL_ROTATION_SPEED: 3.0
 };
@@ -384,7 +402,7 @@ export const WAGON_MOVEMENT = {
     STEERING_SPEED: 1.8,
     STEERING_RETURN_SPEED: 1.4,
 
-    WHEEL_BASE: 4.0,
+    WHEEL_BASE: 3.8,
     WHEEL_SPIN_FACTOR: 1.0 / WAGON.WHEEL_RADIUS
 };
 

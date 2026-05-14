@@ -97,6 +97,9 @@ export class Wagon {
         const yFront  = frontRadius + 0.02;
         const yRear   = rearRadius  + 0.02;
 
+        const frontXOffset = WAGON.FRONT_WHEEL_OFFSET_X;
+        const rearXOffset  = WAGON.REAR_WHEEL_OFFSET_X;
+
 // Conjunto dianteiro (direção + rotação aplicadas ao grupo inteiro)
         // Roda dianteira esquerda
         this.scene.pushMatrix();
@@ -104,16 +107,16 @@ export class Wagon {
         this.scene.rotate(this.frontWheelSteering, 0, 1, 0);    // direção
         this.scene.rotate(this.wheelRotation, 1, 0, 0);         // rolamento
 
-        this.displayAxleCentered(WAGON.AXLE_WIDTH);
+        this.displayAxleCentered(WAGON.FRONT_AXLE_LENGTH);
 
         this.scene.pushMatrix();
-        this.scene.translate(xOffset, 0, 0);
+        this.scene.translate(frontXOffset, 0, 0);
         w.frontLeft.display(WAGON.FRONT_WHEEL_SCALE);
         this.scene.popMatrix();
 
         // Roda dianteira direita
         this.scene.pushMatrix();
-        this.scene.translate(-xOffset, 0, 0);
+        this.scene.translate(-frontXOffset, 0, 0);
         w.frontRight.display(WAGON.FRONT_WHEEL_SCALE);
         this.scene.popMatrix();
 
@@ -125,16 +128,15 @@ export class Wagon {
         this.scene.translate(0, yRear, WAGON.REAR_AXLE_Z);
         this.scene.rotate(this.wheelRotation, 1, 0, 0);         //rolamento
 
-        this.displayAxleCentered(WAGON.AXLE_WIDTH);
+        this.displayAxleCentered(WAGON.REAR_AXLE_LENGTH);
 
         this.scene.pushMatrix();
-        this.scene.translate(xOffset, 0, 0);
+        this.scene.translate(rearXOffset, 0, 0);
         w.rearLeft.display(WAGON.REAR_WHEEL_SCALE);
         this.scene.popMatrix();
 
-        // Roda traseira direita
         this.scene.pushMatrix();
-        this.scene.translate(-xOffset, 0, 0);
+        this.scene.translate(-rearXOffset, 0, 0);
         w.rearRight.display(WAGON.REAR_WHEEL_SCALE);
         this.scene.popMatrix();
 
