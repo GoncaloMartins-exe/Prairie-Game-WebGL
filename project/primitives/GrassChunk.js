@@ -1,13 +1,15 @@
 import { TEXTURES, SHADERS } from '../core/SceneConstants.js';
 import { CGFappearance, CGFobject, CGFshader, CGFtexture } from '../lib/CGF.js';
 
-export class MyGrassPatch extends CGFobject {
+export class GrassChunk extends CGFobject {
 
-    constructor(scene, extension = 0.2, height = 1) {
+    constructor(scene, extension = 0.2, height = 1, gridSize = 48, spacing = 1.5) {
         super(scene);
 
         this.e = extension;
         this.height = height;
+        this.gridSize = gridSize;
+        this.spacing = spacing;
 
         this.shader = new CGFshader(scene.gl, SHADERS.GRASS_TEXTURE_VERT, SHADERS.GRASS_TEXTURE_FRAG);
 
@@ -25,14 +27,9 @@ export class MyGrassPatch extends CGFobject {
 
     initBuffers() {
 
-        const A = [-0.4, 2*Math.sqrt(3)/15];
-        const B = [ 0.4, 2*Math.sqrt(3)/15];
+        const A = [-0.4,  2*Math.sqrt(3)/15];
+        const B = [ 0.4,  2*Math.sqrt(3)/15];
         const C = [ 0.0, -4*Math.sqrt(3)/15];
-
-        this.vertices = [];
-        this.indices = [];
-
-        let vertexOffset = 0;
 
         const edges = [
             [A, B],
@@ -40,7 +37,37 @@ export class MyGrassPatch extends CGFobject {
             [C, A]
         ];
 
-        for (let i = 0; i < edges.length; i++) {
+        this.vertices = [];
+        this.indices = [];
+        this.normals = [];
+        this.texCoords = [];
+
+        let vertexOffset = 0;
+
+const halfField =
+    (this.gridSize * this.spacing) / 2;
+
+for(let gz = 0; gz < this.gridSize; gz++) {
+
+    for(let gx = 0; gx < this.gridSize; gx++) {
+
+        // =====================================
+        // Grid position
+        // =====================================
+
+        const offsetX =
+            gx * this.spacing - halfField;
+
+        const offsetZ =
+            gz * this.spacing - halfField;
+
+        const offsetY = 0;
+
+        // =====================================
+        // Generate crossed quads
+        // =====================================
+
+        for(let i = 0; i < edges.length; i++) {
 
             const P = edges[i][0];
             const Q = edges[i][1];
@@ -50,22 +77,35 @@ export class MyGrassPatch extends CGFobject {
             const P0 = seg.P0;
             const P1 = seg.P1;
 
-            // bottom left
-            this.vertices.push(P0[0], 0, P0[1]);
+            // Bottom left
+            this.vertices.push(
+                P0[0] + offsetX,
+                offsetY,
+                P0[1] + offsetZ
+            );
 
-            // bottom right
-            this.vertices.push(P1[0], 0, P1[1]);
+            // Bottom right
+            this.vertices.push(
+                P1[0] + offsetX,
+                offsetY,
+                P1[1] + offsetZ
+            );
 
-            // top left
-            this.vertices.push(P0[0], this.height, P0[1]);
+            // Top left
+            this.vertices.push(
+                P0[0] + offsetX,
+                this.height + offsetY,
+                P0[1] + offsetZ
+            );
 
-            // top right
-            this.vertices.push(P1[0], this.height, P1[1]);
+            // Top right
+            this.vertices.push(
+                P1[0] + offsetX,
+                this.height + offsetY,
+                P1[1] + offsetZ
+            );
 
-            // =========================
-            // indices
-            // =========================
-
+            // Indices
             this.indices.push(
                 vertexOffset + 0,
                 vertexOffset + 1,
@@ -76,25 +116,29 @@ export class MyGrassPatch extends CGFobject {
                 vertexOffset + 3
             );
 
+            // Normals
+            this.normals.push(
+                0,1,0,
+                0,1,0,
+                0,1,0,
+                0,1,0
+            );
+
+            // Texcoords
+            this.texCoords.push(
+                0,1,
+                1,1,
+                0,0,
+                1,0
+            );
+
             vertexOffset += 4;
         }
-
-        this.normals = [];
-        for (let i = 0; i < this.vertices.length / 3; i++) {
-            this.normals.push(0, 1, 0);
-        }
-
-        this.texCoords = [];
-        for (let i = 0; i < this.vertices.length / 4; i++) {
-            this.texCoords.push(
-                0, 1,
-                1, 1,
-                0, 0,
-                1, 0
-            );
-        }
+    }
+}
 
         this.primitiveType = this.scene.gl.TRIANGLES;
+
         this.initGLBuffers();
     }
 
@@ -117,9 +161,7 @@ export class MyGrassPatch extends CGFobject {
 
         super.display();
 
-        this.scene.setActiveShader(
-            this.scene.defaultShader
-        );
+        this.scene.setActiveShader(this.scene.defaultShader);
     }
 
     extendSegment(P, Q) {

@@ -11,7 +11,7 @@ import { UISystem } from '../systems/UISystem.js';
 import { createMaterial, resolveTexture } from '../rendering/MaterialFactory.js';
 
 import { CAMERA, DEBUG, GAMEPLAY, HAY_BALE, LIGHTING, ROCK, TEXTURES, WORLD } from './SceneConstants.js';
-import { MyGrassPatch } from '../primitives/MyGrassPatch.js';
+import { GrassChunk } from '../primitives/GrassChunk.js';
 
 export class MyIncrementalScene extends CGFscene {
     constructor() {
@@ -44,7 +44,7 @@ export class MyIncrementalScene extends CGFscene {
         this.initWorldObjects();
 
         this.setUpdatePeriod(16);
-        this.grassblade = new MyGrassPatch(this);
+        this.grassblade = new GrassChunk(this);
         return true;
     }
 

@@ -35,8 +35,7 @@ export const TEXTURES = {
 
     TERRAIN: {
         GROUND: "assets/textures/world/terrain/prairie_ground.jpg",
-        //HEIGHT_MAP: 'assets/textures/world/terrain/terrain_heightmap_subtle.png',
-        HEIGHT_MAP: 'assets/textures/world/terrain/test.png',
+        HEIGHT_MAP: 'assets/textures/world/terrain/terrain_heightmap.png',
         GRASS: 'assets/textures/world/flora/grass.png',
     }
 };
