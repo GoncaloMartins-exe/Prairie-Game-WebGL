@@ -11,6 +11,7 @@ import { UISystem } from '../systems/UISystem.js';
 import { createMaterial, resolveTexture } from '../rendering/MaterialFactory.js';
 
 import { CAMERA, DEBUG, GAMEPLAY, HAY_BALE, LIGHTING, ROCK, TEXTURES, WORLD } from './SceneConstants.js';
+import { MyGrassPatch } from '../primitives/MyGrassPatch.js';
 
 export class MyIncrementalScene extends CGFscene {
     constructor() {
@@ -31,6 +32,7 @@ export class MyIncrementalScene extends CGFscene {
         this.lastTime = undefined;
         this.showClouds = DEBUG.SHOW_CLOUDS;
         this.showHorizon = DEBUG.SHOW_HORIZON;
+        this.grassblade = null;
     }
 
     init(application) {
@@ -42,6 +44,7 @@ export class MyIncrementalScene extends CGFscene {
         this.initWorldObjects();
 
         this.setUpdatePeriod(16);
+        this.grassblade = new MyGrassPatch(this);
         return true;
     }
 
@@ -225,6 +228,8 @@ export class MyIncrementalScene extends CGFscene {
         if (this.showHorizon) this.horizonRing.display();
 
         this.terrain.display();
+
+        this.grassblade.display();
 
         this.setActiveShader(this.defaultShader);
         this.deliveryZone.display();
