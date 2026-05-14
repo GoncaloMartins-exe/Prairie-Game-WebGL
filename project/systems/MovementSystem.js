@@ -1,10 +1,12 @@
+import { WAGON } from '../core/SceneConstants.js';
+
 export class MovementSystem {
   constructor(config = {}) {
-    this.acceleration = config.acceleration ?? 1.4;
-    this.brakeFactor = config.brakeFactor ?? 2.2;
-    this.maxSpeed = config.maxSpeed ?? 6;
-    this.turnRate = config.turnRate ?? 1.6;
-    this.friction = config.friction ?? 0.8;
+    this.acceleration = config.acceleration ?? WAGON.ACCELERATION;
+    this.brakeFactor = config.brakeFactor ?? WAGON.BRAKE_FACTOR;
+    this.maxSpeed = config.maxSpeed ?? WAGON.MAX_SPEED;
+    this.turnRate = config.turnRate ?? WAGON.TURN_RATE;
+    this.friction = config.friction ?? WAGON.FRICTION;
   }
 
   update(wagon, input, dt) {
@@ -21,9 +23,12 @@ export class MovementSystem {
 
     if (input.left) wagon.steeringAngle += this.turnRate * dt;
     if (input.right) wagon.steeringAngle -= this.turnRate * dt;
-    if (!input.left && !input.right) wagon.steeringAngle *= 0.9;
+    //if (!input.left && !input.right) wagon.steeringAngle *= 0.9;   //No caso de largar a tecla volta o normal VER
 
-    wagon.steeringAngle = Math.max(-0.6, Math.min(0.6, wagon.steeringAngle));
+    wagon.steeringAngle = Math.max(
+        -WAGON.MAX_STEERING_ANGLE,
+        Math.min(WAGON.MAX_STEERING_ANGLE, wagon.steeringAngle)
+    );
 
     wagon.direction += wagon.steeringAngle * wagon.speed * 0.2 * dt;
 
@@ -32,6 +37,5 @@ export class MovementSystem {
 
     wagon.position[0] += dx;
     wagon.position[2] += dz;
-    wagon.wheelRotation += wagon.speed * dt;
   }
 }

@@ -32,6 +32,8 @@ export class WagonWheel {
         this.woodAppearance.setShininess(5);
         this.woodAppearance.setTexture(this.woodTexture);
         this.woodAppearance.setTextureWrap('REPEAT', 'REPEAT');
+
+        this.rimFaces = new Map();
     }
 
     update(dt) {}
@@ -39,9 +41,8 @@ export class WagonWheel {
     display(scale = 1.0) {
         const r = WAGON.WHEEL_RADIUS * scale;
         const wheelWidth = WAGON.WHEEL_WIDTH * scale;
-        const rimDepth   = WAGON.RIM_DEPTH * scale;
         const innerR = r - (WAGON.RIM_THICKNESS * scale) + WAGON.SPOKE_LENGTH_OFFSET;
-        const rimFace = new MyRing(this.scene, innerR, r, 32);
+        const rimFace = this.getRimFace(innerR, r);
 
         // Aro exterior
         this.rimAppearance.apply();
@@ -97,5 +98,18 @@ export class WagonWheel {
         this.cylinder.display();
 
         this.scene.popMatrix();
+    }
+
+    getRimFace(innerR, outerR) {
+        const key = `${innerR}_${outerR}`;
+
+        if (!this.rimFaces.has(key)) {
+            this.rimFaces.set(
+                key,
+                new MyRing(this.scene, innerR, outerR, 32)
+            );
+        }
+
+        return this.rimFaces.get(key);
     }
 }

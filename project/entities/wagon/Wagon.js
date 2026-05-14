@@ -4,20 +4,16 @@ import { WAGON, TEXTURES } from '../../core/SceneConstants.js';
 
 import { WagonBody } from './WagonBody.js';
 import { WagonWheel } from './WagonWheel.js';
-
-WAGON.WHEEL_Y = WAGON.HEIGHT;
-WAGON.WHEEL_X = WAGON.WIDTH;
-WAGON.WHEEL_Z_FRONT = WAGON.FRONT_AXLE_Z;
-WAGON.WHEEL_Z_REAR = WAGON.REAR_AXLE_Z;
-WAGON.FRONT_WHEEL_SCALE = 1.0;
-WAGON.REAR_WHEEL_SCALE = 1.3;
+import { WagonAnimator } from './WagonAnimator.js';
+import { MovementSystem } from '../../systems/MovementSystem.js';
+import { InputSystem } from '../../systems/InputSystem.js';  
 
 export class Wagon {
     constructor(scene) {
         this.scene = scene;
 
         this.position = [...WAGON.START_POSITION];
-        this.heading = WAGON.START_HEADING;
+        this.direction = WAGON.START_HEADING;
 
         this.visible = true;
 
@@ -42,9 +38,27 @@ export class Wagon {
 
         this.axleAppearance.setTexture(this.axleTexture);
         this.axleAppearance.setTextureWrap('REPEAT', 'REPEAT');
+
+        this.speed = 0;
+        this.direction = WAGON.START_HEADING ?? 0;
+
+        this.steeringAngle = 0;
+        this.frontWheelSteering = 0;
+
+        this.wheelRotation = 0;
+
+        this.animator = new WagonAnimator(this);
+        this.movement = new MovementSystem();
+        this.input = new InputSystem(scene);
     }
 
     update(dt) {
+        const intent = this.input.readIntent();
+
+        this.movement.update(this, intent, dt);
+
+        this.animator.update(dt);
+
         this.body.update(dt);
 
         for (const wheel of Object.values(this.wheels)) {
@@ -52,14 +66,12 @@ export class Wagon {
         }
     }
 
-    displayAxle(x, y, z) {
+    displayAxleCentered(length) {
         this.axleAppearance.apply();
 
         const r = WAGON.AXLE_RADIUS ?? 0.08;
-        const length = WAGON.AXLE_WIDTH;
 
         this.scene.pushMatrix();
-        this.scene.translate(x, y, z);
         this.scene.rotate(Math.PI / 2, 0, 1, 0);
         this.scene.scale(r, r, length);
         this.scene.translate(0, 0, -0.5);
@@ -73,7 +85,7 @@ export class Wagon {
         this.scene.pushMatrix();
 
         this.scene.translate(...this.position);
-        this.scene.rotate(this.heading, 0, 1, 0);
+        this.scene.rotate(this.direction, 0, 1, 0);
 
         this.body.display();
 
@@ -82,39 +94,50 @@ export class Wagon {
         const rearRadius  = WAGON.WHEEL_RADIUS * WAGON.REAR_WHEEL_SCALE;
 
         const xOffset = WAGON.AXLE_WIDTH * 0.5;
-        const zFront  = WAGON.FRONT_AXLE_Z;
-        const zRear   = WAGON.REAR_AXLE_Z;
-        const yFront = frontRadius + 0.02;
-        const yRear  = rearRadius + 0.02;
+        const yFront  = frontRadius + 0.02;
+        const yRear   = rearRadius  + 0.02;
 
-        // Eixo dianteiro
-        this.displayAxle(0, yFront, zFront);
-
-        // Eixo traseiro
-        this.displayAxle(0, yRear, zRear);
-
+// Conjunto dianteiro (direção + rotação aplicadas ao grupo inteiro)
         // Roda dianteira esquerda
         this.scene.pushMatrix();
-        this.scene.translate(xOffset, yFront, zFront);
+        this.scene.translate(0, yFront, WAGON.FRONT_AXLE_Z);
+        this.scene.rotate(this.frontWheelSteering, 0, 1, 0);    // direção
+        this.scene.rotate(this.wheelRotation, 1, 0, 0);         // rolamento
+
+        this.displayAxleCentered(WAGON.AXLE_WIDTH);
+
+        this.scene.pushMatrix();
+        this.scene.translate(xOffset, 0, 0);
         w.frontLeft.display(WAGON.FRONT_WHEEL_SCALE);
         this.scene.popMatrix();
 
         // Roda dianteira direita
         this.scene.pushMatrix();
-        this.scene.translate(-xOffset, yFront, zFront);
+        this.scene.translate(-xOffset, 0, 0);
         w.frontRight.display(WAGON.FRONT_WHEEL_SCALE);
         this.scene.popMatrix();
 
+        this.scene.popMatrix();
+
+// Conjunto traseiro (só rolamento)
         // Roda traseira esquerda
         this.scene.pushMatrix();
-        this.scene.translate(xOffset, yRear, zRear);
+        this.scene.translate(0, yRear, WAGON.REAR_AXLE_Z);
+        this.scene.rotate(this.wheelRotation, 1, 0, 0);         //rolamento
+
+        this.displayAxleCentered(WAGON.AXLE_WIDTH);
+
+        this.scene.pushMatrix();
+        this.scene.translate(xOffset, 0, 0);
         w.rearLeft.display(WAGON.REAR_WHEEL_SCALE);
         this.scene.popMatrix();
 
         // Roda traseira direita
         this.scene.pushMatrix();
-        this.scene.translate(-xOffset, yRear, zRear);
+        this.scene.translate(-xOffset, 0, 0);
         w.rearRight.display(WAGON.REAR_WHEEL_SCALE);
+        this.scene.popMatrix();
+
         this.scene.popMatrix();
 
         this.scene.popMatrix();
