@@ -1,34 +1,142 @@
-import { CGFobject } from '../lib/CGF.js';
+import { TEXTURES } from '../core/SceneConstants.js';
+import { CGFappearance, CGFobject, CGFtexture } from '../lib/CGF.js';
 
 export class MyGrassPatch extends CGFobject {
 
-    constructor(scene) {
+    constructor(scene, extension = 0.2, height = 1.3) {
         super(scene);
+
+        this.e = extension;
+        this.height = height;
+        
+        this.texture = new CGFtexture(this.scene, TEXTURES?.TERRAIN?.GRASS);
+        this.appearance;
+        this.initAppearance();
+
         this.initBuffers();
     }
 
     initBuffers() {
 
-        this.vertices = [
-            // Side 1
-            -0.4, 0, 0.35,
-             0.4, 0, 0.35,
-            -0.4, 1, 0.35,
-             0.4, 1, 0.35,
+        const A = [-0.4, 2*Math.sqrt(3)/15];
+        const B = [ 0.4, 2*Math.sqrt(3)/15];
+        const C = [ 0.0, -4*Math.sqrt(3)/15];
 
-            // Side 2
-            // Side 3
+        this.vertices = [];
+        this.indices = [];
+
+        let vertexOffset = 0;
+
+        const edges = [
+            [A, B],
+            [B, C],
+            [C, A]
         ];
 
-        this.indices = [
-            // Side 1
-            0, 1, 2,
-            2, 1, 3,
+        for (let i = 0; i < edges.length; i++) {
 
-            // Side 2
-        ];
+            const P = edges[i][0];
+            const Q = edges[i][1];
+
+            const seg = this.extendSegment(P, Q);
+
+            const P0 = seg.P0;
+            const P1 = seg.P1;
+
+            // bottom left
+            this.vertices.push(P0[0], 0, P0[1]);
+
+            // bottom right
+            this.vertices.push(P1[0], 0, P1[1]);
+
+            // top left
+            this.vertices.push(P0[0], this.height, P0[1]);
+
+            // top right
+            this.vertices.push(P1[0], this.height, P1[1]);
+
+            // =========================
+            // indices
+            // =========================
+
+            this.indices.push(
+                vertexOffset + 0,
+                vertexOffset + 1,
+                vertexOffset + 2,
+
+                vertexOffset + 2,
+                vertexOffset + 1,
+                vertexOffset + 3
+            );
+
+            vertexOffset += 4;
+        }
+
+        this.normals = [];
+        for (let i = 0; i < this.vertices.length / 3; i++) {
+            this.normals.push(0, 1, 0);
+        }
+
+        this.texCoords = [];
+        for (let i = 0; i < this.vertices.length / 4; i++) {
+            this.texCoords.push(
+                0, 1,
+                1, 1,
+                0, 0,
+                1, 0
+            );
+        }
 
         this.primitiveType = this.scene.gl.TRIANGLES;
         this.initGLBuffers();
+    }
+
+    initAppearance() {
+
+        this.appearance = new CGFappearance(this.scene);
+
+        this.appearance.setAmbient(1,1,1,1);
+        this.appearance.setDiffuse(0,0,0,1);
+        this.appearance.setSpecular(1,1,1,1);
+        this.appearance.setShininess(10);
+        this.appearance.setTexture(this.texture);
+    }
+
+    display() {
+
+        const gl = this.scene.gl;
+
+        gl.enable(gl.BLEND);
+
+        gl.blendFunc(
+            gl.SRC_ALPHA,
+            gl.ONE_MINUS_SRC_ALPHA
+        );
+
+        gl.depthMask(false);
+
+        this.appearance.apply();
+
+        super.display();
+
+        gl.depthMask(true);
+
+        gl.disable(gl.BLEND);
+    }
+
+    extendSegment(P, Q) {
+
+        const dx = Q[0] - P[0];
+        const dz = Q[1] - P[1];
+
+        const len = Math.hypot(dx, dz);
+
+        const ux = dx / len;
+        const uz = dz / len;
+
+        return {
+            P0: [P[0] - ux * this.e, P[1] - uz * this.e],
+            P1: [Q[0] + ux * this.e, Q[1] + uz * this.e]
+        };
     }
 }

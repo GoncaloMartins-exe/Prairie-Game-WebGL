@@ -229,13 +229,13 @@ export class MyIncrementalScene extends CGFscene {
 
         this.terrain.display();
 
-        this.grassblade.display();
-
         this.setActiveShader(this.defaultShader);
         this.deliveryZone.display();
         this.setActiveShader(this.defaultShader);
         this.barn.display();
         this.setActiveShader(this.defaultShader);
+
+        this.grassblade.display();
 
         if (DEBUG.SHOW_AXIS) this.axis.display();
     }
