@@ -3,7 +3,7 @@ import { SHADERS, TEXTURES } from '../core/SceneConstants.js';
 import { createMaterial } from '../rendering/MaterialFactory.js';
 
 export class MyGroundPlane extends CGFobject {
-    constructor(scene, size = 1000, nrDivs = 100, textureRepeat = 1) {
+    constructor(scene, size = 1000, nrDivs = 100, textureRepeat = 80.0) {
         super(scene);
 
         this.size = size;
@@ -19,7 +19,8 @@ export class MyGroundPlane extends CGFobject {
             uSampler: 0,
             uSampler2: 1,
             heightScale: 50.0,
-            texelSize: 1.0 / 1024.0
+            texelSize: 1.0 / 1024.0,
+            terrainRepeat: this.textureRepeat
         });
 
 
@@ -52,8 +53,8 @@ export class MyGroundPlane extends CGFobject {
                 this.normals.push(0, 1, 0);
 
                 this.texCoords.push(
-                    (x / this.nrDivs) * this.textureRepeat,
-                    (z / this.nrDivs) * this.textureRepeat
+                    (x / this.nrDivs),
+                    (z / this.nrDivs)
                 );
             }
         }

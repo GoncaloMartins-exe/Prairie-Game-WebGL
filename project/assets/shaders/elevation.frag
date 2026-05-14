@@ -7,10 +7,12 @@ varying vec3 vNormal;
 varying vec3 vPosition;
 
 uniform sampler2D uSampler;
+uniform float terrainRepeat;
 
 void main() {
 
-    vec4 texColor = texture2D(uSampler, vTextureCoord);
+    vec2 tiledUV = vTextureCoord * terrainRepeat;
+    vec4 texColor = texture2D(uSampler, tiledUV);
 
     // Luz
     vec3 lightPos = vec3(100.0, 200.0, 100.0);
