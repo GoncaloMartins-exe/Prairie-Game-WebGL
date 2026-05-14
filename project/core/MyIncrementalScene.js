@@ -32,7 +32,7 @@ export class MyIncrementalScene extends CGFscene {
         this.lastTime = undefined;
         this.showClouds = DEBUG.SHOW_CLOUDS;
         this.showHorizon = DEBUG.SHOW_HORIZON;
-        this.grassblade = null;
+        this.grassChunk = null;
     }
 
     init(application) {
@@ -44,7 +44,7 @@ export class MyIncrementalScene extends CGFscene {
         this.initWorldObjects();
 
         this.setUpdatePeriod(16);
-        this.grassblade = new GrassChunk(this);
+        this.grassChunk = new GrassChunk(this);
         return true;
     }
 
@@ -147,6 +147,8 @@ export class MyIncrementalScene extends CGFscene {
         this.updateGameStateForTesting(dt);
         this.handleUITestKeys();
         this.uiSystem?.update();
+
+        this.grassChunk.update(dt);
     }
 
     updateGameStateForTesting(dt) {
@@ -228,7 +230,7 @@ export class MyIncrementalScene extends CGFscene {
         this.barn.display();
         this.setActiveShader(this.defaultShader);
 
-        this.grassblade.display();
+        this.grassChunk.display();
 
         if (DEBUG.SHOW_AXIS) this.axis.display();
     }

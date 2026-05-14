@@ -4,10 +4,26 @@ attribute vec2 aTextureCoord;
 uniform mat4 uMVMatrix;
 uniform mat4 uPMatrix;
 
+uniform sampler2D uSampler2;
+uniform float time; 
+
 varying vec2 vTexCoord;
+varying vec3 vWorldPos;
 
 void main() {
 
     vTexCoord = aTextureCoord;
-    gl_Position = uPMatrix * uMVMatrix * vec4(aVertexPosition, 1.0);
+    vWorldPos = aVertexPosition;
+    float windStrength = 2.0;
+
+    vec2 windUV = vWorldPos.xz + time * 0.2;
+    float noise = texture2D(uSampler2, windUV).r;
+
+    vec3 offset = vec3((noise - 0.5) * windStrength, 0.0, (noise - 0.5) * windStrength);
+
+    float heightFactor = aVertexPosition.y; 
+    offset *= heightFactor;
+
+    vec3 displaced = aVertexPosition + offset;
+    gl_Position = uPMatrix * uMVMatrix * vec4(displaced, 1.0);
 }
