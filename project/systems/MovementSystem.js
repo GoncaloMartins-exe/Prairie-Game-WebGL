@@ -1,4 +1,4 @@
-import { WAGON } from '../core/SceneConstants.js';
+import { WAGON, WAGON_MOVEMENT } from '../core/SceneConstants.js';
 
 export class MovementSystem {
   constructor(config = {}) {
@@ -23,14 +23,20 @@ export class MovementSystem {
 
     if (input.left) wagon.steeringAngle += this.turnRate * dt;
     if (input.right) wagon.steeringAngle -= this.turnRate * dt;
-    //if (!input.left && !input.right) wagon.steeringAngle *= 0.9;   //No caso de largar a tecla volta o normal VER
+
+    // retorno suave ao centro
+    //if (!input.left && !input.right) {wagon.steeringAngle *= 0.92;}
 
     wagon.steeringAngle = Math.max(
-        -WAGON.MAX_STEERING_ANGLE,
-        Math.min(WAGON.MAX_STEERING_ANGLE, wagon.steeringAngle)
+      -WAGON.MAX_STEERING_ANGLE,
+      Math.min(WAGON.MAX_STEERING_ANGLE, wagon.steeringAngle)
     );
 
-    wagon.direction += wagon.steeringAngle * wagon.speed * 0.2 * dt;
+    const angularVelocity =
+      (wagon.speed / WAGON_MOVEMENT.WHEEL_BASE) *
+      Math.tan(wagon.steeringAngle);
+
+    wagon.direction += angularVelocity * dt;
 
     const dx = Math.sin(wagon.direction) * wagon.speed * dt;
     const dz = Math.cos(wagon.direction) * wagon.speed * dt;

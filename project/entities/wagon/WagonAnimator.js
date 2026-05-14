@@ -1,4 +1,4 @@
-import { WAGON } from '../../core/SceneConstants.js';
+import { WAGON, WAGON_MOVEMENT } from '../../core/SceneConstants.js';
 
 export class WagonAnimator {
     constructor(wagon) {
@@ -17,7 +17,7 @@ export class WagonAnimator {
             ? this.wagon.steeringAngle
             : 0;
 
-        this.wagon.wheelRotation += speed * dt * WAGON.WHEEL_ROTATION_SPEED;
+        this.wagon.wheelRotation += speed * dt * WAGON_MOVEMENT.WHEEL_SPIN_FACTOR;
         this.wagon.frontWheelSteering = steering;
     }
 }
