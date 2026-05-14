@@ -52,7 +52,10 @@ export const SHADERS = {
     DELIVERY_AURA_FRAG: 'assets/shaders/deliveryAura.frag?v=4',
 
     ELEVATION_VERT: 'assets/shaders/elevation.vert?v=2',
-    ELEVATION_FRAG: 'assets/shaders/elevation.frag?v=2'
+    ELEVATION_FRAG: 'assets/shaders/elevation.frag?v=2',
+
+    GRASS_TEXTURE_VERT: 'assets/shaders/grassTexture.vert?v=3', 
+    GRASS_TEXTURE_FRAG: 'assets/shaders/grassTexture.frag?v=3'
 };
 
 export const WORLD = {

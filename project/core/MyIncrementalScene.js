@@ -107,13 +107,6 @@ export class MyIncrementalScene extends CGFscene {
         const terrainSize = Math.max(WORLD.SKY_SCALE[0], WORLD.SKY_SCALE[2]) * 2.1;
 
         this.terrain = new MyGroundPlane(this, terrainSize, 150);
-        // this.terrainAppearance = createMaterial(this, {
-        //     ambient: [0.22, 0.38, 0.16, 1.0],
-        //     diffuse: [0.34, 0.58, 0.24, 1.0],
-        //     specular: [0.02, 0.02, 0.02, 1.0],
-        //     shininess: 4.0,
-        //     texture: resolveTexture(TEXTURES?.TERRAIN?.GROUND)
-        // });
     }
 
     initBarn() {

@@ -1,16 +1,23 @@
-import { TEXTURES } from '../core/SceneConstants.js';
-import { CGFappearance, CGFobject, CGFtexture } from '../lib/CGF.js';
+import { TEXTURES, SHADERS } from '../core/SceneConstants.js';
+import { CGFappearance, CGFobject, CGFshader, CGFtexture } from '../lib/CGF.js';
 
 export class MyGrassPatch extends CGFobject {
 
-    constructor(scene, extension = 0.2, height = 1.3) {
+    constructor(scene, extension = 0.2, height = 1) {
         super(scene);
 
         this.e = extension;
         this.height = height;
+
+        this.shader = new CGFshader(scene.gl, SHADERS.GRASS_TEXTURE_VERT, SHADERS.GRASS_TEXTURE_FRAG);
+
+        this.shader.setUniformsValues({
+            uSampler: 0
+        });
         
         this.texture = new CGFtexture(this.scene, TEXTURES?.TERRAIN?.GRASS);
-        this.appearance;
+
+        this.appearance = null;
         this.initAppearance();
 
         this.initBuffers();
@@ -104,24 +111,15 @@ export class MyGrassPatch extends CGFobject {
 
     display() {
 
-        const gl = this.scene.gl;
-
-        gl.enable(gl.BLEND);
-
-        gl.blendFunc(
-            gl.SRC_ALPHA,
-            gl.ONE_MINUS_SRC_ALPHA
-        );
-
-        gl.depthMask(false);
+        this.scene.setActiveShader(this.shader);
 
         this.appearance.apply();
 
         super.display();
 
-        gl.depthMask(true);
-
-        gl.disable(gl.BLEND);
+        this.scene.setActiveShader(
+            this.scene.defaultShader
+        );
     }
 
     extendSegment(P, Q) {
