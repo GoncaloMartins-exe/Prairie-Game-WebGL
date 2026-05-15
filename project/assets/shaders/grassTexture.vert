@@ -5,6 +5,7 @@ uniform mat4 uMVMatrix;
 uniform mat4 uPMatrix;
 
 uniform sampler2D uSampler2;
+uniform sampler2D uSampler3;
 uniform float time; 
 
 varying vec2 vTexCoord;
@@ -16,13 +17,20 @@ void main() {
     vWorldPos = aVertexPosition;
     float windStrength = 2.0;
 
-    vec2 windUV = vWorldPos.xz + time * 0.2;
+    vec2 worldToUV = (vWorldPos.xz + 500.0) / 1000.0;
+
+    vec2 windUV = worldToUV + time * 0.2;
     float noise = texture2D(uSampler2, windUV).r;
+
+    vec2 heightMapUV = worldToUV;
+    float height = texture2D(uSampler3, heightMapUV).r;
 
     vec3 offset = vec3((noise - 0.5) * windStrength, 0.0, (noise - 0.5) * windStrength);
 
     float heightFactor = aVertexPosition.y; 
     offset *= heightFactor;
+
+    offset.y = height * 50.0;
 
     vec3 displaced = aVertexPosition + offset;
     gl_Position = uPMatrix * uMVMatrix * vec4(displaced, 1.0);

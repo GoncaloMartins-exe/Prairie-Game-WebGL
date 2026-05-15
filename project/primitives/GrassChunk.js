@@ -3,7 +3,7 @@ import { CGFappearance, CGFobject, CGFshader, CGFtexture } from '../lib/CGF.js';
 
 export class GrassChunk extends CGFobject {
 
-    constructor(scene, extension = 0.2, height = 1, gridSize = 64, spacing = 1.3) {
+    constructor(scene, extension = 0.2, height = 1, gridSize = 64, spacing = 1.5) {
         super(scene);
 
         this.e = extension;
@@ -18,11 +18,13 @@ export class GrassChunk extends CGFobject {
         this.shader.setUniformsValues({
             uSampler: 0,
             uSampler2: 1,
+            uSampler3: 2,
             time: this.time
         });
         
         this.texture = new CGFtexture(this.scene, TEXTURES?.TERRAIN?.GRASS);
         this.windTexture = new CGFtexture(this.scene, TEXTURES?.TERRAIN?.GRASS_WIND);
+        this.heightMapTexture = new CGFtexture(this.scene, TEXTURES?.TERRAIN?.HEIGHT_MAP);
 
         this.appearance = null;
         this.initAppearance();
@@ -171,9 +173,11 @@ export class GrassChunk extends CGFobject {
 
         this.appearance.apply();
         this.windTexture.bind(1);
+        this.heightMapTexture.bind(2);
 
         super.display();
 
+        this.heightMapTexture.unbind(2);
         this.windTexture.unbind(1);
         this.scene.setActiveShader(this.scene.defaultShader);
     }
