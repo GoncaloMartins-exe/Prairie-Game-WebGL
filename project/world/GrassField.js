@@ -1,9 +1,11 @@
+import { SHADERS, TEXTURES } from "../core/SceneConstants.js";
+import { CGFappearance, CGFshader, CGFtexture } from "../lib/CGF.js";
 import { GrassChunk } from "../primitives/GrassChunk.js";
 
 
 export class GrassField {
 
-    constructor(scene, chunksX = 2, chunksZ = 2, chunkGridSize = 32, spacing = 1, extension = 0.2, height = 1) {
+    constructor(scene, chunksX = 10, chunksZ = 10, chunkGridSize = 32, spacing = 2, extension = 0.5, height = 1) {
         this.scene = scene;
 
         this.chunks = [];
@@ -15,6 +17,26 @@ export class GrassField {
         this.spacing = spacing;
 
         this.chunkWorldSize = chunkGridSize * spacing;
+        
+        this.time = 0.0;
+
+        this.vertexShader = SHADERS.GRASS_TEXTURE_VERT;
+        this.fragmentShader = SHADERS.GRASS_TEXTURE_FRAG;
+        this.shader = new CGFshader(scene.gl, this.vertexShader, this.fragmentShader);
+
+        this.shader.setUniformsValues({
+            uSampler: 0,
+            uSampler2: 1,
+            uSampler3: 2,
+            time: this.time
+        });
+
+        this.texture = new CGFtexture(this.scene, TEXTURES?.TERRAIN?.GRASS);
+        this.windTexture = new CGFtexture(this.scene, TEXTURES?.TERRAIN?.GRASS_WIND);
+        this.heightMapTexture = new CGFtexture(this.scene, TEXTURES?.TERRAIN?.HEIGHT_MAP);
+
+        this.appearance = null;
+        this.initAppearance();
 
         this.initChunks(extension, height);
     }
@@ -48,15 +70,37 @@ export class GrassField {
         }
     }
 
+    initAppearance() {
+
+        this.appearance = new CGFappearance(this.scene);
+
+        this.appearance.setAmbient(1,1,1,1);
+        this.appearance.setDiffuse(0,0,0,1);
+        this.appearance.setSpecular(1,1,1,1);
+        this.appearance.setShininess(10);
+        this.appearance.setTexture(this.texture);
+    }
+
     update(deltaTime) {
-        for (const chunk of this.chunks) {
-            chunk.update(deltaTime);
-        }
+        this.time += deltaTime;
+        this.shader.setUniformsValues({
+            time: this.time
+        });
     }
 
     display() {
+        this.scene.setActiveShader(this.shader);
+
+        this.appearance.apply();
+        this.windTexture.bind(1);
+        this.heightMapTexture.bind(2);
+
         for (const chunk of this.chunks) {
             chunk.display();
         }
+
+        this.heightMapTexture.unbind(2);
+        this.windTexture.unbind(1);
+        this.scene.setActiveShader(this.scene.defaultShader);
     }
 }

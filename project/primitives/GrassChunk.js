@@ -16,22 +16,6 @@ export class GrassChunk extends CGFobject {
         
         this.time = 0.0;
 
-        this.shader = new CGFshader(scene.gl, SHADERS.GRASS_TEXTURE_VERT, SHADERS.GRASS_TEXTURE_FRAG);
-
-        this.shader.setUniformsValues({
-            uSampler: 0,
-            uSampler2: 1,
-            uSampler3: 2,
-            time: this.time
-        });
-        
-        this.texture = new CGFtexture(this.scene, TEXTURES?.TERRAIN?.GRASS);
-        this.windTexture = new CGFtexture(this.scene, TEXTURES?.TERRAIN?.GRASS_WIND);
-        this.heightMapTexture = new CGFtexture(this.scene, TEXTURES?.TERRAIN?.HEIGHT_MAP);
-
-        this.appearance = null;
-        this.initAppearance();
-
         this.initBuffers();
     }
 
@@ -121,39 +105,6 @@ export class GrassChunk extends CGFobject {
         this.primitiveType = this.scene.gl.TRIANGLES;
 
         this.initGLBuffers();
-    }
-
-    initAppearance() {
-
-        this.appearance = new CGFappearance(this.scene);
-
-        this.appearance.setAmbient(1,1,1,1);
-        this.appearance.setDiffuse(0,0,0,1);
-        this.appearance.setSpecular(1,1,1,1);
-        this.appearance.setShininess(10);
-        this.appearance.setTexture(this.texture);
-    }
-
-    update(deltaTime) {
-        this.time += deltaTime;
-        this.shader.setUniformsValues({
-            time: this.time
-        });
-    }
-
-    display() {
-
-        this.scene.setActiveShader(this.shader);
-
-        this.appearance.apply();
-        this.windTexture.bind(1);
-        this.heightMapTexture.bind(2);
-
-        super.display();
-
-        this.heightMapTexture.unbind(2);
-        this.windTexture.unbind(1);
-        this.scene.setActiveShader(this.scene.defaultShader);
     }
 
     extendSegment(P, Q) {
