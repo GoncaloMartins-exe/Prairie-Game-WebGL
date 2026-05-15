@@ -11,7 +11,7 @@ import { UISystem } from '../systems/UISystem.js';
 import { createMaterial, resolveTexture } from '../rendering/MaterialFactory.js';
 
 import { CAMERA, DEBUG, GAMEPLAY, HAY_BALE, LIGHTING, ROCK, TEXTURES, WORLD } from './SceneConstants.js';
-import { GrassChunk } from '../primitives/GrassChunk.js';
+import { GrassField } from '../world/GrassField.js';
 
 export class MyIncrementalScene extends CGFscene {
     constructor() {
@@ -32,7 +32,7 @@ export class MyIncrementalScene extends CGFscene {
         this.lastTime = undefined;
         this.showClouds = DEBUG.SHOW_CLOUDS;
         this.showHorizon = DEBUG.SHOW_HORIZON;
-        this.grassChunk = null;
+        this.grassField = null;
     }
 
     init(application) {
@@ -44,7 +44,7 @@ export class MyIncrementalScene extends CGFscene {
         this.initWorldObjects();
 
         this.setUpdatePeriod(16);
-        this.grassChunk = new GrassChunk(this);
+        this.grassField = new GrassField(this);
         return true;
     }
 
@@ -148,7 +148,7 @@ export class MyIncrementalScene extends CGFscene {
         this.handleUITestKeys();
         this.uiSystem?.update();
 
-        this.grassChunk.update(dt);
+        this.grassField.update(dt);
     }
 
     updateGameStateForTesting(dt) {
@@ -230,7 +230,7 @@ export class MyIncrementalScene extends CGFscene {
         this.barn.display();
         this.setActiveShader(this.defaultShader);
 
-        this.grassChunk.display();
+        this.grassField.display();
 
         if (DEBUG.SHOW_AXIS) this.axis.display();
     }

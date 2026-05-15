@@ -3,8 +3,11 @@ import { CGFappearance, CGFobject, CGFshader, CGFtexture } from '../lib/CGF.js';
 
 export class GrassChunk extends CGFobject {
 
-    constructor(scene, extension = 0.2, height = 1, gridSize = 64, spacing = 1.5) {
+    constructor(scene, posX = 0, posZ = 0, extension = 0.2, height = 1, gridSize = 64, spacing = 1.5) {
         super(scene);
+
+        this.posX = posX;
+        this.posZ = posZ;
 
         this.e = extension;
         this.height = height;
@@ -51,28 +54,15 @@ export class GrassChunk extends CGFobject {
 
         let vertexOffset = 0;
 
-        const halfField =
-            (this.gridSize * this.spacing) / 2;
+        const halfField = (this.gridSize * this.spacing) / 2;
 
         for(let gz = 0; gz < this.gridSize; gz++) {
 
             for(let gx = 0; gx < this.gridSize; gx++) {
 
-                // =====================================
-                // Grid position
-                // =====================================
-
-                const offsetX =
-                    gx * this.spacing - halfField;
-
-                const offsetZ =
-                    gz * this.spacing - halfField;
-
+                const offsetX = gx * this.spacing - halfField + this.posX;
+                const offsetZ = gz * this.spacing - halfField + this.posZ;
                 const offsetY = 0;
-
-                // =====================================
-                // Generate crossed quads
-                // =====================================
 
                 for(let i = 0; i < edges.length; i++) {
 
@@ -85,32 +75,16 @@ export class GrassChunk extends CGFobject {
                     const P1 = seg.P1;
 
                     // Bottom left
-                    this.vertices.push(
-                        P0[0] + offsetX,
-                        offsetY,
-                        P0[1] + offsetZ
-                    );
+                    this.vertices.push(P0[0] + offsetX, offsetY, P0[1] + offsetZ);
 
                     // Bottom right
-                    this.vertices.push(
-                        P1[0] + offsetX,
-                        offsetY,
-                        P1[1] + offsetZ
-                    );
+                    this.vertices.push(P1[0] + offsetX, offsetY, P1[1] + offsetZ);
 
                     // Top left
-                    this.vertices.push(
-                        P0[0] + offsetX,
-                        this.height + offsetY,
-                        P0[1] + offsetZ
-                    );
+                    this.vertices.push(P0[0] + offsetX, this.height + offsetY, P0[1] + offsetZ);
 
                     // Top right
-                    this.vertices.push(
-                        P1[0] + offsetX,
-                        this.height + offsetY,
-                        P1[1] + offsetZ
-                    );
+                    this.vertices.push(P1[0] + offsetX, this.height + offsetY, P1[1] + offsetZ);
 
                     // Indices
                     this.indices.push(
