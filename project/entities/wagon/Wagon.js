@@ -117,35 +117,26 @@ export class Wagon {
         this.scene.pushMatrix();
         this.scene.translate(0, yFront, WAGON.FRONT_AXLE_Z);
         this.scene.rotate(this.frontWheelSteering, 0, 1, 0);    // direção
-        this.scene.rotate(this.wheelRotation, 1, 0, 0);         // rolamento
-
-        this.displayAxleCentered(WAGON.FRONT_AXLE_LENGTH);
 
         const stickX = WAGON.FRONT_AXLE_LENGTH * 0.32;
 
-        // avanço para a frente da carroça
-        const stickOffsetZ = (WAGON.WHEEL_WIDTH * WAGON.FRONT_WHEEL_SCALE * 0.5) + (WAGON.FRONT_STICK_LENGTH * 0.5);
+        const drawStick = (x) => {
+            this.scene.pushMatrix();
+            this.scene.translate(x, 0, WAGON.AXLE_RADIUS);
+            this.scene.rotate(WAGON.FRONT_STICK_PITCH, 1, 0, 0);
+            this.scene.translate(0, 0, WAGON.FRONT_STICK_LENGTH * 0.5);
+            this.scene.scale(WAGON.FRONT_STICK_THICKNESS, WAGON.FRONT_STICK_THICKNESS, WAGON.FRONT_STICK_LENGTH);
+            this.stickCube.display();
+            this.scene.popMatrix();
+        };
 
-        // Stick esquerdo
         this.woodAppearance.apply();
+        drawStick(-stickX);
+        drawStick(stickX);
 
-        this.scene.pushMatrix();
-        this.scene.translate(-stickX, 0, stickOffsetZ);
+        this.scene.rotate(this.wheelRotation, 1, 0, 0);         // rolamento
 
-        // comprimento no eixo Z
-        this.scene.scale(WAGON.FRONT_STICK_THICKNESS, WAGON.FRONT_STICK_THICKNESS, WAGON.FRONT_STICK_LENGTH);
-
-        this.stickCube.display();
-        this.scene.popMatrix();
-
-        // Stick direito
-        this.scene.pushMatrix();
-        this.scene.translate(stickX, 0, stickOffsetZ);
-
-        this.scene.scale(WAGON.FRONT_STICK_THICKNESS, WAGON.FRONT_STICK_THICKNESS, WAGON.FRONT_STICK_LENGTH);
-
-        this.stickCube.display();
-        this.scene.popMatrix();
+        this.displayAxleCentered(WAGON.FRONT_AXLE_LENGTH);
 
         this.scene.pushMatrix();
         this.scene.translate(frontXOffset, 0, 0);
