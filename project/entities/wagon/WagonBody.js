@@ -14,6 +14,7 @@ export class WagonBody {
         this.cube = new MyCube(scene);
         this.walls = new WagonWalls(scene);
         this.transmissionCube = new MyCube(scene);
+        this.axleCoverCube = new MyCube(scene);
 
         this.woodAppearance = new CGFappearance(scene);
         this.woodAppearance.setAmbient(0.7, 0.7, 0.7, 1.0);
@@ -63,6 +64,20 @@ export class WagonBody {
         this.scene.translate(0, transCenterY, transCenterZ);
         this.scene.scale(WAGON.TRANSMISSION_THICKNESS, transHeight, transLength);
         this.transmissionCube.display();
+        this.scene.popMatrix();
+
+        // Rear axle cover
+        const coverLength  = WAGON.BED_WIDTH * 0.9;
+        const coverTop     = WAGON.WHEEL_RADIUS + 0.325;
+        const coverBottom  = WAGON.AXLE_COVER_GROUND_CLEARANCE;
+        const coverHeight  = coverTop - coverBottom;
+        const coverCenterY = coverBottom + coverHeight * 0.5;
+
+        this.woodAppearance.apply();
+        this.scene.pushMatrix();
+        this.scene.translate(0, coverCenterY, WAGON.REAR_AXLE_Z);
+        this.scene.scale(coverLength, coverHeight, WAGON.AXLE_COVER_SIDE_THICKNESS);
+        this.axleCoverCube.display();
         this.scene.popMatrix();
     }
 }
