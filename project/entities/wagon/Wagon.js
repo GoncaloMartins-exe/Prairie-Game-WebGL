@@ -51,6 +51,18 @@ export class Wagon {
         this.woodAppearance.loadTexture(TEXTURES.WAGON.BODY);
         this.woodAppearance.setTextureWrap('REPEAT', 'REPEAT');
 
+        this.wheelMetalAppearance = new CGFappearance(scene);
+
+        this.wheelMetalAppearance.setAmbient(0.2, 0.2, 0.2, 1.0);
+        this.wheelMetalAppearance.setDiffuse(0.6, 0.6, 0.6, 1.0);
+        this.wheelMetalAppearance.setSpecular(0.9, 0.9, 0.9, 1.0);
+        this.wheelMetalAppearance.setShininess(80);
+
+        this.wheelMetalTexture = new CGFtexture(scene, TEXTURES.WAGON.WHEELS_METAL);
+
+        this.wheelMetalAppearance.setTexture(this.wheelMetalTexture);
+        this.wheelMetalAppearance.setTextureWrap('REPEAT', 'REPEAT');
+
         this.speed = 0;
         this.direction = WAGON.START_HEADING ?? 0;
 
@@ -118,7 +130,7 @@ export class Wagon {
         this.scene.translate(0, yFront, WAGON.FRONT_AXLE_Z);
         this.scene.rotate(this.frontWheelSteering, 0, 1, 0);    // direção
 
-        const stickX = WAGON.FRONT_AXLE_LENGTH * 0.32;
+        const stickX = (WAGON.FRONT_AXLE_LENGTH * 0.5) * WAGON.FRONT_STICK_POSITION_RATIO;
 
         const drawStick = (x) => {
             this.scene.pushMatrix();
@@ -134,11 +146,20 @@ export class Wagon {
         drawStick(-stickX);
         drawStick(stickX);
 
+        // Front axle cover
+        const frontCoverLength = WAGON.BED_WIDTH + WAGON.WALL_FRAME_THICKNESS;
+
+        this.woodAppearance.apply();
+        this.scene.pushMatrix();
+        this.scene.scale(frontCoverLength, WAGON.AXLE_COVER_SIDE_THICKNESS * (2/3), WAGON.AXLE_COVER_SIDE_THICKNESS);
+        this.stickCube.display();
+        this.scene.popMatrix();
+
         // Cilindro Pivot para rodar o eixo
         const pivotTop    = (WAGON.WHEEL_RADIUS * WAGON.FRONT_WHEEL_SCALE + 0.325) - yFront;
         const pivotHeight = pivotTop;
 
-        this.woodAppearance.apply();
+        this.wheelMetalAppearance.apply();
         this.scene.pushMatrix();
         this.scene.rotate(-Math.PI / 2, 1, 0, 0);
         this.scene.scale(WAGON.FRONT_PIVOT_RADIUS, WAGON.FRONT_PIVOT_RADIUS, pivotHeight);
