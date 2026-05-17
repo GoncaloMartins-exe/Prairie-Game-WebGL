@@ -134,6 +134,17 @@ export class Wagon {
         drawStick(-stickX);
         drawStick(stickX);
 
+        // Cilindro Pivot para rodar o eixo
+        const pivotTop    = (WAGON.WHEEL_RADIUS * WAGON.FRONT_WHEEL_SCALE + 0.325) - yFront;
+        const pivotHeight = pivotTop;
+
+        this.woodAppearance.apply();
+        this.scene.pushMatrix();
+        this.scene.rotate(-Math.PI / 2, 1, 0, 0);
+        this.scene.scale(WAGON.FRONT_PIVOT_RADIUS, WAGON.FRONT_PIVOT_RADIUS, pivotHeight);
+        this.axleCylinder.display();
+        this.scene.popMatrix();
+
         this.scene.rotate(this.wheelRotation, 1, 0, 0);         // rolamento
 
         this.displayAxleCentered(WAGON.FRONT_AXLE_LENGTH);
