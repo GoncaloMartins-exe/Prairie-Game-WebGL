@@ -1,5 +1,6 @@
 import { CGFappearance, CGFtexture } from '../../lib/CGF.js';
 import { MyCylinder } from '../../primitives/MyCylinder.js';
+import { MyCube } from '../../primitives/MyCube.js';
 import { WAGON, TEXTURES } from '../../core/SceneConstants.js';
 
 import { WagonBody } from './WagonBody.js';
@@ -29,6 +30,7 @@ export class Wagon {
         // Eixos
         this.axleTexture = new CGFtexture(scene, TEXTURES.WAGON.AXLE);
         this.axleCylinder = new MyCylinder(scene, 16, 1);
+        this.stickCube = new MyCube(scene);
 
         this.axleAppearance = new CGFappearance(scene);
         this.axleAppearance.setAmbient(0.15, 0.1, 0.05, 1);
@@ -38,6 +40,16 @@ export class Wagon {
 
         this.axleAppearance.setTexture(this.axleTexture);
         this.axleAppearance.setTextureWrap('REPEAT', 'REPEAT');
+
+        this.woodAppearance = new CGFappearance(scene);
+
+        this.woodAppearance.setAmbient(0.7, 0.7, 0.7, 1.0);
+        this.woodAppearance.setDiffuse(0.9, 0.9, 0.9, 1.0);
+        this.woodAppearance.setSpecular(0.1, 0.1, 0.1, 1.0);
+        this.woodAppearance.setShininess(8.0);
+
+        this.woodAppearance.loadTexture(TEXTURES.WAGON.BODY);
+        this.woodAppearance.setTextureWrap('REPEAT', 'REPEAT');
 
         this.speed = 0;
         this.direction = WAGON.START_HEADING ?? 0;
@@ -108,6 +120,32 @@ export class Wagon {
         this.scene.rotate(this.wheelRotation, 1, 0, 0);         // rolamento
 
         this.displayAxleCentered(WAGON.FRONT_AXLE_LENGTH);
+
+        const stickX = WAGON.FRONT_AXLE_LENGTH * 0.32;
+
+        // avanço para a frente da carroça
+        const stickOffsetZ = (WAGON.WHEEL_WIDTH * WAGON.FRONT_WHEEL_SCALE * 0.5) + (WAGON.FRONT_STICK_LENGTH * 0.5);
+
+        // Stick esquerdo
+        this.woodAppearance.apply();
+
+        this.scene.pushMatrix();
+        this.scene.translate(-stickX, 0, stickOffsetZ);
+
+        // comprimento no eixo Z
+        this.scene.scale(WAGON.FRONT_STICK_THICKNESS, WAGON.FRONT_STICK_THICKNESS, WAGON.FRONT_STICK_LENGTH);
+
+        this.stickCube.display();
+        this.scene.popMatrix();
+
+        // Stick direito
+        this.scene.pushMatrix();
+        this.scene.translate(stickX, 0, stickOffsetZ);
+
+        this.scene.scale(WAGON.FRONT_STICK_THICKNESS, WAGON.FRONT_STICK_THICKNESS, WAGON.FRONT_STICK_LENGTH);
+
+        this.stickCube.display();
+        this.scene.popMatrix();
 
         this.scene.pushMatrix();
         this.scene.translate(frontXOffset, 0, 0);
