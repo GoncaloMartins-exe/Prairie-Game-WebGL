@@ -1,6 +1,6 @@
-import { SHADERS, TEXTURES } from "../core/SceneConstants.js";
-import { CGFappearance, CGFshader, CGFtexture } from "../lib/CGF.js";
-import { GrassChunk } from "../primitives/GrassChunk.js";
+import { SHADERS, TEXTURES } from "../../core/SceneConstants.js";
+import { CGFappearance, CGFshader, CGFtexture } from "../../lib/CGF.js";
+import { GrassChunk } from "./GrassChunk.js";
 
 
 export class GrassField {

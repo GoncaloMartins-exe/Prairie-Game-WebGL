@@ -1,5 +1,5 @@
-import { TEXTURES, SHADERS } from '../core/SceneConstants.js';
-import { CGFappearance, CGFobject, CGFshader, CGFtexture } from '../lib/CGF.js';
+import { TEXTURES, SHADERS } from '../../core/SceneConstants.js';
+import { CGFappearance, CGFobject, CGFshader, CGFtexture } from '../../lib/CGF.js';
 
 export class GrassChunk extends CGFobject {
 

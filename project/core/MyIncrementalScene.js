@@ -11,7 +11,7 @@ import { UISystem } from '../systems/UISystem.js';
 import { createMaterial, resolveTexture } from '../rendering/MaterialFactory.js';
 
 import { CAMERA, DEBUG, GAMEPLAY, HAY_BALE, LIGHTING, ROCK, TEXTURES, WORLD } from './SceneConstants.js';
-import { GrassField } from '../world/GrassField.js';
+import { GrassField } from '../world/flora/GrassField.js';
 
 export class MyIncrementalScene extends CGFscene {
     constructor() {
