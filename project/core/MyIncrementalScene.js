@@ -247,7 +247,13 @@ export class MyIncrementalScene extends CGFscene {
                 this.camera.setPosition([cx - dirX * 10, target[1] + 3.5, cz - dirZ * 10]);
             } else if (this.cameraMode === 1) {
                 this.camera.setPosition([cx, target[1] + 3.5, cz + 12]);
+            } else if (this.cameraMode === 2) {
+                this.camera2FixedPos = [this.camera.position[0], this.camera.position[1], this.camera.position[2]];
             }
+        }
+
+        if (this.cameraMode === 2 && !this.camera2FixedPos) {
+            this.camera2FixedPos = [this.camera.position[0], this.camera.position[1], this.camera.position[2]];
         }
 
         let dxOld = this.camera.position[0] - this.lastTarget[0];
@@ -257,7 +263,9 @@ export class MyIncrementalScene extends CGFscene {
         const current3DDistance = Math.sqrt(dxOld * dxOld + dyOld * dyOld + dzOld * dzOld);
         const currentXZDistance = Math.sqrt(dxOld * dxOld + dzOld * dzOld);
 
+        // =====================================================
         // CAMERA 0 - FOLLOW FIXA ATRÁS DA CARROÇA
+        // =====================================================
         if (this.cameraMode === 0) {
             const baseBackDistance = 10;
             const baseHeightOffset = 3.5;
@@ -299,8 +307,9 @@ export class MyIncrementalScene extends CGFscene {
             this.camera.setTarget(target);
         }
 
-        // CAMERA 2 - FREE CAMERA (Mantém posição atual)
+        // CAMERA 2 - CÂMARA FIXA NO ESPAÇO (Segue a carroça sem zoom)
         else if (this.cameraMode === 2) {
+            this.camera.setPosition(this.camera2FixedPos);
             this.camera.setTarget(target);
         }
 
