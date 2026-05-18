@@ -44,7 +44,6 @@ export class MyIncrementalScene extends CGFscene {
         this.initWorldObjects();
 
         this.setUpdatePeriod(16);
-        this.grassField = new GrassField(this);
         return true;
     }
 
@@ -67,6 +66,7 @@ export class MyIncrementalScene extends CGFscene {
             damageDisplayDuration: 0.9,
             healDisplayDuration: 1.2
         });
+        this.grassField = new GrassField(this);
 
         this.initTerrain();
         this.initBarn();
