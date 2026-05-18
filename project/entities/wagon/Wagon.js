@@ -5,6 +5,7 @@ import { WAGON, TEXTURES } from '../../core/SceneConstants.js';
 
 import { WagonBody } from './WagonBody.js';
 import { WagonWheel } from './WagonWheel.js';
+import { WagonCover } from './WagonCover.js';
 import { WagonAnimator } from './WagonAnimator.js';
 import { MovementSystem } from '../../systems/MovementSystem.js';
 import { InputSystem } from '../../systems/InputSystem.js';  
@@ -19,6 +20,7 @@ export class Wagon {
         this.visible = true;
 
         this.body = new WagonBody(scene);
+        this.cover = new WagonCover(scene);
 
         this.wheels = {
             frontLeft: new WagonWheel(scene),
@@ -85,6 +87,8 @@ export class Wagon {
 
         this.body.update(dt);
 
+        this.cover.update(dt);
+
         for (const wheel of Object.values(this.wheels)) {
             wheel.update(dt);
         }
@@ -112,6 +116,7 @@ export class Wagon {
         this.scene.rotate(this.direction, 0, 1, 0);
 
         this.body.display();
+        this.cover.display();
 
         const w = this.wheels;
         const frontRadius = WAGON.WHEEL_RADIUS * WAGON.FRONT_WHEEL_SCALE;
