@@ -66,7 +66,6 @@ export class MyIncrementalScene extends CGFscene {
             damageDisplayDuration: 0.9,
             healDisplayDuration: 1.2
         });
-        this.grassField = new GrassField(this);
 
         this.initTerrain();
         this.initBarn();
@@ -106,7 +105,8 @@ export class MyIncrementalScene extends CGFscene {
     initTerrain() {
         const terrainSize = Math.max(WORLD.SKY_SCALE[0], WORLD.SKY_SCALE[2]) * 2.1;
 
-        this.terrain = new MyGroundPlane(this, terrainSize, 150);
+        this.terrain = new MyGroundPlane(this, terrainSize, 250);
+        this.grassField = new GrassField(this);
     }
 
     initBarn() {

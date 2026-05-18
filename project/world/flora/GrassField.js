@@ -5,7 +5,7 @@ import { GrassChunk } from "./GrassChunk.js";
 
 export class GrassField {
 
-    constructor(scene, chunksX = 20, chunksZ = 20, chunkGridSize = 16, spacing = 2.2, extension = 0.4, height = 0.7) {
+    constructor(scene, chunksX = 20, chunksZ = 20, chunkGridSize = 32, spacing = 2.2, extension = 0.4, height = 0.7) {
         this.scene = scene;
 
         this.chunks = [];

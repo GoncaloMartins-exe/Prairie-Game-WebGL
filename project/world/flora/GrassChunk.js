@@ -3,6 +3,7 @@ import { CGFappearance, CGFobject, CGFshader, CGFtexture } from '../../lib/CGF.j
 
 export class GrassChunk extends CGFobject {
 
+    // TODO: Create 'Grass Patch' class to organize this code better
     constructor(scene, posX = 0, posZ = 0, extension = 0.2, height = 1, gridSize = 64, spacing = 1.5) {
         super(scene);
 

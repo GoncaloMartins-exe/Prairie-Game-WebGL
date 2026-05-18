@@ -21,9 +21,8 @@ void main() {
     if(color.a < 1.0) {discard;}
     
     color.g *= 0.8;
-    color.rb *= 1.3;
 
-    float windLight = wind * 1.5;
+    float windLight = wind * 1.3 + 0.3;
     color.rgb *= windLight;
 
     gl_FragColor = color;
