@@ -181,6 +181,7 @@ export class MyIncrementalScene extends CGFscene {
         if (this.wasKeyPressedOnce('KeyR')) {
             this.gameState.reset();
             this.deliveryZone?.setActive(false);
+            this.wagon?.reset();
         }
     }
 

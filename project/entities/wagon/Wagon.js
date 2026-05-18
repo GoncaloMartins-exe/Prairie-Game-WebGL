@@ -210,4 +210,21 @@ export class Wagon {
 
         this.scene.popMatrix();
     }
+
+    reset() {
+        this.position = [...WAGON.START_POSITION];
+        this.direction = WAGON.START_HEADING ?? 0;
+        this.rotation = 0;
+        this.speed = 0;
+        this.direction = 0;
+        this.velocity = 0;
+        this.acceleration = 0;
+        this.wheelRotation = 0;
+        this.steeringAngle = 0;
+        this.frontWheelSteering = 0;
+
+        if (this.transform) {
+            this.transform.identity?.();
+        }
+    }
 }
