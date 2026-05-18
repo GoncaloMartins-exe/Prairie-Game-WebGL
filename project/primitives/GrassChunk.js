@@ -37,6 +37,7 @@ export class GrassChunk extends CGFobject {
         this.texCoords = [];
 
         let vertexOffset = 0;
+        const offsetLimit = this.spacing / 4.0;
 
         const halfField = (this.gridSize * this.spacing) / 2;
 
@@ -44,9 +45,12 @@ export class GrassChunk extends CGFobject {
 
             for(let gx = 0; gx < this.gridSize; gx++) {
 
-                const offsetX = gx * this.spacing - halfField + this.posX;
-                const offsetZ = gz * this.spacing - halfField + this.posZ;
-                const offsetY = 0;
+                let offsetX = gx * this.spacing - halfField + this.posX;
+                let offsetZ = gz * this.spacing - halfField + this.posZ;
+                let offsetY = 0;
+
+                offsetX += this.getRandomArbitrary(-offsetLimit, offsetLimit);
+                offsetZ += this.getRandomArbitrary(-offsetLimit, offsetLimit);
 
                 for(let i = 0; i < edges.length; i++) {
 
@@ -121,5 +125,9 @@ export class GrassChunk extends CGFobject {
             P0: [P[0] - ux * this.e, P[1] - uz * this.e],
             P1: [Q[0] + ux * this.e, Q[1] + uz * this.e]
         };
+    }
+
+    getRandomArbitrary(min, max) {
+        return Math.random() * (max - min) + min;
     }
 }

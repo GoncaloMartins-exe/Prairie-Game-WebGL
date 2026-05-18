@@ -16,6 +16,7 @@ void main() {
     vTexCoord = aTextureCoord;
     vWorldPos = aVertexPosition;
     float windStrength = 3.0;
+    float heightScale = 50.0;
 
     vec2 worldToUV = (vWorldPos.xz + 500.0) / 1000.0;
 
@@ -25,12 +26,12 @@ void main() {
     vec2 heightMapUV = worldToUV;
     float height = texture2D(uSampler3, heightMapUV).r;
 
-    vec3 offset = vec3((noise - 0.5) * windStrength, 0.0, (noise - 0.5) * windStrength);
+    vec3 offset = vec3((noise - 0.4) * windStrength, 0.0, (noise - 0.4) * windStrength);
 
     float heightFactor = aVertexPosition.y; 
     offset *= heightFactor;
 
-    offset.y = height * 50.0;
+    offset.y = height * heightScale;
 
     vec3 displaced = aVertexPosition + offset;
     gl_Position = uPMatrix * uMVMatrix * vec4(displaced, 1.0);
