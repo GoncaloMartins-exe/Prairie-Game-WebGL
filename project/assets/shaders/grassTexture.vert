@@ -15,12 +15,12 @@ void main() {
 
     vTexCoord = aTextureCoord;
     vWorldPos = aVertexPosition;
-    float windStrength = 3.0;
+    float windStrength = 2.0;
     float heightScale = 50.0;
 
     vec2 worldToUV = (vWorldPos.xz + 500.0) / 1000.0;
 
-    vec2 windUV = worldToUV + vec2(sin(time), cos(time)) * 0.2;
+    vec2 windUV = worldToUV + vec2(time, time) * 0.02;
     float noise = texture2D(uSampler2, windUV).r;
 
     vec2 heightMapUV = worldToUV;

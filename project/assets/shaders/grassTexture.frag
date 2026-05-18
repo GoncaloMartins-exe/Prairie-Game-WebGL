@@ -15,7 +15,7 @@ void main() {
 
     vec2 worldToUV = (vWorldPos.xz + 500.0) / 1000.0;
 
-    vec2 windUV = worldToUV + vec2(sin(time), cos(time)) * 0.2;
+    vec2 windUV = worldToUV + vec2(time, time) * 0.02;
     float wind = texture2D(uSampler2, windUV).r;
 
     if(color.a < 1.0) {discard;}
