@@ -1,4 +1,5 @@
 import { CGFobject } from '../../lib/CGF.js';
+import { WAGON } from '../../core/SceneConstants.js';
 
 export class MyNapaCover extends CGFobject {
 
@@ -32,6 +33,7 @@ export class MyNapaCover extends CGFobject {
 
             const x = -this.archRadius * Math.cos(theta);
             const baseY = this.archRadius * Math.sin(theta);
+            const tubeOffset = WAGON.COVER_ARCH_TUBE_RADIUS;
 
             for (let j = 0; j <= this.samplesZ; j++) {
 
@@ -41,7 +43,7 @@ export class MyNapaCover extends CGFobject {
 
                 const sag = -Math.sin(tz * Math.PI) * sagDepth;
 
-                const y = baseY + sag;
+                const y = baseY + sag + tubeOffset;
 
                 this.vertices.push(x, y, z);
 
