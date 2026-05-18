@@ -223,15 +223,14 @@ export class MyIncrementalScene extends CGFscene {
         if (this.showHorizon) this.horizonRing.display();
 
         this.terrain.display();
+        this.grassField.display();
 
         this.setActiveShader(this.defaultShader);
         this.deliveryZone.display();
         this.setActiveShader(this.defaultShader);
         this.barn.display();
         this.setActiveShader(this.defaultShader);
-
-        this.grassField.display();
-
+        
         if (DEBUG.SHOW_AXIS) this.axis.display();
     }
 }

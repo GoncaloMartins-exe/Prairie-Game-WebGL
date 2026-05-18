@@ -52,6 +52,8 @@ export class GrassChunk extends CGFobject {
                 offsetX += this.getRandomArbitrary(-offsetLimit, offsetLimit);
                 offsetZ += this.getRandomArbitrary(-offsetLimit, offsetLimit);
 
+                const angle = this.getRandomAngle();
+
                 for(let i = 0; i < edges.length; i++) {
 
                     const P = edges[i][0];
@@ -59,20 +61,20 @@ export class GrassChunk extends CGFobject {
 
                     const seg = this.extendSegment(P, Q);
 
-                    const P0 = seg.P0;
-                    const P1 = seg.P1;
+                    const rP0 = this.rotatePoint(seg.P0[0], seg.P0[1], angle);
+                    const rP1 = this.rotatePoint(seg.P1[0], seg.P1[1], angle);
 
                     // Bottom left
-                    this.vertices.push(P0[0] + offsetX, offsetY, P0[1] + offsetZ);
+                    this.vertices.push(rP0.x + offsetX, offsetY, rP0.z + offsetZ);
 
                     // Bottom right
-                    this.vertices.push(P1[0] + offsetX, offsetY, P1[1] + offsetZ);
+                    this.vertices.push(rP1.x + offsetX, offsetY, rP1.z + offsetZ);
 
                     // Top left
-                    this.vertices.push(P0[0] + offsetX, this.height + offsetY, P0[1] + offsetZ);
+                    this.vertices.push(rP0.x + offsetX, this.height + offsetY, rP0.z + offsetZ);
 
                     // Top right
-                    this.vertices.push(P1[0] + offsetX, this.height + offsetY, P1[1] + offsetZ);
+                    this.vertices.push(rP1.x + offsetX, this.height + offsetY, rP1.z + offsetZ);
 
                     // Indices
                     this.indices.push(
@@ -129,5 +131,20 @@ export class GrassChunk extends CGFobject {
 
     getRandomArbitrary(min, max) {
         return Math.random() * (max - min) + min;
+    }
+
+    rotatePoint(x, z, angle) {
+
+        const cosA = Math.cos(angle);
+        const sinA = Math.sin(angle);
+
+        return {
+            x: x * cosA - z * sinA,
+            z: x * sinA + z * cosA
+        };
+    }
+
+    getRandomAngle() {
+        return Math.random() * Math.PI * 2;
     }
 }
