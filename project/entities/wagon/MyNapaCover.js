@@ -47,7 +47,17 @@ export class MyNapaCover extends CGFobject {
 
                 this.vertices.push(x, y, z);
 
-                this.normals.push(0, 1, 0);
+                const nx = -Math.cos(theta);
+                const ny = Math.sin(theta);
+                const nz = 0;
+
+                const len = Math.sqrt(nx * nx + ny * ny + nz * nz);
+
+                this.normals.push(
+                    nx / len,
+                    ny / len,
+                    nz / len
+                );
 
                 this.texCoords.push(tx, tz);
             }

@@ -23,8 +23,8 @@ export class WagonCover {
 
         this.canvasAppearance.setAmbient(1.0, 1.0, 1.0, 1);
         this.canvasAppearance.setDiffuse(1.0, 1.0, 1.0, 1);
-        this.canvasAppearance.setSpecular(0.2, 0.2, 0.2, 1);
-        this.canvasAppearance.setShininess(200);
+        this.canvasAppearance.setSpecular(0.05, 0.05, 0.05, 1);
+        this.canvasAppearance.setShininess(50);
 
         this.canvasAppearance.setTexture(this.canvasTexture);
         this.canvasAppearance.setTextureWrap('REPEAT', 'REPEAT');
