@@ -31,6 +31,17 @@ export const TEXTURES = {
         WATER_TROUGH: 'assets/textures/barn/barn_water_trough_wood.jpg',
         SIGN: 'assets/textures/barn/barn_sign_wood.jpg',
         ROOF_VENT: 'assets/textures/barn/barn_roof_vent_wood.jpg'
+    },
+
+    WAGON: {
+        BODY: 'assets/textures/wagon/wagon_dark_wood.jpg',
+        WHEELS_METAL: 'assets/textures/wagon/wagon_rusty_metal.jpg',
+        WHEELS_WOOD: 'assets/textures/wagon/wagon_wheel_wood.jpg',
+        HORSE_COAT: 'assets/textures/wagon/horse_coat_brown.jpg',
+        AXLE: 'assets/textures/wagon/wagon_axle_wood.jpg',
+        CANVAS: 'assets/textures/wagon/wagon_canvas_cloth.jpg',
+        DARK_WOOD: 'assets/textures/wagon/wagon_dark_wood.jpg',
+        WEATHERED_WOOD: 'assets/textures/wagon/wagon_weathered_wood.jpg',
     }
 };
 
@@ -60,8 +71,8 @@ export const WORLD = {
 };
 
 export const CAMERA = {
-    INITIAL_POSITION: [16, 9, -58],
-    INITIAL_TARGET: [0, 3.5, -85],
+    INITIAL_POSITION: [0, 6, -50],
+    INITIAL_TARGET: [0, 2.5, -67],
     NEAR: 0.1,
     FAR: 1000,
     FOV: 0.6
@@ -300,7 +311,7 @@ export const DELIVERY_ZONE = {
 
 
 export const WAGON = {
-    START_POSITION: [0, 0, -67],
+    START_POSITION: [0, 0, -60],
     START_HEADING: 0,
 
     LENGTH: 7.0,
@@ -309,27 +320,92 @@ export const WAGON = {
 
     BED_LENGTH: 4.8,
     BED_WIDTH: 2.6,
-    BED_HEIGHT: 1.1,
+    BED_HEIGHT: 0.2,
+    WALL_HEIGHT: 1.2,
+    WALL_THICKNESS: 0.08,
+
+    WALL_FRAME_THICKNESS: 0.1,
+    WALL_FRAME_DEPTH: 0.05,
 
     COVER_LENGTH: 2.7,
     COVER_HEIGHT: 1.7,
+
+    COVER_ARCH_COUNT: 5,
+    COVER_ARCH_HEIGHT: 2,
+    COVER_ARCH_TUBE_RADIUS: 0.04,
+    COVER_ARCH_SEGMENTS: 40,
 
     TONGUE_LENGTH: 2.7,
     TONGUE_WIDTH: 0.18,
 
     WHEEL_RADIUS: 0.65,
-    WHEEL_WIDTH: 0.35,
+    WHEEL_WIDTH: 0.20,
+
+    RIM_THICKNESS: 0.13,
+    RIM_DEPTH: 0.06,
+
+    HUB_RADIUS: 0.08,
+    HUB_WIDTH_EXTRA: 0.12,
+
+    N_SPOKES: 10,
+    SPOKE_RADIUS: 0.04,
+    SPOKE_LENGTH_OFFSET: 0.04,
+    SPOKE_DEPTH_SCALE: 1.0,
 
     FRONT_AXLE_Z: 1.9,
     REAR_AXLE_Z: -1.9,
-    AXLE_WIDTH: 3.3,
+
+    FRONT_AXLE_LENGTH: 4,
+    REAR_AXLE_LENGTH: 3.3,
+
+    AXLE_RADIUS: 0.08,
+    TRANSMISSION_THICKNESS: 0.40,
+    TRANSMISSION_GROUND_CLEARANCE: 0.80,
+    AXLE_COVER_SIDE_THICKNESS: 0.40,
+    AXLE_COVER_GROUND_CLEARANCE: 0.65,
+
+    FRONT_STICK_THICKNESS: 0.15,
+    FRONT_STICK_LENGTH: 4,
+    FRONT_STICK_POSITION_RATIO: 0.635,
+    FRONT_STICK_PITCH: -0.20,
+    
+    FRONT_PIVOT_RADIUS: 0.25,
+
+    FRONT_WHEEL_SCALE: 1.0,
+    REAR_WHEEL_SCALE: 1.3,
+
+    get FRONT_WHEEL_OFFSET_X() {
+        return (
+            this.FRONT_AXLE_LENGTH * 0.5
+            - (this.WHEEL_WIDTH * this.FRONT_WHEEL_SCALE * 0.5)
+        );
+    },
+
+    get REAR_WHEEL_OFFSET_X() {
+        return (
+            this.REAR_AXLE_LENGTH * 0.5
+            - (this.WHEEL_WIDTH * this.REAR_WHEEL_SCALE * 0.5)
+        );
+    },
 
     HORSE_SCALE: [1.2, 1.2, 1.2],
     HORSE_OFFSET: [0, 0, 4.3],
 
     COLLISION_RADIUS: 3.2,
 
-    MAX_CARRIED_BALES: 2
+    MAX_CARRIED_BALES: 2,
+
+    INITIAL_SPEED: 0,
+    MAX_SPEED: 6,
+
+    ACCELERATION: 3,
+    BRAKE_FACTOR: 3,
+    FRICTION: 0.8,
+
+    TURN_RATE: 1.0,
+    MAX_STEERING_ANGLE: 0.4,
+
+    WHEEL_ROTATION_SPEED: 1.0
 };
 
 export const WAGON_MOVEMENT = {
@@ -338,11 +414,11 @@ export const WAGON_MOVEMENT = {
     BRAKE_DECELERATION: 3.5,
     NATURAL_DECELERATION: 0.35,
 
-    MAX_STEERING_ANGLE: Math.PI / 6,
-    STEERING_SPEED: 1.8,
-    STEERING_RETURN_SPEED: 1.4,
+    MAX_STEERING_ANGLE: 0.4,
+    STEERING_SPEED: 2.0,
+    STEERING_RETURN_SPEED: 1.8,
 
-    WHEEL_BASE: 4.0,
+    WHEEL_BASE: 3.8,
     WHEEL_SPIN_FACTOR: 1.0 / WAGON.WHEEL_RADIUS
 };
 

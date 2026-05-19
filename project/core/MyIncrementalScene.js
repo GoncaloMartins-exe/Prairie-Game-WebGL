@@ -9,6 +9,7 @@ import { DeliveryZone } from '../entities/barn/DeliveryZone.js';
 import { GameState } from '../state/GameState.js';
 import { UISystem } from '../systems/UISystem.js';
 import { createMaterial } from '../rendering/MaterialFactory.js';
+import { Wagon } from '../entities/wagon/Wagon.js';
 
 import { CAMERA, DEBUG, GAMEPLAY, HAY_BALE, LIGHTING, ROCK, WORLD } from './SceneConstants.js';
 
@@ -31,6 +32,14 @@ export class MyIncrementalScene extends CGFscene {
         this.lastTime = undefined;
         this.showClouds = DEBUG.SHOW_CLOUDS;
         this.showHorizon = DEBUG.SHOW_HORIZON;
+
+        this.cameraMode = 0;
+        this.orbitAngle = 0;
+
+        this.freeCameraState = {
+            position: null,
+            target: null
+        };
     }
 
     init(application) {
@@ -67,6 +76,7 @@ export class MyIncrementalScene extends CGFscene {
 
         this.initTerrain();
         this.initBarn();
+        this.wagon = new Wagon(this);
     }
 
     initGui(datGui) {
@@ -90,7 +100,8 @@ export class MyIncrementalScene extends CGFscene {
             '2 Heal': 'Press key 2',
             '3 Deliver Bale': 'Press key 3',
             '0 Toggle Zone': 'Press key 0',
-            'R Reset': 'Press key R'
+            'R Reset': 'Press key R',
+            'C Camera Mode': 'Press key C'
         };
 
         for (const key of Object.keys(controls)) {
@@ -145,10 +156,12 @@ export class MyIncrementalScene extends CGFscene {
 
         this.barn.update(dt);
         this.deliveryZone.update(dt);
+        if (this.wagon) this.wagon.update(dt);
 
         this.updateGameStateForTesting(dt);
         this.handleUITestKeys();
         this.uiSystem?.update();
+        this.updateCamera();
     }
 
     updateGameStateForTesting(dt) {
@@ -178,6 +191,11 @@ export class MyIncrementalScene extends CGFscene {
         if (this.wasKeyPressedOnce('KeyR')) {
             this.gameState.reset();
             this.deliveryZone?.setActive(false);
+            this.wagon?.reset();
+        }
+
+        if (this.wasKeyPressedOnce('KeyC')) {
+            this.cameraMode = (this.cameraMode + 1) % 3;
         }
     }
 
@@ -206,6 +224,98 @@ export class MyIncrementalScene extends CGFscene {
         return currentlyPressed && !previouslyPressed;
     }
 
+    updateCamera() {
+        if (!this.wagon) return;
+
+        const wPos = this.wagon.position;
+        const cx = wPos[0];
+        const cy = wPos[1];
+        const cz = wPos[2];
+
+        const target = [cx, cy + 1.5, cz];
+
+        if (!this.lastTarget) {
+            this.lastTarget = [target[0], target[1], target[2]];
+            this.lastCameraMode = this.cameraMode;
+        }
+
+        if (this.lastCameraMode !== this.cameraMode) {
+            this.lastCameraMode = this.cameraMode;
+            if (this.cameraMode === 0) {
+                const dirX = Math.sin(this.wagon.direction);
+                const dirZ = Math.cos(this.wagon.direction);
+                this.camera.setPosition([cx - dirX * 10, target[1] + 3.5, cz - dirZ * 10]);
+            } else if (this.cameraMode === 1) {
+                this.camera.setPosition([cx, target[1] + 3.5, cz + 12]);
+            } else if (this.cameraMode === 2) {
+                this.camera2FixedPos = [this.camera.position[0], this.camera.position[1], this.camera.position[2]];
+            }
+        }
+
+        if (this.cameraMode === 2 && !this.camera2FixedPos) {
+            this.camera2FixedPos = [this.camera.position[0], this.camera.position[1], this.camera.position[2]];
+        }
+
+        let dxOld = this.camera.position[0] - this.lastTarget[0];
+        let dyOld = this.camera.position[1] - this.lastTarget[1];
+        let dzOld = this.camera.position[2] - this.lastTarget[2];
+
+        const current3DDistance = Math.sqrt(dxOld * dxOld + dyOld * dyOld + dzOld * dzOld);
+        const currentXZDistance = Math.sqrt(dxOld * dxOld + dzOld * dzOld);
+
+        // =====================================================
+        // CAMERA 0 - FOLLOW FIXA ATRÁS DA CARROÇA
+        // =====================================================
+        if (this.cameraMode === 0) {
+            const baseBackDistance = 10;
+            const baseHeightOffset = 3.5;
+            const baseTotalDistance = Math.sqrt(baseBackDistance * baseBackDistance + baseHeightOffset * baseHeightOffset);
+
+            const scale = (current3DDistance > 0.1) ? (current3DDistance / baseTotalDistance) : 1.0;
+
+            const backDistance = baseBackDistance * scale;
+            const heightOffset = baseHeightOffset * scale;
+
+            const dirX = Math.sin(this.wagon.direction);
+            const dirZ = Math.cos(this.wagon.direction);
+
+            const x = cx - dirX * backDistance;
+            const z = cz - dirZ * backDistance;
+            const y = target[1] + heightOffset;
+
+            this.camera.setPosition([x, y, z]);
+            this.camera.setTarget(target);
+        }
+
+        // CAMERA 1 - ORBITAL (Com Zoom)
+        else if (this.cameraMode === 1) {
+            let radius = currentXZDistance;
+            let heightOffset = dyOld;
+
+            if (radius < 0.1) {
+                radius = 12;
+                heightOffset = 3.5;
+            }
+
+            this.orbitAngle = Math.atan2(dxOld, dzOld);
+
+            const x = cx + Math.sin(this.orbitAngle) * radius;
+            const z = cz + Math.cos(this.orbitAngle) * radius;
+            const y = target[1] + heightOffset;
+
+            this.camera.setPosition([x, y, z]);
+            this.camera.setTarget(target);
+        }
+
+        // CAMERA 2 - CÂMARA FIXA NO ESPAÇO (Segue a carroça sem zoom)
+        else if (this.cameraMode === 2) {
+            this.camera.setPosition(this.camera2FixedPos);
+            this.camera.setTarget(target);
+        }
+
+        this.lastTarget = [target[0], target[1], target[2]];
+    }
+
     randomInt(min, max) {
         return Math.floor(Math.random() * (max - min + 1)) + min;
     }
@@ -230,6 +340,8 @@ export class MyIncrementalScene extends CGFscene {
         this.setActiveShader(this.defaultShader);
         this.barn.display();
         this.setActiveShader(this.defaultShader);
+
+        if (this.wagon) this.wagon.display();
 
         if (DEBUG.SHOW_AXIS) this.axis.display();
     }

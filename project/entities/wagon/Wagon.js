@@ -1,1 +1,230 @@
+import { CGFappearance, CGFtexture } from '../../lib/CGF.js';
+import { MyCylinder } from '../../primitives/MyCylinder.js';
+import { MyCube } from '../../primitives/MyCube.js';
+import { WAGON, TEXTURES } from '../../core/SceneConstants.js';
 
+import { WagonBody } from './WagonBody.js';
+import { WagonWheel } from './WagonWheel.js';
+import { WagonCover } from './WagonCover.js';
+import { WagonAnimator } from './WagonAnimator.js';
+import { MovementSystem } from '../../systems/MovementSystem.js';
+import { InputSystem } from '../../systems/InputSystem.js';  
+
+export class Wagon {
+    constructor(scene) {
+        this.scene = scene;
+
+        this.position = [...WAGON.START_POSITION];
+        this.direction = WAGON.START_HEADING;
+
+        this.visible = true;
+
+        this.body = new WagonBody(scene);
+        this.cover = new WagonCover(scene);
+
+        this.wheels = {
+            frontLeft: new WagonWheel(scene),
+            frontRight: new WagonWheel(scene),
+            rearLeft: new WagonWheel(scene),
+            rearRight: new WagonWheel(scene)
+        };
+
+        // Eixos
+        this.axleTexture = new CGFtexture(scene, TEXTURES.WAGON.AXLE);
+        this.axleCylinder = new MyCylinder(scene, 16, 1);
+        this.stickCube = new MyCube(scene);
+
+        this.axleAppearance = new CGFappearance(scene);
+        this.axleAppearance.setAmbient(0.15, 0.1, 0.05, 1);
+        this.axleAppearance.setDiffuse(0.3, 0.2, 0.1, 1);
+        this.axleAppearance.setSpecular(0.2, 0.2, 0.2, 1);
+        this.axleAppearance.setShininess(20);
+
+        this.axleAppearance.setTexture(this.axleTexture);
+        this.axleAppearance.setTextureWrap('REPEAT', 'REPEAT');
+
+        this.woodAppearance = new CGFappearance(scene);
+
+        this.woodAppearance.setAmbient(0.7, 0.7, 0.7, 1.0);
+        this.woodAppearance.setDiffuse(0.9, 0.9, 0.9, 1.0);
+        this.woodAppearance.setSpecular(0.1, 0.1, 0.1, 1.0);
+        this.woodAppearance.setShininess(8.0);
+
+        this.woodAppearance.loadTexture(TEXTURES.WAGON.BODY);
+        this.woodAppearance.setTextureWrap('REPEAT', 'REPEAT');
+
+        this.wheelMetalAppearance = new CGFappearance(scene);
+
+        this.wheelMetalAppearance.setAmbient(0.2, 0.2, 0.2, 1.0);
+        this.wheelMetalAppearance.setDiffuse(0.6, 0.6, 0.6, 1.0);
+        this.wheelMetalAppearance.setSpecular(0.9, 0.9, 0.9, 1.0);
+        this.wheelMetalAppearance.setShininess(80);
+
+        this.wheelMetalTexture = new CGFtexture(scene, TEXTURES.WAGON.WHEELS_METAL);
+
+        this.wheelMetalAppearance.setTexture(this.wheelMetalTexture);
+        this.wheelMetalAppearance.setTextureWrap('REPEAT', 'REPEAT');
+
+        this.speed = 0;
+        this.direction = WAGON.START_HEADING ?? 0;
+
+        this.steeringAngle = 0;
+        this.frontWheelSteering = 0;
+
+        this.wheelRotation = 0;
+
+        this.animator = new WagonAnimator(this);
+        this.movement = new MovementSystem();
+        this.input = new InputSystem(scene);
+    }
+
+    update(dt) {
+        const intent = this.input.readIntent();
+
+        this.movement.update(this, intent, dt);
+
+        this.animator.update(dt);
+
+        this.body.update(dt);
+
+        this.cover.update(dt);
+
+        for (const wheel of Object.values(this.wheels)) {
+            wheel.update(dt);
+        }
+    }
+
+    displayAxleCentered(length) {
+        this.axleAppearance.apply();
+
+        const r = WAGON.AXLE_RADIUS ?? 0.08;
+
+        this.scene.pushMatrix();
+        this.scene.rotate(Math.PI / 2, 0, 1, 0);
+        this.scene.scale(r, r, length);
+        this.scene.translate(0, 0, -0.5);
+        this.axleCylinder.display();
+        this.scene.popMatrix();
+    }
+
+    display() {
+        if (!this.visible) return;
+
+        this.scene.pushMatrix();
+
+        this.scene.translate(...this.position);
+        this.scene.rotate(this.direction, 0, 1, 0);
+
+        this.body.display();
+        this.cover.display();
+
+        const w = this.wheels;
+        const frontRadius = WAGON.WHEEL_RADIUS * WAGON.FRONT_WHEEL_SCALE;
+        const rearRadius  = WAGON.WHEEL_RADIUS * WAGON.REAR_WHEEL_SCALE;
+
+        const xOffset = WAGON.AXLE_WIDTH * 0.5;
+        const yFront  = frontRadius + 0.02;
+        const yRear   = rearRadius  + 0.02;
+
+        const frontXOffset = WAGON.FRONT_WHEEL_OFFSET_X;
+        const rearXOffset  = WAGON.REAR_WHEEL_OFFSET_X;
+
+// Conjunto dianteiro (direção + rotação aplicadas ao grupo inteiro)
+        // Roda dianteira esquerda
+        this.scene.pushMatrix();
+        this.scene.translate(0, yFront, WAGON.FRONT_AXLE_Z);
+        this.scene.rotate(this.frontWheelSteering, 0, 1, 0);    // direção
+
+        const stickX = (WAGON.FRONT_AXLE_LENGTH * 0.5) * WAGON.FRONT_STICK_POSITION_RATIO;
+
+        const drawStick = (x) => {
+            this.scene.pushMatrix();
+            this.scene.translate(x, 0, WAGON.AXLE_RADIUS);
+            this.scene.rotate(WAGON.FRONT_STICK_PITCH, 1, 0, 0);
+            this.scene.translate(0, 0, WAGON.FRONT_STICK_LENGTH * 0.5);
+            this.scene.scale(WAGON.FRONT_STICK_THICKNESS, WAGON.FRONT_STICK_THICKNESS, WAGON.FRONT_STICK_LENGTH);
+            this.stickCube.display();
+            this.scene.popMatrix();
+        };
+
+        this.woodAppearance.apply();
+        drawStick(-stickX);
+        drawStick(stickX);
+
+        // Front axle cover
+        const frontCoverLength = WAGON.BED_WIDTH + WAGON.WALL_FRAME_THICKNESS;
+
+        this.woodAppearance.apply();
+        this.scene.pushMatrix();
+        this.scene.scale(frontCoverLength, WAGON.AXLE_COVER_SIDE_THICKNESS * (2/3), WAGON.AXLE_COVER_SIDE_THICKNESS);
+        this.stickCube.display();
+        this.scene.popMatrix();
+
+        // Cilindro Pivot para rodar o eixo
+        const pivotTop    = (WAGON.WHEEL_RADIUS * WAGON.FRONT_WHEEL_SCALE + 0.325) - yFront;
+        const pivotHeight = pivotTop;
+
+        this.wheelMetalAppearance.apply();
+        this.scene.pushMatrix();
+        this.scene.rotate(-Math.PI / 2, 1, 0, 0);
+        this.scene.scale(WAGON.FRONT_PIVOT_RADIUS, WAGON.FRONT_PIVOT_RADIUS, pivotHeight);
+        this.axleCylinder.display();
+        this.scene.popMatrix();
+
+        this.scene.rotate(this.wheelRotation, 1, 0, 0);         // rolamento
+
+        this.displayAxleCentered(WAGON.FRONT_AXLE_LENGTH);
+
+        this.scene.pushMatrix();
+        this.scene.translate(frontXOffset, 0, 0);
+        w.frontLeft.display(WAGON.FRONT_WHEEL_SCALE);
+        this.scene.popMatrix();
+
+        // Roda dianteira direita
+        this.scene.pushMatrix();
+        this.scene.translate(-frontXOffset, 0, 0);
+        w.frontRight.display(WAGON.FRONT_WHEEL_SCALE);
+        this.scene.popMatrix();
+
+        this.scene.popMatrix();
+
+// Conjunto traseiro (só rolamento)
+        // Roda traseira esquerda
+        this.scene.pushMatrix();
+        this.scene.translate(0, yRear, WAGON.REAR_AXLE_Z);
+        this.scene.rotate(this.wheelRotation, 1, 0, 0);         //rolamento
+
+        this.displayAxleCentered(WAGON.REAR_AXLE_LENGTH);
+
+        this.scene.pushMatrix();
+        this.scene.translate(rearXOffset, 0, 0);
+        w.rearLeft.display(WAGON.REAR_WHEEL_SCALE);
+        this.scene.popMatrix();
+
+        this.scene.pushMatrix();
+        this.scene.translate(-rearXOffset, 0, 0);
+        w.rearRight.display(WAGON.REAR_WHEEL_SCALE);
+        this.scene.popMatrix();
+
+        this.scene.popMatrix();
+
+        this.scene.popMatrix();
+    }
+
+    reset() {
+        this.position = [...WAGON.START_POSITION];
+        this.direction = WAGON.START_HEADING ?? 0;
+        this.rotation = 0;
+        this.speed = 0;
+        this.direction = 0;
+        this.velocity = 0;
+        this.acceleration = 0;
+        this.wheelRotation = 0;
+        this.steeringAngle = 0;
+        this.frontWheelSteering = 0;
+
+        if (this.transform) {
+            this.transform.identity?.();
+        }
+    }
+}
