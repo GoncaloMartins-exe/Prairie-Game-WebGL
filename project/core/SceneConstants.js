@@ -324,7 +324,7 @@ export const DELIVERY_ZONE = {
 
 
 export const WAGON = {
-    START_POSITION: [0, 0, -60],
+    START_POSITION: [0, 0, -15],
     START_HEADING: 0,
 
     LENGTH: 7.0,
