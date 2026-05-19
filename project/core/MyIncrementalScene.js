@@ -8,10 +8,11 @@ import { Barn } from '../entities/barn/Barn.js';
 import { DeliveryZone } from '../entities/barn/DeliveryZone.js';
 import { GameState } from '../state/GameState.js';
 import { UISystem } from '../systems/UISystem.js';
-import { createMaterial } from '../rendering/MaterialFactory.js';
 import { Wagon } from '../entities/wagon/Wagon.js';
+import { createMaterial, resolveTexture } from '../rendering/MaterialFactory.js';
 
-import { CAMERA, DEBUG, GAMEPLAY, HAY_BALE, LIGHTING, ROCK, WORLD } from './SceneConstants.js';
+import { CAMERA, DEBUG, GAMEPLAY, HAY_BALE, LIGHTING, ROCK, TEXTURES, WORLD } from './SceneConstants.js';
+import { GrassField } from '../world/flora/GrassField.js';
 
 export class MyIncrementalScene extends CGFscene {
     constructor() {
@@ -40,6 +41,7 @@ export class MyIncrementalScene extends CGFscene {
             position: null,
             target: null
         };
+        this.grassField = null;
     }
 
     init(application) {
@@ -113,13 +115,9 @@ export class MyIncrementalScene extends CGFscene {
 
     initTerrain() {
         const terrainSize = Math.max(WORLD.SKY_SCALE[0], WORLD.SKY_SCALE[2]) * 2.1;
-        this.terrain = new MyGroundPlane(this, terrainSize);
-        this.terrainAppearance = createMaterial(this, {
-            ambient: [0.22, 0.38, 0.16, 1.0],
-            diffuse: [0.34, 0.58, 0.24, 1.0],
-            specular: [0.02, 0.02, 0.02, 1.0],
-            shininess: 4.0
-        });
+
+        this.terrain = new MyGroundPlane(this, terrainSize, 250);
+        this.grassField = new GrassField(this);
     }
 
     initBarn() {
@@ -162,6 +160,8 @@ export class MyIncrementalScene extends CGFscene {
         this.handleUITestKeys();
         this.uiSystem?.update();
         this.updateCamera();
+
+        this.grassField.update(dt);
     }
 
     updateGameStateForTesting(dt) {
@@ -332,8 +332,8 @@ export class MyIncrementalScene extends CGFscene {
         if (this.showClouds) this.cloudLayer.display();
         if (this.showHorizon) this.horizonRing.display();
 
-        //this.terrainAppearance.apply();
-        //this.terrain.display();
+        this.terrain.display();
+        this.grassField.display();
 
         this.setActiveShader(this.defaultShader);
         this.deliveryZone.display();
