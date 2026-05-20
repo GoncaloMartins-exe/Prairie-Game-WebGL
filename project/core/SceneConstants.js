@@ -69,6 +69,15 @@ export const SHADERS = {
     GRASS_TEXTURE_FRAG: 'assets/shaders/grassTexture.frag?v=3'
 };
 
+export const MODELS = {
+    HORSE1: 'assets/models/H1.obj',
+    HORSE2: 'assets/models/H2.obj',
+    HORSE3: 'assets/models/H3.obj',
+    HORSE4: 'assets/models/H4.obj',
+    HORSE5: 'assets/models/H5.obj',
+    HORSE6: 'assets/models/H6.obj',
+};
+
 export const WORLD = {
     GROUND_Y: 0,
 
@@ -401,8 +410,8 @@ export const WAGON = {
         );
     },
 
-    HORSE_SCALE: [1.2, 1.2, 1.2],
-    HORSE_OFFSET: [0, 0, 4.3],
+    HORSE_SCALE: [5, 5, 5],
+    HORSE_OFFSET: [0, 0, 7],
 
     COLLISION_RADIUS: 3.2,
 

@@ -1,7 +1,8 @@
 import { CGFappearance, CGFtexture } from '../../lib/CGF.js';
 import { MyCylinder } from '../../primitives/MyCylinder.js';
 import { MyCube } from '../../primitives/MyCube.js';
-import { WAGON, TEXTURES } from '../../core/SceneConstants.js';
+import { MyOBJModel } from '../../primitives/MyOBJModel.js';
+import { WAGON, TEXTURES, MODELS } from '../../core/SceneConstants.js';
 
 import { WagonBody } from './WagonBody.js';
 import { WagonWheel } from './WagonWheel.js';
@@ -76,6 +77,29 @@ export class Wagon {
         this.animator = new WagonAnimator(this);
         this.movement = new MovementSystem();
         this.input = new InputSystem(scene);
+
+        // Cavalo
+        this.horses = [
+            new MyOBJModel(scene, MODELS.HORSE1),
+            new MyOBJModel(scene, MODELS.HORSE2),
+            new MyOBJModel(scene, MODELS.HORSE3),
+            new MyOBJModel(scene, MODELS.HORSE4),
+            new MyOBJModel(scene, MODELS.HORSE5),
+            new MyOBJModel(scene, MODELS.HORSE6),
+        ];
+
+        this.activeHorseIndex = 0;
+
+        this.objectAppearance = new CGFappearance(scene);
+        this.objectAppearance.setAmbient(0.6, 0.6, 0.6, 1.0);
+        this.objectAppearance.setDiffuse(0.8, 0.8, 0.8, 1.0);
+        this.objectAppearance.loadTexture(TEXTURES.WAGON.AXLE);
+    }
+
+    setHorse(index) {
+        if (index >= 0 && index < this.horses.length) {
+            this.activeHorseIndex = index;
+        }
     }
 
     update(dt) {
@@ -205,6 +229,21 @@ export class Wagon {
         this.scene.translate(-rearXOffset, 0, 0);
         w.rearRight.display(WAGON.REAR_WHEEL_SCALE);
         this.scene.popMatrix();
+
+        this.scene.popMatrix();
+
+        this.objectAppearance.apply();
+        this.scene.pushMatrix();
+
+        this.scene.translate(
+            WAGON.HORSE_OFFSET[0],
+            WAGON.HORSE_OFFSET[1],
+            WAGON.HORSE_OFFSET[2]
+        );
+        this.scene.rotate(-Math.PI / 2, 0, 1, 0);
+        this.scene.scale(WAGON.HORSE_SCALE[0], WAGON.HORSE_SCALE[1], WAGON.HORSE_SCALE[2]);
+
+        this.horses[this.activeHorseIndex].display();
 
         this.scene.popMatrix();
 
