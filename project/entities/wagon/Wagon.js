@@ -195,6 +195,18 @@ export class Wagon {
         this.axleCylinder.display();
         this.scene.popMatrix();
 
+        this.objectAppearance.apply();
+        this.scene.pushMatrix();
+        this.scene.translate(
+            WAGON.HORSE_OFFSET[0],
+            WAGON.HORSE_OFFSET[1] - yFront,
+            WAGON.HORSE_OFFSET[2] - WAGON.FRONT_AXLE_Z
+        );
+        this.scene.rotate(-Math.PI / 2, 0, 1, 0);
+        this.scene.scale(WAGON.HORSE_SCALE[0], WAGON.HORSE_SCALE[1], WAGON.HORSE_SCALE[2]);
+        this.horses[this.activeHorseIndex].display();
+        this.scene.popMatrix();
+
         this.scene.rotate(this.wheelRotation, 1, 0, 0);         // rolamento
 
         this.displayAxleCentered(WAGON.FRONT_AXLE_LENGTH);
@@ -229,21 +241,6 @@ export class Wagon {
         this.scene.translate(-rearXOffset, 0, 0);
         w.rearRight.display(WAGON.REAR_WHEEL_SCALE);
         this.scene.popMatrix();
-
-        this.scene.popMatrix();
-
-        this.objectAppearance.apply();
-        this.scene.pushMatrix();
-
-        this.scene.translate(
-            WAGON.HORSE_OFFSET[0],
-            WAGON.HORSE_OFFSET[1],
-            WAGON.HORSE_OFFSET[2]
-        );
-        this.scene.rotate(-Math.PI / 2, 0, 1, 0);
-        this.scene.scale(WAGON.HORSE_SCALE[0], WAGON.HORSE_SCALE[1], WAGON.HORSE_SCALE[2]);
-
-        this.horses[this.activeHorseIndex].display();
 
         this.scene.popMatrix();
 
