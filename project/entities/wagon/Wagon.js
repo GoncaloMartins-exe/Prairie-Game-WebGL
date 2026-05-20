@@ -111,6 +111,22 @@ export class Wagon {
 
         this.movement.update(this, intent, dt);
 
+        // Virar as rodas parado
+        const turningInPlace = Math.abs(this.speed) < 0.01;
+
+        const steering = this.frontWheelSteering;
+
+        // se não há input real de direção → força stop
+        const hasSteeringInput = Math.abs(steering) > 0.08;
+
+        if (turningInPlace && hasSteeringInput) {
+            this.turnWheelRotation = steering * 2.2;
+        } else {
+            this.turnWheelRotation = 0;
+        }
+
+        // _________________________
+
         this.animator.update(dt);
 
         this.body.update(dt);
@@ -237,12 +253,16 @@ export class Wagon {
 
         this.scene.pushMatrix();
         this.scene.translate(frontXOffset, 0, 0);
+        this.scene.rotate(-this.turnWheelRotation, 1, 0, 0);
+        this.scene.rotate(this.wheelRotation, 1, 0, 0);
         w.frontLeft.display(WAGON.FRONT_WHEEL_SCALE);
         this.scene.popMatrix();
 
         // Roda dianteira direita
         this.scene.pushMatrix();
         this.scene.translate(-frontXOffset, 0, 0);
+        this.scene.rotate(this.turnWheelRotation, 1, 0, 0);
+        this.scene.rotate(this.wheelRotation, 1, 0, 0);
         w.frontRight.display(WAGON.FRONT_WHEEL_SCALE);
         this.scene.popMatrix();
 
