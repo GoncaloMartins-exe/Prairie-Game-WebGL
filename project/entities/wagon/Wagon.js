@@ -94,6 +94,10 @@ export class Wagon {
         this.objectAppearance.setAmbient(0.6, 0.6, 0.6, 1.0);
         this.objectAppearance.setDiffuse(0.8, 0.8, 0.8, 1.0);
         this.objectAppearance.loadTexture(TEXTURES.WAGON.AXLE);
+
+        this.horseAnimTime = 0;
+        this.HORSE_ANIM_SPEED = 0.01;
+        this.horseMirror = false;
     }
 
     setHorse(index) {
@@ -115,6 +119,26 @@ export class Wagon {
 
         for (const wheel of Object.values(this.wheels)) {
             wheel.update(dt);
+        }
+
+        if (Math.abs(this.speed) > 0.01) {
+            const speedRatio = Math.abs(this.speed) / WAGON.MAX_SPEED;
+            const frameTime = this.HORSE_ANIM_SPEED / speedRatio;
+
+            this.horseAnimTime += dt;
+            if (this.horseAnimTime >= frameTime) {
+                this.horseAnimTime = 0;
+                if (this.activeHorseIndex === 5) {
+                    this.horseMirror = !this.horseMirror;
+                    this.activeHorseIndex = 1;
+                } else {
+                    this.activeHorseIndex++;
+                }
+            }
+        } else {
+            this.activeHorseIndex = 0;
+            this.horseAnimTime = 0;
+            this.horseMirror = false;
         }
     }
 
@@ -203,7 +227,7 @@ export class Wagon {
             WAGON.HORSE_OFFSET[2] - WAGON.FRONT_AXLE_Z
         );
         this.scene.rotate(-Math.PI / 2, 0, 1, 0);
-        this.scene.scale(WAGON.HORSE_SCALE[0], WAGON.HORSE_SCALE[1], WAGON.HORSE_SCALE[2]);
+        this.scene.scale(WAGON.HORSE_SCALE[0], WAGON.HORSE_SCALE[1], WAGON.HORSE_SCALE[2] * (this.horseMirror ? -1 : 1));
         this.horses[this.activeHorseIndex].display();
         this.scene.popMatrix();
 
