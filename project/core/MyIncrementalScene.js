@@ -404,8 +404,8 @@ export class MyIncrementalScene extends CGFscene {
         const yFront = 0.65 + 0.02;
         this.translate(0, yFront, 1.9); 
         this.rotate(this.wagon.frontWheelSteering, 0, 1, 0);
-        this.translate(0, 1.5, 3.8);
-        drawCage(4.4, 5.0, 9.0);
+        this.translate(0, 1.35, 3.8);
+        drawCage(4.4, 4.0, 9.0);
         this.popMatrix();
 
         // HITBOX TRASEIRA (Fixa)

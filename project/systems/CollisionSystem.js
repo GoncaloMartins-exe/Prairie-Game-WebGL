@@ -88,8 +88,8 @@ export class CollisionSystem {
             scene.rotate(wagon.direction, 0, 1, 0);
             scene.translate(0, 0.67, 1.9); 
             scene.rotate(wagon.frontWheelSteering, 0, 1, 0);
-            scene.translate(0, 1.5, 4.0);
-            drawCage(4.4, 5.0, 9.0);
+            scene.translate(0, 1.35, 4.0);
+            drawCage(4.4, 4.0, 9.0);
             scene.popMatrix();
 
             // Hitbox Traseira

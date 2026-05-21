@@ -328,7 +328,7 @@ export class Wagon {
 
         return [
             this.position[0] + wagonLocalX * cosD + wagonLocalZ * sinD,
-            this.position[1] + 1.5,
+            this.position[1] + 1.35,
             this.position[2] - wagonLocalX * sinD + wagonLocalZ * cosD
         ];
     }
