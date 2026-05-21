@@ -63,7 +63,7 @@ export class CollisionSystem {
         scene.setEmission(1, 0, 0, 1);
 
         // Desenha as 12 arestas exteriores usando pequenos blocos lineares (t = espessura)
-        const drawCage = (w, h, d, t = 0.05) => {
+        const drawCage = (w, h, d, t = 0.02) => {
             for (let x of [-w/2, w/2]) {
                 for (let z of [-d/2, d/2]) {
                     scene.pushMatrix(); scene.translate(x, 0, z); scene.scale(t, h, t); scene._hitboxCube.display(); scene.popMatrix();

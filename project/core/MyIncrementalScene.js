@@ -376,7 +376,7 @@ export class MyIncrementalScene extends CGFscene {
         this.setEmission(1, 0, 0, 1);
 
         // Desenha as 12 arestas exteriores usando pequenos blocos lineares (t = espessura)
-        const drawCage = (w, h, d, t = 0.05) => {
+        const drawCage = (w, h, d, t = 0.02) => {
             // 4 arestas verticais ao longo do eixo Y
             for (let x of [-w/2, w/2]) {
                 for (let z of [-d/2, d/2]) {
