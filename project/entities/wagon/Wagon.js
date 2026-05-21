@@ -98,6 +98,9 @@ export class Wagon {
         this.horseAnimTime = 0;
         this.HORSE_ANIM_SPEED = 0.01;
         this.horseMirror = false;
+
+        this.frontCollisionRadius = 4.2;
+        this.rearCollisionRadius  = 3.0;
     }
 
     setHorse(index) {
@@ -302,9 +305,44 @@ export class Wagon {
         this.wheelRotation = 0;
         this.steeringAngle = 0;
         this.frontWheelSteering = 0;
+    }
 
-        if (this.transform) {
-            this.transform.identity?.();
-        }
+    getPosition() {
+        return this.position;
+    }
+
+    getCollisionRadius() {
+        return WAGON.COLLISION_RADIUS;
+    }
+
+    getFrontPosition() {
+        const localPivotZ = 1.9;
+        const assemblyCenterZ = 3.8;
+
+        const steering = this.frontWheelSteering;
+        const wagonLocalX = Math.sin(steering) * assemblyCenterZ;
+        const wagonLocalZ = localPivotZ + Math.cos(steering) * assemblyCenterZ;
+
+        const cosD = Math.cos(this.direction);
+        const sinD = Math.sin(this.direction);
+
+        return [
+            this.position[0] + wagonLocalX * cosD + wagonLocalZ * sinD,
+            this.position[1] + 1.5,
+            this.position[2] - wagonLocalX * sinD + wagonLocalZ * cosD
+        ];
+    }
+
+    getRearPosition() {
+        const wagonLocalZ = -0.2;
+
+        const cosD = Math.cos(this.direction);
+        const sinD = Math.sin(this.direction);
+
+        return [
+            this.position[0] + wagonLocalZ * sinD,
+            this.position[1] + 1.6,
+            this.position[2] + wagonLocalZ * cosD
+        ];
     }
 }

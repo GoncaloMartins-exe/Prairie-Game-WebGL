@@ -10,6 +10,7 @@ import { GameState } from '../state/GameState.js';
 import { UISystem } from '../systems/UISystem.js';
 import { Wagon } from '../entities/wagon/Wagon.js';
 import { createMaterial, resolveTexture } from '../rendering/MaterialFactory.js';
+import { MyCube } from '../primitives/MyCube.js';
 
 import { CAMERA, DEBUG, GAMEPLAY, HAY_BALE, LIGHTING, ROCK, TEXTURES, WORLD } from './SceneConstants.js';
 import { GrassField } from '../world/flora/GrassField.js';
@@ -28,6 +29,8 @@ export class MyIncrementalScene extends CGFscene {
         this.deliveryZone = null;
         this.gameState = null;
         this.uiSystem = null;
+        this.showHitboxes = false;
+        this._hitboxCube = null;
 
         this.previousTestKeys = {};
         this.lastTime = undefined;
@@ -79,6 +82,7 @@ export class MyIncrementalScene extends CGFscene {
         this.initTerrain();
         this.initBarn();
         this.wagon = new Wagon(this);
+        this._hitboxCube = new MyCube(this);
     }
 
     initGui(datGui) {
@@ -103,7 +107,8 @@ export class MyIncrementalScene extends CGFscene {
             '3 Deliver Bale': 'Press key 3',
             '0 Toggle Zone': 'Press key 0',
             'R Reset': 'Press key R',
-            'C Camera Mode': 'Press key C'
+            'C Camera Mode': 'Press key C',
+            'Y Hitboxes': 'Press key Y'
         };
 
         for (const key of Object.keys(controls)) {
@@ -196,6 +201,10 @@ export class MyIncrementalScene extends CGFscene {
 
         if (this.wasKeyPressedOnce('KeyC')) {
             this.cameraMode = (this.cameraMode + 1) % 3;
+        }
+
+        if (this.wasKeyPressedOnce('KeyY')) {
+            this.showHitboxes = !this.showHitboxes;
         }
     }
 
@@ -345,5 +354,69 @@ export class MyIncrementalScene extends CGFscene {
 
 
         if (DEBUG.SHOW_AXIS) this.axis.display();
+
+        if (this.showHitboxes && this.wagon) {
+            this._displayHitboxes();
+        }
+    }
+
+    _displayHitboxes() {
+        const gl = this.gl;
+
+        gl.disable(gl.DEPTH_TEST);
+        gl.disable(gl.CULL_FACE);
+
+        this.setActiveShader(this.defaultShader);
+        this.enableTextures(false);
+
+        // Cor vermelha
+        this.setAmbient(1, 0, 0, 1);
+        this.setDiffuse(0, 0, 0, 1);
+        this.setSpecular(0, 0, 0, 1);
+        this.setEmission(1, 0, 0, 1);
+
+        // Desenha as 12 arestas exteriores usando pequenos blocos lineares (t = espessura)
+        const drawCage = (w, h, d, t = 0.05) => {
+            // 4 arestas verticais ao longo do eixo Y
+            for (let x of [-w/2, w/2]) {
+                for (let z of [-d/2, d/2]) {
+                    this.pushMatrix(); this.translate(x, 0, z); this.scale(t, h, t); this._hitboxCube.display(); this.popMatrix();
+                }
+            }
+            // 4 arestas longitudinais ao longo do eixo Z
+            for (let x of [-w/2, w/2]) {
+                for (let y of [-h/2, h/2]) {
+                    this.pushMatrix(); this.translate(x, y, 0); this.scale(t, t, d); this._hitboxCube.display(); this.popMatrix();
+                }
+            }
+            // 4 arestas transversais ao longo do eixo X
+            for (let y of [-h/2, h/2]) {
+                for (let z of [-d/2, d/2]) {
+                    this.pushMatrix(); this.translate(0, y, z); this.scale(w, t, t); this._hitboxCube.display(); this.popMatrix();
+                }
+            }
+        };
+
+        // HITBOX DIANTEIRA (Articulada)
+        this.pushMatrix();
+        this.translate(this.wagon.position[0], this.wagon.position[1], this.wagon.position[2]);
+        this.rotate(this.wagon.direction, 0, 1, 0);
+        const yFront = 0.65 + 0.02;
+        this.translate(0, yFront, 1.9); 
+        this.rotate(this.wagon.frontWheelSteering, 0, 1, 0);
+        this.translate(0, 1.5, 3.8);
+        drawCage(4.4, 5.0, 9.0);
+        this.popMatrix();
+
+        // HITBOX TRASEIRA (Fixa)
+        this.pushMatrix();
+        this.translate(this.wagon.position[0], this.wagon.position[1], this.wagon.position[2]);
+        this.rotate(this.wagon.direction, 0, 1, 0);
+        this.translate(0, 1.6, -0.2);
+        drawCage(3.8, 3.2, 5.2);
+        this.popMatrix();
+
+        this.enableTextures(true);
+        gl.enable(gl.DEPTH_TEST);
     }
 }

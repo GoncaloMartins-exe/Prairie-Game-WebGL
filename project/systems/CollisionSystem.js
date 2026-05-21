@@ -10,12 +10,23 @@ export class CollisionSystem {
         if (!wagon || !collidables || !gameState) return;
 
         this.cooldownTimer = Math.max(0, this.cooldownTimer - dt);
+        if (this.cooldownTimer > 0) return;
+
+        const frontPos = wagon.getFrontPosition();
+        const rearPos  = wagon.getRearPosition();
+        const frontR   = wagon.frontCollisionRadius;
+        const rearR    = wagon.rearCollisionRadius;
 
         for (const object of collidables) {
             if (!object?.isCollidable?.()) continue;
 
-            if (this.areColliding(wagon, object) && this.cooldownTimer === 0) {
-                // Radius checks keep collision handling cheap and stable for irregular object geometry.
+            const pb = object.getPosition();
+            const objR = object.getCollisionRadius();
+
+            const collidesF = this._dist(frontPos, pb) < frontR + objR;
+            const collidesR = this._dist(rearPos,  pb) < rearR  + objR;
+
+            if (collidesF || collidesR) {
                 const damage = this.randomInt(this.damageMin, this.damageMax);
                 gameState.applyDamage(damage);
 
@@ -27,18 +38,82 @@ export class CollisionSystem {
         }
     }
 
-    areColliding(a, b) {
-        const pa = a.getPosition();
-        const pb = b.getPosition();
+    _dist(pa, pb) {
         const dx = pa[0] - pb[0];
         const dy = pa[1] - pb[1];
         const dz = pa[2] - pb[2];
-        const distance = Math.sqrt(dx * dx + dy * dy + dz * dz);
-
-        return distance < a.getCollisionRadius() + b.getCollisionRadius();
+        return Math.sqrt(dx * dx + dy * dy + dz * dz);
     }
 
     randomInt(min, max) {
         return Math.floor(Math.random() * (max - min + 1)) + min;
+    }
+
+    displayHitboxes(scene, wagon, collidables) {
+        const gl = scene.gl;
+
+        gl.disable(gl.DEPTH_TEST);
+        gl.disable(gl.CULL_FACE);
+
+        scene.setActiveShader(scene.defaultShader);
+        scene.enableTextures(false);
+
+        scene.setAmbient(1, 0, 0, 1);
+        scene.setDiffuse(0, 0, 0, 1);
+        scene.setEmission(1, 0, 0, 1);
+
+        // Desenha as 12 arestas exteriores usando pequenos blocos lineares (t = espessura)
+        const drawCage = (w, h, d, t = 0.05) => {
+            for (let x of [-w/2, w/2]) {
+                for (let z of [-d/2, d/2]) {
+                    scene.pushMatrix(); scene.translate(x, 0, z); scene.scale(t, h, t); scene._hitboxCube.display(); scene.popMatrix();
+                }
+            }
+            for (let x of [-w/2, w/2]) {
+                for (let y of [-h/2, h/2]) {
+                    scene.pushMatrix(); scene.translate(x, y, 0); scene.scale(t, t, d); scene._hitboxCube.display(); scene.popMatrix();
+                }
+            }
+            for (let y of [-h/2, h/2]) {
+                for (let z of [-d/2, d/2]) {
+                    scene.pushMatrix(); scene.translate(0, y, z); scene.scale(w, t, t); scene._hitboxCube.display(); scene.popMatrix();
+                }
+            }
+        };
+
+        if (wagon) {
+            // Hitbox Frontal
+            scene.pushMatrix();
+            scene.translate(wagon.position[0], wagon.position[1], wagon.position[2]);
+            scene.rotate(wagon.direction, 0, 1, 0);
+            scene.translate(0, 0.67, 1.9); 
+            scene.rotate(wagon.frontWheelSteering, 0, 1, 0);
+            scene.translate(0, 1.5, 4.0);
+            drawCage(4.4, 5.0, 9.0);
+            scene.popMatrix();
+
+            // Hitbox Traseira
+            scene.pushMatrix();
+            scene.translate(wagon.position[0], wagon.position[1], wagon.position[2]);
+            scene.rotate(wagon.direction, 0, 1, 0);
+            scene.translate(0, 1.6, -0.2);
+            drawCage(3.8, 3.2, 5.2);
+            scene.popMatrix();
+        }
+
+        // Outros objetos colidíveis
+        for (const obj of collidables) {
+            if (!obj?.getPosition || !obj?.getCollisionRadius) continue;
+            scene.pushMatrix();
+            const pos = obj.getPosition();
+            const side = obj.getCollisionRadius() * 2;
+            scene.translate(pos[0], pos[1], pos[2]);
+            drawCage(side, side, side);
+            scene.popMatrix();
+        }
+
+        scene.enableTextures(true);
+        gl.enable(gl.DEPTH_TEST);
+        gl.enable(gl.CULL_FACE);
     }
 }
