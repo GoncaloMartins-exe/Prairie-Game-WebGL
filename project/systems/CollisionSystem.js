@@ -12,7 +12,6 @@ export class CollisionSystem {
         if (!wagon || !collidables || !gameState) return;
 
         this.cooldownTimer = Math.max(0, this.cooldownTimer - dt);
-        if (this.cooldownTimer > 0) return;
 
         const frontPos = wagon.getFrontPosition();
         const rearPos  = wagon.getRearPosition();
@@ -26,8 +25,18 @@ export class CollisionSystem {
 
             if (object.getCollisionBoxes) {
                 for (const box of object.getCollisionBoxes()) {
-                    if (this._sphereVsAABB(frontPos, frontR, box) ||
-                        this._sphereVsAABB(rearPos,  rearR,  box)) {
+                    const frontPen = this._sphereAABBPenetration(frontPos, frontR, box);
+                    const rearPen  = this._sphereAABBPenetration(rearPos,  rearR,  box);
+
+                    const pen = frontPen ?? rearPen;
+                    if (pen) {
+                        wagon.position[0] += pen.nx * pen.depth;
+                        wagon.position[2] += pen.nz * pen.depth;
+
+                        const dot = Math.sin(wagon.direction) * pen.nx +
+                                    Math.cos(wagon.direction) * pen.nz;
+                        if (dot < 0) wagon.speed = 0;
+
                         hit = true;
                         break;
                     }
@@ -37,25 +46,66 @@ export class CollisionSystem {
                 const objR = object.getCollisionRadius();
                 hit = this._dist(frontPos, pb) < frontR + objR ||
                     this._dist(rearPos,  pb) < rearR  + objR;
+
+                if (hit) {
+                    const pushDistance = wagon.speed * 0.18 + 0.5;
+                    wagon.position[0] -= Math.sin(wagon.direction) * pushDistance;
+                    wagon.position[2] -= Math.cos(wagon.direction) * pushDistance;
+                    wagon.speed = 0;
+                }
             }
 
-            if (hit) {
+            if (hit && this.cooldownTimer <= 0) {
                 const damage = this.randomInt(this.damageMin, this.damageMax);
                 gameState.applyDamage(damage);
-
                 wagon.onCollision?.(object);
                 object.onCollision?.(wagon);
                 this.cooldownTimer = this.damageCooldown;
-                break;
             }
         }
     }
 
-    _sphereVsAABB(center, radius, box) {
-        const dx = Math.max(box.cx - box.hw - center[0], 0, center[0] - (box.cx + box.hw));
-        const dy = Math.max(box.cy - box.hh - center[1], 0, center[1] - (box.cy + box.hh));
-        const dz = Math.max(box.cz - box.hd - center[2], 0, center[2] - (box.cz + box.hd));
-        return dx * dx + dy * dy + dz * dz < radius * radius;
+    _sphereAABBPenetration(center, radius, box) {
+        const minX = box.cx - box.hw;
+        const maxX = box.cx + box.hw;
+        const minZ = box.cz - box.hd;
+        const maxZ = box.cz + box.hd;
+        const minY = box.cy - box.hh;
+        const maxY = box.cy + box.hh;
+
+        const closestX = Math.max(minX, Math.min(center[0], maxX));
+        const closestY = Math.max(minY, Math.min(center[1], maxY));
+        const closestZ = Math.max(minZ, Math.min(center[2], maxZ));
+
+        const dx = center[0] - closestX;
+        const dy = center[1] - closestY;
+        const dz = center[2] - closestZ;
+        const distSq = dx * dx + dy * dy + dz * dz;
+
+        if (distSq >= radius * radius) return null;
+
+        // Centro da esfera está DENTRO da AABB — empurrar pelo eixo mais curto
+        if (distSq < 0.0001) {
+            const oxL = center[0] - minX;
+            const oxR = maxX - center[0];
+            const ozF = center[2] - minZ;
+            const ozB = maxZ - center[2];
+            const minOv = Math.min(oxL, oxR, ozF, ozB);
+
+            if (minOv === oxL) return { nx: -1, nz:  0, depth: oxL + radius };
+            if (minOv === oxR) return { nx:  1, nz:  0, depth: oxR + radius };
+            if (minOv === ozF) return { nx:  0, nz: -1, depth: ozF + radius };
+                            return { nx:  0, nz:  1, depth: ozB + radius };
+        }
+
+        const dist = Math.sqrt(distSq);
+        const penetration = radius - dist;
+
+        // Normal exacta do ponto de contacto — resolve quinas correctamente
+        const nx = dx / dist;
+        const nz = dz / dist;
+
+        return { nx, nz, depth: penetration };
     }
 
     _dist(pa, pb) {
@@ -142,7 +192,15 @@ export class CollisionSystem {
         }
 
         scene.enableTextures(true);
+        scene.setActiveShader(scene.defaultShader);
+
+        scene.setAmbient(0.2, 0.2, 0.2, 1);
+        scene.setDiffuse(0.8, 0.8, 0.8, 1);
+        scene.setSpecular(0.0, 0.0, 0.0, 1);
+        scene.setEmission(0, 0, 0, 1);
+
+        scene.enableTextures(true);
         gl.enable(gl.DEPTH_TEST);
-        gl.enable(gl.CULL_FACE);
+        gl.disable(gl.CULL_FACE);
     }
 }

@@ -371,7 +371,6 @@ export class MyIncrementalScene extends CGFscene {
         if (DEBUG.SHOW_AXIS) this.axis.display();
 
         if (this.showHitboxes && this.wagon) {
-            this._displayHitboxes();
             this.collisionSystem.displayHitboxes(this, this.wagon, this.collidables);
         }
     }
