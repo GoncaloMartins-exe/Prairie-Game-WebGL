@@ -427,7 +427,26 @@ export const WAGON = {
     TURN_RATE: 1.0,
     MAX_STEERING_ANGLE: 0.4,
 
-    WHEEL_ROTATION_SPEED: 1.0
+    WHEEL_ROTATION_SPEED: 1.0,
+
+    // Hitbox dianteira
+    FRONT_HITBOX_LOCAL_PIVOT_Z: 1.9,
+    FRONT_HITBOX_ASSEMBLY_Z:    3.8,
+    FRONT_HITBOX_Y_CENTER:      1.35,
+    FRONT_HITBOX_W:             4.4,
+    FRONT_HITBOX_H:             4.0,
+    FRONT_HITBOX_D:             9.0,
+
+    // Hitbox traseira
+    REAR_HITBOX_LOCAL_Z:  -0.2,
+    REAR_HITBOX_Y_CENTER: 1.6,
+    REAR_HITBOX_W:        3.8,
+    REAR_HITBOX_H:        3.2,
+    REAR_HITBOX_D:        5.2,
+
+    // Raios de colisão por hitbox
+    FRONT_COLLISION_RADIUS: 4.2,
+    REAR_COLLISION_RADIUS:  3.0,
 };
 
 export const WAGON_MOVEMENT = {

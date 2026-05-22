@@ -12,7 +12,7 @@ import { Wagon } from '../entities/wagon/Wagon.js';
 import { createMaterial, resolveTexture } from '../rendering/MaterialFactory.js';
 import { MyCube } from '../primitives/MyCube.js';
 
-import { CAMERA, DEBUG, GAMEPLAY, HAY_BALE, LIGHTING, ROCK, TEXTURES, WORLD } from './SceneConstants.js';
+import { CAMERA, DEBUG, GAMEPLAY, HAY_BALE, LIGHTING, ROCK, TEXTURES, WORLD, WAGON } from './SceneConstants.js';
 import { GrassField } from '../world/flora/GrassField.js';
 
 export class MyIncrementalScene extends CGFscene {
@@ -402,18 +402,18 @@ export class MyIncrementalScene extends CGFscene {
         this.translate(this.wagon.position[0], this.wagon.position[1], this.wagon.position[2]);
         this.rotate(this.wagon.direction, 0, 1, 0);
         const yFront = 0.65 + 0.02;
-        this.translate(0, yFront, 1.9); 
+        this.translate(0, WAGON.FRONT_HITBOX_Y_CENTER - WAGON.FRONT_HITBOX_Y_CENTER + yFront, WAGON.FRONT_HITBOX_LOCAL_PIVOT_Z);
         this.rotate(this.wagon.frontWheelSteering, 0, 1, 0);
-        this.translate(0, 1.35, 3.8);
-        drawCage(4.4, 4.0, 9.0);
+        this.translate(0, WAGON.FRONT_HITBOX_Y_CENTER, WAGON.FRONT_HITBOX_ASSEMBLY_Z);
+        drawCage(WAGON.FRONT_HITBOX_W, WAGON.FRONT_HITBOX_H, WAGON.FRONT_HITBOX_D);
         this.popMatrix();
 
         // HITBOX TRASEIRA (Fixa)
         this.pushMatrix();
         this.translate(this.wagon.position[0], this.wagon.position[1], this.wagon.position[2]);
         this.rotate(this.wagon.direction, 0, 1, 0);
-        this.translate(0, 1.6, -0.2);
-        drawCage(3.8, 3.2, 5.2);
+        this.translate(0, WAGON.REAR_HITBOX_Y_CENTER, WAGON.REAR_HITBOX_LOCAL_Z);
+        drawCage(WAGON.REAR_HITBOX_W, WAGON.REAR_HITBOX_H, WAGON.REAR_HITBOX_D);
         this.popMatrix();
 
         this.enableTextures(true);

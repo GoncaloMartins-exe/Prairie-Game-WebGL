@@ -99,8 +99,8 @@ export class Wagon {
         this.HORSE_ANIM_SPEED = 0.01;
         this.horseMirror = false;
 
-        this.frontCollisionRadius = 4.2;
-        this.rearCollisionRadius  = 3.0;
+        this.frontCollisionRadius = WAGON.FRONT_COLLISION_RADIUS;
+        this.rearCollisionRadius  = WAGON.REAR_COLLISION_RADIUS;
     }
 
     setHorse(index) {
@@ -316,8 +316,8 @@ export class Wagon {
     }
 
     getFrontPosition() {
-        const localPivotZ = 1.9;
-        const assemblyCenterZ = 3.8;
+        const localPivotZ     = WAGON.FRONT_HITBOX_LOCAL_PIVOT_Z;
+        const assemblyCenterZ = WAGON.FRONT_HITBOX_ASSEMBLY_Z;
 
         const steering = this.frontWheelSteering;
         const wagonLocalX = Math.sin(steering) * assemblyCenterZ;
@@ -328,20 +328,20 @@ export class Wagon {
 
         return [
             this.position[0] + wagonLocalX * cosD + wagonLocalZ * sinD,
-            this.position[1] + 1.35,
+            this.position[1] + WAGON.FRONT_HITBOX_Y_CENTER,
             this.position[2] - wagonLocalX * sinD + wagonLocalZ * cosD
         ];
     }
 
     getRearPosition() {
-        const wagonLocalZ = -0.2;
+        const wagonLocalZ = WAGON.REAR_HITBOX_LOCAL_Z;
 
         const cosD = Math.cos(this.direction);
         const sinD = Math.sin(this.direction);
 
         return [
             this.position[0] + wagonLocalZ * sinD,
-            this.position[1] + 1.6,
+            this.position[1] + WAGON.REAR_HITBOX_Y_CENTER,
             this.position[2] + wagonLocalZ * cosD
         ];
     }

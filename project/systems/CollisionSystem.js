@@ -1,3 +1,5 @@
+import { WAGON } from '../../core/SceneConstants.js';
+
 export class CollisionSystem {
     constructor(config = {}) {
         this.damageCooldown = config.damageCooldown ?? 0.5;
@@ -86,18 +88,18 @@ export class CollisionSystem {
             scene.pushMatrix();
             scene.translate(wagon.position[0], wagon.position[1], wagon.position[2]);
             scene.rotate(wagon.direction, 0, 1, 0);
-            scene.translate(0, 0.67, 1.9); 
+            scene.translate(0, 0.67, WAGON.FRONT_HITBOX_LOCAL_PIVOT_Z);
             scene.rotate(wagon.frontWheelSteering, 0, 1, 0);
-            scene.translate(0, 1.35, 4.0);
-            drawCage(4.4, 4.0, 9.0);
+            scene.translate(0, WAGON.FRONT_HITBOX_Y_CENTER, WAGON.FRONT_HITBOX_ASSEMBLY_Z);
+            drawCage(WAGON.FRONT_HITBOX_W, WAGON.FRONT_HITBOX_H, WAGON.FRONT_HITBOX_D);
             scene.popMatrix();
 
             // Hitbox Traseira
             scene.pushMatrix();
             scene.translate(wagon.position[0], wagon.position[1], wagon.position[2]);
             scene.rotate(wagon.direction, 0, 1, 0);
-            scene.translate(0, 1.6, -0.2);
-            drawCage(3.8, 3.2, 5.2);
+            scene.translate(0, WAGON.REAR_HITBOX_Y_CENTER, WAGON.REAR_HITBOX_LOCAL_Z);
+            drawCage(WAGON.REAR_HITBOX_W, WAGON.REAR_HITBOX_H, WAGON.REAR_HITBOX_D);
             scene.popMatrix();
         }
 
