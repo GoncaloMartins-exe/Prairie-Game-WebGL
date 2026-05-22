@@ -1,4 +1,4 @@
-import { WAGON } from '../../core/SceneConstants.js';
+import { WAGON } from '../core/SceneConstants.js';
 
 export class CollisionSystem {
     constructor(config = {}) {
@@ -22,13 +22,24 @@ export class CollisionSystem {
         for (const object of collidables) {
             if (!object?.isCollidable?.()) continue;
 
-            const pb = object.getPosition();
-            const objR = object.getCollisionRadius();
+            let hit = false;
 
-            const collidesF = this._dist(frontPos, pb) < frontR + objR;
-            const collidesR = this._dist(rearPos,  pb) < rearR  + objR;
+            if (object.getCollisionBoxes) {
+                for (const box of object.getCollisionBoxes()) {
+                    if (this._sphereVsAABB(frontPos, frontR, box) ||
+                        this._sphereVsAABB(rearPos,  rearR,  box)) {
+                        hit = true;
+                        break;
+                    }
+                }
+            } else if (object.getPosition && object.getCollisionRadius) {
+                const pb   = object.getPosition();
+                const objR = object.getCollisionRadius();
+                hit = this._dist(frontPos, pb) < frontR + objR ||
+                    this._dist(rearPos,  pb) < rearR  + objR;
+            }
 
-            if (collidesF || collidesR) {
+            if (hit) {
                 const damage = this.randomInt(this.damageMin, this.damageMax);
                 gameState.applyDamage(damage);
 
@@ -38,6 +49,13 @@ export class CollisionSystem {
                 break;
             }
         }
+    }
+
+    _sphereVsAABB(center, radius, box) {
+        const dx = Math.max(box.cx - box.hw - center[0], 0, center[0] - (box.cx + box.hw));
+        const dy = Math.max(box.cy - box.hh - center[1], 0, center[1] - (box.cy + box.hh));
+        const dz = Math.max(box.cz - box.hd - center[2], 0, center[2] - (box.cz + box.hd));
+        return dx * dx + dy * dy + dz * dz < radius * radius;
     }
 
     _dist(pa, pb) {
@@ -103,15 +121,24 @@ export class CollisionSystem {
             scene.popMatrix();
         }
 
-        // Outros objetos colidíveis
         for (const obj of collidables) {
-            if (!obj?.getPosition || !obj?.getCollisionRadius) continue;
-            scene.pushMatrix();
-            const pos = obj.getPosition();
-            const side = obj.getCollisionRadius() * 2;
-            scene.translate(pos[0], pos[1], pos[2]);
-            drawCage(side, side, side);
-            scene.popMatrix();
+            if (!obj?.isCollidable?.()) continue;
+
+            if (obj.getCollisionBoxes) {
+                for (const box of obj.getCollisionBoxes()) {
+                    scene.pushMatrix();
+                    scene.translate(box.cx, box.cy, box.cz);
+                    drawCage(box.hw * 2, box.hh * 2, box.hd * 2);
+                    scene.popMatrix();
+                }
+            } else if (obj.getPosition && obj.getCollisionRadius) {
+                const pos  = obj.getPosition();
+                const side = obj.getCollisionRadius() * 2;
+                scene.pushMatrix();
+                scene.translate(pos[0], pos[1], pos[2]);
+                drawCage(side, side, side);
+                scene.popMatrix();
+            }
         }
 
         scene.enableTextures(true);

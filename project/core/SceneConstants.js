@@ -199,7 +199,17 @@ export const BARN = {
 
     PROP_AREA_RADIUS: 15,
 
-    FRONT_DIRECTION: [0, 0, 1]
+    FRONT_DIRECTION: [0, 0, 1],
+
+    HITBOX_BODY_W: 14,
+    HITBOX_BODY_H: 9.9,
+    HITBOX_BODY_D: 10,
+    HITBOX_BODY_Y: 4.95,
+
+    HITBOX_STABLE_W: 7.5,
+    HITBOX_STABLE_H: 4.15,
+    HITBOX_STABLE_D: 9.2,
+    HITBOX_STABLE_Y: 2.075
 };
 
 export const BARN_PROPS = {

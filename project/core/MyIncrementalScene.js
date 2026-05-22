@@ -11,6 +11,7 @@ import { UISystem } from '../systems/UISystem.js';
 import { Wagon } from '../entities/wagon/Wagon.js';
 import { createMaterial, resolveTexture } from '../rendering/MaterialFactory.js';
 import { MyCube } from '../primitives/MyCube.js';
+import { CollisionSystem } from '../systems/CollisionSystem.js';
 
 import { CAMERA, DEBUG, GAMEPLAY, HAY_BALE, LIGHTING, ROCK, TEXTURES, WORLD, WAGON } from './SceneConstants.js';
 import { GrassField } from '../world/flora/GrassField.js';
@@ -31,6 +32,8 @@ export class MyIncrementalScene extends CGFscene {
         this.uiSystem = null;
         this.showHitboxes = false;
         this._hitboxCube = null;
+        this.collidables = [];
+        this.collisionSystem = null;
 
         this.previousTestKeys = {};
         this.lastTime = undefined;
@@ -82,7 +85,15 @@ export class MyIncrementalScene extends CGFscene {
         this.initTerrain();
         this.initBarn();
         this.wagon = new Wagon(this);
+
         this._hitboxCube = new MyCube(this);
+        this.collidables = [this.barn];
+
+        this.collisionSystem = new CollisionSystem({
+            damageCooldown: ROCK.DAMAGE_COOLDOWN,
+            damageMin:      ROCK.DAMAGE_MIN,
+            damageMax:      ROCK.DAMAGE_MAX
+        });
     }
 
     initGui(datGui) {
@@ -160,6 +171,10 @@ export class MyIncrementalScene extends CGFscene {
         this.barn.update(dt);
         this.deliveryZone.update(dt);
         if (this.wagon) this.wagon.update(dt);
+
+        if (this.wagon && this.collisionSystem) {
+            this.collisionSystem.update(this.wagon, this.collidables, this.gameState, dt);
+        }
 
         this.updateGameStateForTesting(dt);
         this.handleUITestKeys();
@@ -357,6 +372,7 @@ export class MyIncrementalScene extends CGFscene {
 
         if (this.showHitboxes && this.wagon) {
             this._displayHitboxes();
+            this.collisionSystem.displayHitboxes(this, this.wagon, this.collidables);
         }
     }
 
