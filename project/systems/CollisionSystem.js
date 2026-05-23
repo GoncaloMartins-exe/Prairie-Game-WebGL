@@ -6,10 +6,22 @@ export class CollisionSystem {
         this.cooldownTimer = 0;
         this.damageMin = config.damageMin ?? 5;
         this.damageMax = config.damageMax ?? 15;
+        this.collidables = [];
+    }
+
+    register(...objects) {
+        for (const obj of objects) {
+            if (typeof obj.isCollidable === 'function' && obj.isCollidable()) {
+                this.collidables.push(obj);
+            }
+        }
+        return this;
     }
 
     update(wagon, collidables, gameState, dt) {
-        if (!wagon || !collidables || !gameState) return;
+        const objects = collidables ?? this.collidables;
+
+        if (!wagon || !objects?.length || !gameState) return;
 
         this.cooldownTimer = Math.max(0, this.cooldownTimer - dt);
 
@@ -18,8 +30,8 @@ export class CollisionSystem {
         const frontR   = wagon.frontCollisionRadius;
         const rearR    = wagon.rearCollisionRadius;
 
-        for (const object of collidables) {
-            if (!object?.isCollidable?.()) continue;
+        for (const object of objects) {
+            const objects = collidables ?? this.collidables;
 
             let hit = false;
 
@@ -73,18 +85,17 @@ export class CollisionSystem {
         const minY = box.cy - box.hh;
         const maxY = box.cy + box.hh;
 
+        if (center[1] + radius < minY || center[1] - radius > maxY) return null;
+
         const closestX = Math.max(minX, Math.min(center[0], maxX));
-        const closestY = Math.max(minY, Math.min(center[1], maxY));
         const closestZ = Math.max(minZ, Math.min(center[2], maxZ));
 
         const dx = center[0] - closestX;
-        const dy = center[1] - closestY;
         const dz = center[2] - closestZ;
-        const distSq = dx * dx + dy * dy + dz * dz;
+        const distSq = dx * dx + dz * dz;
 
         if (distSq >= radius * radius) return null;
 
-        // Centro da esfera está DENTRO da AABB — empurrar pelo eixo mais curto
         if (distSq < 0.0001) {
             const oxL = center[0] - minX;
             const oxR = maxX - center[0];
@@ -99,13 +110,7 @@ export class CollisionSystem {
         }
 
         const dist = Math.sqrt(distSq);
-        const penetration = radius - dist;
-
-        // Normal exacta do ponto de contacto — resolve quinas correctamente
-        const nx = dx / dist;
-        const nz = dz / dist;
-
-        return { nx, nz, depth: penetration };
+        return { nx: dx / dist, nz: dz / dist, depth: radius - dist };
     }
 
     _dist(pa, pb) {

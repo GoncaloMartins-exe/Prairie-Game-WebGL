@@ -79,7 +79,7 @@ export class Barn {
         const boxes = [
             {
                 cx: bx,
-                cy: by + BARN.HITBOX_BODY_Y,
+                cy: by + (BARN.HITBOX_BODY_H / 2),
                 cz: bz,
                 hw: BARN.HITBOX_BODY_W / 2,
                 hh: BARN.HITBOX_BODY_H / 2,
@@ -90,7 +90,7 @@ export class Barn {
         if (BARN.STABLE_ENABLED !== false) {
             boxes.push({
                 cx: stableX,
-                cy: by + BARN.HITBOX_STABLE_Y,
+                cy: by + (BARN.HITBOX_STABLE_H / 2),
                 cz: stableZ,
                 hw: BARN.HITBOX_STABLE_W / 2,
                 hh: BARN.HITBOX_STABLE_H / 2,

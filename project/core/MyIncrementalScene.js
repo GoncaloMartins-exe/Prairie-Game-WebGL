@@ -87,13 +87,12 @@ export class MyIncrementalScene extends CGFscene {
         this.wagon = new Wagon(this);
 
         this._hitboxCube = new MyCube(this);
-        this.collidables = [this.barn];
 
         this.collisionSystem = new CollisionSystem({
             damageCooldown: ROCK.DAMAGE_COOLDOWN,
             damageMin:      ROCK.DAMAGE_MIN,
             damageMax:      ROCK.DAMAGE_MAX
-        });
+        }).register(this.barn);
     }
 
     initGui(datGui) {
@@ -173,7 +172,7 @@ export class MyIncrementalScene extends CGFscene {
         if (this.wagon) this.wagon.update(dt);
 
         if (this.wagon && this.collisionSystem) {
-            this.collisionSystem.update(this.wagon, this.collidables, this.gameState, dt);
+            this.collisionSystem.update(this.wagon, null, this.gameState, dt);
         }
 
         this.updateGameStateForTesting(dt);
@@ -371,7 +370,7 @@ export class MyIncrementalScene extends CGFscene {
         if (DEBUG.SHOW_AXIS) this.axis.display();
 
         if (this.showHitboxes && this.wagon) {
-            this.collisionSystem.displayHitboxes(this, this.wagon, this.collidables);
+            this.collisionSystem.displayHitboxes(this, this.wagon, this.collisionSystem.collidables);
         }
     }
 
