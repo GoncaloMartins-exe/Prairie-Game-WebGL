@@ -283,7 +283,7 @@ export class MyIncrementalScene extends CGFscene {
         let dyOld = this.camera.position[1] - this.lastTarget[1];
         let dzOld = this.camera.position[2] - this.lastTarget[2];
 
-        const current3DDistance = Math.sqrt(dxOld * dxOld + dyOld * dyOld + dzOld * dzOld);
+        let current3DDistance = Math.sqrt(dxOld * dxOld + dyOld * dyOld + dzOld * dzOld);
         const currentXZDistance = Math.sqrt(dxOld * dxOld + dzOld * dzOld);
 
         // =====================================================
@@ -294,7 +294,15 @@ export class MyIncrementalScene extends CGFscene {
             const baseHeightOffset = 3.5;
             const baseTotalDistance = Math.sqrt(baseBackDistance * baseBackDistance + baseHeightOffset * baseHeightOffset);
 
-            const scale = (current3DDistance > 0.1) ? (current3DDistance / baseTotalDistance) : 1.0;
+            const MIN_ZOOM_3D = 8;
+            const MAX_ZOOM_3D = 30.0;
+
+            let clampedDistance = Math.max(
+                MIN_ZOOM_3D,
+                Math.min(current3DDistance, MAX_ZOOM_3D)
+            );
+
+            const scale = clampedDistance / baseTotalDistance;
 
             const backDistance = baseBackDistance * scale;
             const heightOffset = baseHeightOffset * scale;
@@ -322,6 +330,14 @@ export class MyIncrementalScene extends CGFscene {
                 radius = 12;
                 heightOffset = 3.5;
             }
+
+            const MIN_RADIUS = 5.0;    // Raio mínimo horizontal
+            const MAX_RADIUS = 28.0;   // Raio máximo horizontal
+            radius = Math.max(MIN_RADIUS, Math.min(radius, MAX_RADIUS));
+
+            const MIN_HEIGHT = 1.5;
+            const MAX_HEIGHT = 15.0;
+            heightOffset = Math.max(MIN_HEIGHT, Math.min(heightOffset, MAX_HEIGHT));
 
             this.orbitAngle = Math.atan2(dxOld, dzOld);
 
