@@ -96,7 +96,7 @@ export class Wagon {
         this.objectAppearance.loadTexture(TEXTURES.WAGON.AXLE);
 
         this.horseAnimTime = 0;
-        this.HORSE_ANIM_SPEED = 0.01;
+        this.HORSE_ANIM_SPEED = 0.08;
         this.horseMirror = false;
 
         this.frontCollisionRadius = WAGON.FRONT_COLLISION_RADIUS;
@@ -141,12 +141,21 @@ export class Wagon {
         }
 
         if (Math.abs(this.speed) > 0.01) {
+            
+            if (this.activeHorseIndex === 0) {
+                this.activeHorseIndex = 1;
+                this.horseAnimTime = 0;
+            }
+
             const speedRatio = Math.abs(this.speed) / WAGON.MAX_SPEED;
-            const frameTime = this.HORSE_ANIM_SPEED / speedRatio;
+            
+            const frameTime = this.HORSE_ANIM_SPEED / Math.max(speedRatio, 0.01);
 
             this.horseAnimTime += dt;
-            if (this.horseAnimTime >= frameTime) {
-                this.horseAnimTime = 0;
+
+            while (this.horseAnimTime >= frameTime) {
+                this.horseAnimTime -= frameTime;
+                
                 if (this.activeHorseIndex === 5) {
                     this.horseMirror = !this.horseMirror;
                     this.activeHorseIndex = 1;
