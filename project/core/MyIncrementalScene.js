@@ -10,8 +10,10 @@ import { GameState } from '../state/GameState.js';
 import { UISystem } from '../systems/UISystem.js';
 import { Wagon } from '../entities/wagon/Wagon.js';
 import { createMaterial, resolveTexture } from '../rendering/MaterialFactory.js';
+import { MyCube } from '../primitives/MyCube.js';
+import { CollisionSystem } from '../systems/CollisionSystem.js';
 
-import { CAMERA, DEBUG, GAMEPLAY, HAY_BALE, LIGHTING, ROCK, TEXTURES, WORLD } from './SceneConstants.js';
+import { CAMERA, DEBUG, GAMEPLAY, HAY_BALE, LIGHTING, ROCK, TEXTURES, WORLD, WAGON } from './SceneConstants.js';
 import { GrassField } from '../world/flora/GrassField.js';
 
 export class MyIncrementalScene extends CGFscene {
@@ -28,6 +30,10 @@ export class MyIncrementalScene extends CGFscene {
         this.deliveryZone = null;
         this.gameState = null;
         this.uiSystem = null;
+        this.showHitboxes = false;
+        this._hitboxCube = null;
+        this.collidables = [];
+        this.collisionSystem = null;
 
         this.previousTestKeys = {};
         this.lastTime = undefined;
@@ -79,6 +85,14 @@ export class MyIncrementalScene extends CGFscene {
         this.initTerrain();
         this.initBarn();
         this.wagon = new Wagon(this);
+
+        this._hitboxCube = new MyCube(this);
+
+        this.collisionSystem = new CollisionSystem({
+            damageCooldown: ROCK.DAMAGE_COOLDOWN,
+            damageMin:      ROCK.DAMAGE_MIN,
+            damageMax:      ROCK.DAMAGE_MAX
+        }).register(this.barn);
     }
 
     initGui(datGui) {
@@ -103,7 +117,8 @@ export class MyIncrementalScene extends CGFscene {
             '3 Deliver Bale': 'Press key 3',
             '0 Toggle Zone': 'Press key 0',
             'R Reset': 'Press key R',
-            'C Camera Mode': 'Press key C'
+            'C Camera Mode': 'Press key C',
+            'Y Hitboxes': 'Press key Y'
         };
 
         for (const key of Object.keys(controls)) {
@@ -156,6 +171,10 @@ export class MyIncrementalScene extends CGFscene {
         this.deliveryZone.update(dt);
         if (this.wagon) this.wagon.update(dt);
 
+        if (this.wagon && this.collisionSystem) {
+            this.collisionSystem.update(this.wagon, null, this.gameState, dt);
+        }
+
         this.updateGameStateForTesting(dt);
         this.handleUITestKeys();
         this.uiSystem?.update();
@@ -196,6 +215,10 @@ export class MyIncrementalScene extends CGFscene {
 
         if (this.wasKeyPressedOnce('KeyC')) {
             this.cameraMode = (this.cameraMode + 1) % 3;
+        }
+
+        if (this.wasKeyPressedOnce('KeyY')) {
+            this.showHitboxes = !this.showHitboxes;
         }
     }
 
@@ -260,7 +283,7 @@ export class MyIncrementalScene extends CGFscene {
         let dyOld = this.camera.position[1] - this.lastTarget[1];
         let dzOld = this.camera.position[2] - this.lastTarget[2];
 
-        const current3DDistance = Math.sqrt(dxOld * dxOld + dyOld * dyOld + dzOld * dzOld);
+        let current3DDistance = Math.sqrt(dxOld * dxOld + dyOld * dyOld + dzOld * dzOld);
         const currentXZDistance = Math.sqrt(dxOld * dxOld + dzOld * dzOld);
 
         // =====================================================
@@ -271,7 +294,15 @@ export class MyIncrementalScene extends CGFscene {
             const baseHeightOffset = 3.5;
             const baseTotalDistance = Math.sqrt(baseBackDistance * baseBackDistance + baseHeightOffset * baseHeightOffset);
 
-            const scale = (current3DDistance > 0.1) ? (current3DDistance / baseTotalDistance) : 1.0;
+            const MIN_ZOOM_3D = 8;
+            const MAX_ZOOM_3D = 30.0;
+
+            let clampedDistance = Math.max(
+                MIN_ZOOM_3D,
+                Math.min(current3DDistance, MAX_ZOOM_3D)
+            );
+
+            const scale = clampedDistance / baseTotalDistance;
 
             const backDistance = baseBackDistance * scale;
             const heightOffset = baseHeightOffset * scale;
@@ -283,7 +314,10 @@ export class MyIncrementalScene extends CGFscene {
             const z = cz - dirZ * backDistance;
             const y = target[1] + heightOffset;
 
-            this.camera.setPosition([x, y, z]);
+            const idealPos = [x, y, z];
+            const safePos = this._calculateSafeCameraPos(target, idealPos);
+
+            this.camera.setPosition(safePos);
             this.camera.setTarget(target);
         }
 
@@ -297,13 +331,24 @@ export class MyIncrementalScene extends CGFscene {
                 heightOffset = 3.5;
             }
 
+            const MIN_RADIUS = 5.0;    // Raio mínimo horizontal
+            const MAX_RADIUS = 28.0;   // Raio máximo horizontal
+            radius = Math.max(MIN_RADIUS, Math.min(radius, MAX_RADIUS));
+
+            const MIN_HEIGHT = 1.5;
+            const MAX_HEIGHT = 15.0;
+            heightOffset = Math.max(MIN_HEIGHT, Math.min(heightOffset, MAX_HEIGHT));
+
             this.orbitAngle = Math.atan2(dxOld, dzOld);
 
             const x = cx + Math.sin(this.orbitAngle) * radius;
             const z = cz + Math.cos(this.orbitAngle) * radius;
             const y = target[1] + heightOffset;
 
-            this.camera.setPosition([x, y, z]);
+            const idealPos = [x, y, z];
+            const safePos = this._calculateSafeCameraPos(target, idealPos);
+
+            this.camera.setPosition(safePos);
             this.camera.setTarget(target);
         }
 
@@ -345,5 +390,158 @@ export class MyIncrementalScene extends CGFscene {
 
 
         if (DEBUG.SHOW_AXIS) this.axis.display();
+
+        if (this.showHitboxes && this.wagon) {
+            this.collisionSystem.displayHitboxes(this, this.wagon, this.collisionSystem.collidables);
+        }
+    }
+
+    _displayHitboxes() {
+        const gl = this.gl;
+
+        gl.disable(gl.DEPTH_TEST);
+        gl.disable(gl.CULL_FACE);
+
+        this.setActiveShader(this.defaultShader);
+        this.enableTextures(false);
+
+        // Cor vermelha
+        this.setAmbient(1, 0, 0, 1);
+        this.setDiffuse(0, 0, 0, 1);
+        this.setSpecular(0, 0, 0, 1);
+        this.setEmission(1, 0, 0, 1);
+
+        // Desenha as 12 arestas exteriores usando pequenos blocos lineares (t = espessura)
+        const drawCage = (w, h, d, t = 0.02) => {
+            // 4 arestas verticais ao longo do eixo Y
+            for (let x of [-w/2, w/2]) {
+                for (let z of [-d/2, d/2]) {
+                    this.pushMatrix(); this.translate(x, 0, z); this.scale(t, h, t); this._hitboxCube.display(); this.popMatrix();
+                }
+            }
+            // 4 arestas longitudinais ao longo do eixo Z
+            for (let x of [-w/2, w/2]) {
+                for (let y of [-h/2, h/2]) {
+                    this.pushMatrix(); this.translate(x, y, 0); this.scale(t, t, d); this._hitboxCube.display(); this.popMatrix();
+                }
+            }
+            // 4 arestas transversais ao longo do eixo X
+            for (let y of [-h/2, h/2]) {
+                for (let z of [-d/2, d/2]) {
+                    this.pushMatrix(); this.translate(0, y, z); this.scale(w, t, t); this._hitboxCube.display(); this.popMatrix();
+                }
+            }
+        };
+
+        // HITBOX DIANTEIRA (Articulada)
+        this.pushMatrix();
+        this.translate(this.wagon.position[0], this.wagon.position[1], this.wagon.position[2]);
+        this.rotate(this.wagon.direction, 0, 1, 0);
+        const yFront = 0.65 + 0.02;
+        this.translate(0, WAGON.FRONT_HITBOX_Y_CENTER - WAGON.FRONT_HITBOX_Y_CENTER + yFront, WAGON.FRONT_HITBOX_LOCAL_PIVOT_Z);
+        this.rotate(this.wagon.frontWheelSteering, 0, 1, 0);
+        this.translate(0, WAGON.FRONT_HITBOX_Y_CENTER, WAGON.FRONT_HITBOX_ASSEMBLY_Z);
+        drawCage(WAGON.FRONT_HITBOX_W, WAGON.FRONT_HITBOX_H, WAGON.FRONT_HITBOX_D);
+        this.popMatrix();
+
+        // HITBOX TRASEIRA (Fixa)
+        this.pushMatrix();
+        this.translate(this.wagon.position[0], this.wagon.position[1], this.wagon.position[2]);
+        this.rotate(this.wagon.direction, 0, 1, 0);
+        this.translate(0, WAGON.REAR_HITBOX_Y_CENTER, WAGON.REAR_HITBOX_LOCAL_Z);
+        drawCage(WAGON.REAR_HITBOX_W, WAGON.REAR_HITBOX_H, WAGON.REAR_HITBOX_D);
+        this.popMatrix();
+
+        this.enableTextures(true);
+        gl.enable(gl.DEPTH_TEST);
+    }
+
+    // SISTEMA DE COLISÃO DA CÂMARA (RAYCASTING)
+
+    _calculateSafeCameraPos(target, idealPos) {
+        if (!this.collisionSystem || !this.collisionSystem.collidables) return idealPos;
+
+        const dir = [
+            idealPos[0] - target[0],
+            idealPos[1] - target[1],
+            idealPos[2] - target[2]
+        ];
+
+        const maxDistSq = dir[0]*dir[0] + dir[1]*dir[1] + dir[2]*dir[2];
+        if (maxDistSq < 0.0001) return idealPos;
+
+        const maxDist = Math.sqrt(maxDistSq);
+        const ndir = [dir[0]/maxDist, dir[1]/maxDist, dir[2]/maxDist];
+
+        let minHitDist = maxDist;
+        
+        // Margem de segurança para a câmara não cortar as texturas
+        const CAM_RADIUS = 0.5; 
+
+        for (const obj of this.collisionSystem.collidables) {
+            if (obj.getCollisionBoxes) {
+                for (const box of obj.getCollisionBoxes()) {
+                    const expBox = {
+                        cx: box.cx, cy: box.cy, cz: box.cz,
+                        hw: box.hw + CAM_RADIUS,
+                        hh: box.hh + CAM_RADIUS,
+                        hd: box.hd + CAM_RADIUS
+                    };
+                    const t = this._raycastAABB(target, ndir, expBox);
+                    if (t !== null && t > 0 && t < minHitDist) {
+                        minHitDist = t;
+                    }
+                }
+            } else if (obj.getPosition && obj.getCollisionRadius) {
+                const pos = obj.getPosition();
+                const r = obj.getCollisionRadius() + CAM_RADIUS;
+                const t = this._raycastSphere(target, ndir, pos, r);
+                if (t !== null && t > 0 && t < minHitDist) {
+                    minHitDist = t;
+                }
+            }
+        }
+
+        if (minHitDist < maxDist) {
+            return [
+                target[0] + ndir[0] * minHitDist,
+                target[1] + ndir[1] * minHitDist,
+                target[2] + ndir[2] * minHitDist
+            ];
+        }
+
+        return idealPos;
+    }
+
+    _raycastAABB(origin, dir, box) {
+        const min = [box.cx - box.hw, box.cy - box.hh, box.cz - box.hd];
+        const max = [box.cx + box.hw, box.cy + box.hh, box.cz + box.hd];
+
+        let tmin = -Infinity, tmax = Infinity;
+
+        for (let i = 0; i < 3; i++) {
+            if (Math.abs(dir[i]) < 0.000001) {
+                if (origin[i] < min[i] || origin[i] > max[i]) return null;
+            } else {
+                let ood = 1.0 / dir[i];
+                let t1 = (min[i] - origin[i]) * ood;
+                let t2 = (max[i] - origin[i]) * ood;
+                if (t1 > t2) { let temp = t1; t1 = t2; t2 = temp; }
+                tmin = Math.max(tmin, t1);
+                tmax = Math.min(tmax, t2);
+                if (tmin > tmax) return null;
+            }
+        }
+        return tmax < 0 ? null : tmin;
+    }
+
+    _raycastSphere(origin, dir, center, radius) {
+        const oc = [origin[0] - center[0], origin[1] - center[1], origin[2] - center[2]];
+        const b = 2.0 * (oc[0]*dir[0] + oc[1]*dir[1] + oc[2]*dir[2]);
+        const c = (oc[0]*oc[0] + oc[1]*oc[1] + oc[2]*oc[2]) - radius*radius;
+        let discriminant = b*b - 4*c;
+        if (discriminant < 0) return null;
+        let t = (-b - Math.sqrt(discriminant)) / 2.0;
+        return t > 0 ? t : null;
     }
 }

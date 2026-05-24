@@ -67,4 +67,37 @@ export class Barn {
 
         s.popMatrix();
     }
+
+    isCollidable() { return true; }
+
+    getCollisionBoxes() {
+        const [bx, by, bz] = this.position;
+        const stableSide = (BARN.STABLE_SIDE ?? 'RIGHT') === 'LEFT' ? -1 : 1;
+        const stableX = bx + stableSide * (BARN.WIDTH / 2 + BARN.STABLE_WIDTH / 2);
+        const stableZ = bz + (BARN.STABLE_BACK_OFFSET ?? 0);
+
+        const boxes = [
+            {
+                cx: bx,
+                cy: by + (BARN.HITBOX_BODY_H / 2),
+                cz: bz,
+                hw: BARN.HITBOX_BODY_W / 2,
+                hh: BARN.HITBOX_BODY_H / 2,
+                hd: BARN.HITBOX_BODY_D / 2
+            }
+        ];
+
+        if (BARN.STABLE_ENABLED !== false) {
+            boxes.push({
+                cx: stableX,
+                cy: by + (BARN.HITBOX_STABLE_H / 2),
+                cz: stableZ,
+                hw: BARN.HITBOX_STABLE_W / 2,
+                hh: BARN.HITBOX_STABLE_H / 2,
+                hd: BARN.HITBOX_STABLE_D / 2
+            });
+        }
+
+        return boxes;
+    }
 }

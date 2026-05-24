@@ -1,7 +1,8 @@
 import { CGFappearance, CGFtexture } from '../../lib/CGF.js';
 import { MyCylinder } from '../../primitives/MyCylinder.js';
 import { MyCube } from '../../primitives/MyCube.js';
-import { WAGON, TEXTURES } from '../../core/SceneConstants.js';
+import { MyOBJModel } from '../../primitives/MyOBJModel.js';
+import { WAGON, TEXTURES, MODELS } from '../../core/SceneConstants.js';
 
 import { WagonBody } from './WagonBody.js';
 import { WagonWheel } from './WagonWheel.js';
@@ -76,12 +77,58 @@ export class Wagon {
         this.animator = new WagonAnimator(this);
         this.movement = new MovementSystem();
         this.input = new InputSystem(scene);
+
+        // Cavalo
+        this.horses = [
+            new MyOBJModel(scene, MODELS.HORSE1),
+            new MyOBJModel(scene, MODELS.HORSE2),
+            new MyOBJModel(scene, MODELS.HORSE3),
+            new MyOBJModel(scene, MODELS.HORSE4),
+            new MyOBJModel(scene, MODELS.HORSE5),
+            new MyOBJModel(scene, MODELS.HORSE6),
+        ];
+
+        this.activeHorseIndex = 0;
+
+        this.objectAppearance = new CGFappearance(scene);
+        this.objectAppearance.setAmbient(0.6, 0.6, 0.6, 1.0);
+        this.objectAppearance.setDiffuse(0.8, 0.8, 0.8, 1.0);
+        this.objectAppearance.loadTexture(TEXTURES.WAGON.AXLE);
+
+        this.horseAnimTime = 0;
+        this.HORSE_ANIM_SPEED = 0.08;
+        this.horseMirror = false;
+
+        this.frontCollisionRadius = WAGON.FRONT_COLLISION_RADIUS;
+        this.rearCollisionRadius  = WAGON.REAR_COLLISION_RADIUS;
+    }
+
+    setHorse(index) {
+        if (index >= 0 && index < this.horses.length) {
+            this.activeHorseIndex = index;
+        }
     }
 
     update(dt) {
         const intent = this.input.readIntent();
 
         this.movement.update(this, intent, dt);
+
+        // Virar as rodas parado
+        const turningInPlace = Math.abs(this.speed) < 0.01;
+
+        const steering = this.frontWheelSteering;
+
+        // se não há input real de direção → força stop
+        const hasSteeringInput = Math.abs(steering) > 0.08;
+
+        if (turningInPlace && hasSteeringInput) {
+            this.turnWheelRotation = steering * 2.2;
+        } else {
+            this.turnWheelRotation = 0;
+        }
+
+        // _________________________
 
         this.animator.update(dt);
 
@@ -91,6 +138,35 @@ export class Wagon {
 
         for (const wheel of Object.values(this.wheels)) {
             wheel.update(dt);
+        }
+
+        if (Math.abs(this.speed) > 0.01) {
+            
+            if (this.activeHorseIndex === 0) {
+                this.activeHorseIndex = 1;
+                this.horseAnimTime = 0;
+            }
+
+            const speedRatio = Math.abs(this.speed) / WAGON.MAX_SPEED;
+            
+            const frameTime = this.HORSE_ANIM_SPEED / Math.max(speedRatio, 0.01);
+
+            this.horseAnimTime += dt;
+
+            while (this.horseAnimTime >= frameTime) {
+                this.horseAnimTime -= frameTime;
+                
+                if (this.activeHorseIndex === 5) {
+                    this.horseMirror = !this.horseMirror;
+                    this.activeHorseIndex = 1;
+                } else {
+                    this.activeHorseIndex++;
+                }
+            }
+        } else {
+            this.activeHorseIndex = 0;
+            this.horseAnimTime = 0;
+            this.horseMirror = false;
         }
     }
 
@@ -171,18 +247,34 @@ export class Wagon {
         this.axleCylinder.display();
         this.scene.popMatrix();
 
+        this.objectAppearance.apply();
+        this.scene.pushMatrix();
+        this.scene.translate(
+            WAGON.HORSE_OFFSET[0],
+            WAGON.HORSE_OFFSET[1] - yFront,
+            WAGON.HORSE_OFFSET[2] - WAGON.FRONT_AXLE_Z
+        );
+        this.scene.rotate(-Math.PI / 2, 0, 1, 0);
+        this.scene.scale(WAGON.HORSE_SCALE[0], WAGON.HORSE_SCALE[1], WAGON.HORSE_SCALE[2] * (this.horseMirror ? -1 : 1));
+        this.horses[this.activeHorseIndex].display();
+        this.scene.popMatrix();
+
         this.scene.rotate(this.wheelRotation, 1, 0, 0);         // rolamento
 
         this.displayAxleCentered(WAGON.FRONT_AXLE_LENGTH);
 
         this.scene.pushMatrix();
         this.scene.translate(frontXOffset, 0, 0);
+        this.scene.rotate(-this.turnWheelRotation, 1, 0, 0);
+        this.scene.rotate(this.wheelRotation, 1, 0, 0);
         w.frontLeft.display(WAGON.FRONT_WHEEL_SCALE);
         this.scene.popMatrix();
 
         // Roda dianteira direita
         this.scene.pushMatrix();
         this.scene.translate(-frontXOffset, 0, 0);
+        this.scene.rotate(this.turnWheelRotation, 1, 0, 0);
+        this.scene.rotate(this.wheelRotation, 1, 0, 0);
         w.frontRight.display(WAGON.FRONT_WHEEL_SCALE);
         this.scene.popMatrix();
 
@@ -222,9 +314,44 @@ export class Wagon {
         this.wheelRotation = 0;
         this.steeringAngle = 0;
         this.frontWheelSteering = 0;
+    }
 
-        if (this.transform) {
-            this.transform.identity?.();
-        }
+    getPosition() {
+        return this.position;
+    }
+
+    getCollisionRadius() {
+        return WAGON.COLLISION_RADIUS;
+    }
+
+    getFrontPosition() {
+        const localPivotZ     = WAGON.FRONT_HITBOX_LOCAL_PIVOT_Z;
+        const assemblyCenterZ = WAGON.FRONT_HITBOX_ASSEMBLY_Z;
+
+        const steering = this.frontWheelSteering;
+        const wagonLocalX = Math.sin(steering) * assemblyCenterZ;
+        const wagonLocalZ = localPivotZ + Math.cos(steering) * assemblyCenterZ;
+
+        const cosD = Math.cos(this.direction);
+        const sinD = Math.sin(this.direction);
+
+        return [
+            this.position[0] + wagonLocalX * cosD + wagonLocalZ * sinD,
+            this.position[1] + WAGON.FRONT_HITBOX_Y_CENTER,
+            this.position[2] - wagonLocalX * sinD + wagonLocalZ * cosD
+        ];
+    }
+
+    getRearPosition() {
+        const wagonLocalZ = WAGON.REAR_HITBOX_LOCAL_Z;
+
+        const cosD = Math.cos(this.direction);
+        const sinD = Math.sin(this.direction);
+
+        return [
+            this.position[0] + wagonLocalZ * sinD,
+            this.position[1] + WAGON.REAR_HITBOX_Y_CENTER,
+            this.position[2] + wagonLocalZ * cosD
+        ];
     }
 }

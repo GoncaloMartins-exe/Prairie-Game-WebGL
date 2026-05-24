@@ -69,6 +69,15 @@ export const SHADERS = {
     GRASS_TEXTURE_FRAG: 'assets/shaders/grassTexture.frag?v=3'
 };
 
+export const MODELS = {
+    HORSE1: 'assets/models/H1.obj',
+    HORSE2: 'assets/models/H2.obj',
+    HORSE3: 'assets/models/H3.obj',
+    HORSE4: 'assets/models/H4.obj',
+    HORSE5: 'assets/models/H5.obj',
+    HORSE6: 'assets/models/H6.obj',
+};
+
 export const WORLD = {
     GROUND_Y: 0,
 
@@ -190,7 +199,17 @@ export const BARN = {
 
     PROP_AREA_RADIUS: 15,
 
-    FRONT_DIRECTION: [0, 0, 1]
+    FRONT_DIRECTION: [0, 0, 1],
+
+    HITBOX_BODY_W: 14,
+    HITBOX_BODY_H: 9.9,
+    HITBOX_BODY_D: 10,
+    HITBOX_BODY_Y: 4.95,
+
+    HITBOX_STABLE_W: 7.5,
+    HITBOX_STABLE_H: 4.15,
+    HITBOX_STABLE_D: 9.2,
+    HITBOX_STABLE_Y: 2.075
 };
 
 export const BARN_PROPS = {
@@ -401,8 +420,8 @@ export const WAGON = {
         );
     },
 
-    HORSE_SCALE: [1.2, 1.2, 1.2],
-    HORSE_OFFSET: [0, 0, 4.3],
+    HORSE_SCALE: [5, 5, 5],
+    HORSE_OFFSET: [0, 0, 7],
 
     COLLISION_RADIUS: 3.2,
 
@@ -418,7 +437,26 @@ export const WAGON = {
     TURN_RATE: 1.0,
     MAX_STEERING_ANGLE: 0.4,
 
-    WHEEL_ROTATION_SPEED: 1.0
+    WHEEL_ROTATION_SPEED: 1.0,
+
+    // Hitbox dianteira
+    FRONT_HITBOX_LOCAL_PIVOT_Z: 1.9,
+    FRONT_HITBOX_ASSEMBLY_Z:    3.8,
+    FRONT_HITBOX_Y_CENTER:      1.35,
+    FRONT_HITBOX_W:             4.4,
+    FRONT_HITBOX_H:             4.0,
+    FRONT_HITBOX_D:             9.0,
+
+    // Hitbox traseira
+    REAR_HITBOX_LOCAL_Z:  -0.2,
+    REAR_HITBOX_Y_CENTER: 1.6,
+    REAR_HITBOX_W:        3.8,
+    REAR_HITBOX_H:        3.2,
+    REAR_HITBOX_D:        5.2,
+
+    // Raios de colisão por hitbox
+    FRONT_COLLISION_RADIUS: 4.2,
+    REAR_COLLISION_RADIUS:  3.0,
 };
 
 export const WAGON_MOVEMENT = {
