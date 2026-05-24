@@ -306,7 +306,10 @@ export class MyIncrementalScene extends CGFscene {
             const z = cz - dirZ * backDistance;
             const y = target[1] + heightOffset;
 
-            this.camera.setPosition([x, y, z]);
+            const idealPos = [x, y, z];
+            const safePos = this._calculateSafeCameraPos(target, idealPos);
+
+            this.camera.setPosition(safePos);
             this.camera.setTarget(target);
         }
 
@@ -326,7 +329,10 @@ export class MyIncrementalScene extends CGFscene {
             const z = cz + Math.cos(this.orbitAngle) * radius;
             const y = target[1] + heightOffset;
 
-            this.camera.setPosition([x, y, z]);
+            const idealPos = [x, y, z];
+            const safePos = this._calculateSafeCameraPos(target, idealPos);
+
+            this.camera.setPosition(safePos);
             this.camera.setTarget(target);
         }
 
@@ -432,5 +438,94 @@ export class MyIncrementalScene extends CGFscene {
 
         this.enableTextures(true);
         gl.enable(gl.DEPTH_TEST);
+    }
+
+    // SISTEMA DE COLISÃO DA CÂMARA (RAYCASTING)
+
+    _calculateSafeCameraPos(target, idealPos) {
+        if (!this.collisionSystem || !this.collisionSystem.collidables) return idealPos;
+
+        const dir = [
+            idealPos[0] - target[0],
+            idealPos[1] - target[1],
+            idealPos[2] - target[2]
+        ];
+
+        const maxDistSq = dir[0]*dir[0] + dir[1]*dir[1] + dir[2]*dir[2];
+        if (maxDistSq < 0.0001) return idealPos;
+
+        const maxDist = Math.sqrt(maxDistSq);
+        const ndir = [dir[0]/maxDist, dir[1]/maxDist, dir[2]/maxDist];
+
+        let minHitDist = maxDist;
+        
+        // Margem de segurança para a câmara não cortar as texturas
+        const CAM_RADIUS = 0.5; 
+
+        for (const obj of this.collisionSystem.collidables) {
+            if (obj.getCollisionBoxes) {
+                for (const box of obj.getCollisionBoxes()) {
+                    const expBox = {
+                        cx: box.cx, cy: box.cy, cz: box.cz,
+                        hw: box.hw + CAM_RADIUS,
+                        hh: box.hh + CAM_RADIUS,
+                        hd: box.hd + CAM_RADIUS
+                    };
+                    const t = this._raycastAABB(target, ndir, expBox);
+                    if (t !== null && t > 0 && t < minHitDist) {
+                        minHitDist = t;
+                    }
+                }
+            } else if (obj.getPosition && obj.getCollisionRadius) {
+                const pos = obj.getPosition();
+                const r = obj.getCollisionRadius() + CAM_RADIUS;
+                const t = this._raycastSphere(target, ndir, pos, r);
+                if (t !== null && t > 0 && t < minHitDist) {
+                    minHitDist = t;
+                }
+            }
+        }
+
+        if (minHitDist < maxDist) {
+            return [
+                target[0] + ndir[0] * minHitDist,
+                target[1] + ndir[1] * minHitDist,
+                target[2] + ndir[2] * minHitDist
+            ];
+        }
+
+        return idealPos;
+    }
+
+    _raycastAABB(origin, dir, box) {
+        const min = [box.cx - box.hw, box.cy - box.hh, box.cz - box.hd];
+        const max = [box.cx + box.hw, box.cy + box.hh, box.cz + box.hd];
+
+        let tmin = -Infinity, tmax = Infinity;
+
+        for (let i = 0; i < 3; i++) {
+            if (Math.abs(dir[i]) < 0.000001) {
+                if (origin[i] < min[i] || origin[i] > max[i]) return null;
+            } else {
+                let ood = 1.0 / dir[i];
+                let t1 = (min[i] - origin[i]) * ood;
+                let t2 = (max[i] - origin[i]) * ood;
+                if (t1 > t2) { let temp = t1; t1 = t2; t2 = temp; }
+                tmin = Math.max(tmin, t1);
+                tmax = Math.min(tmax, t2);
+                if (tmin > tmax) return null;
+            }
+        }
+        return tmax < 0 ? null : tmin;
+    }
+
+    _raycastSphere(origin, dir, center, radius) {
+        const oc = [origin[0] - center[0], origin[1] - center[1], origin[2] - center[2]];
+        const b = 2.0 * (oc[0]*dir[0] + oc[1]*dir[1] + oc[2]*dir[2]);
+        const c = (oc[0]*oc[0] + oc[1]*oc[1] + oc[2]*oc[2]) - radius*radius;
+        let discriminant = b*b - 4*c;
+        if (discriminant < 0) return null;
+        let t = (-b - Math.sqrt(discriminant)) / 2.0;
+        return t > 0 ? t : null;
     }
 }
