@@ -1,5 +1,5 @@
-import { CGFappearance, CGFobject, CGFshader, CGFtexture } from '../lib/CGF.js';
-import { SHADERS, TEXTURES } from '../core/SceneConstants.js';
+import { CGFappearance, CGFobject, CGFtexture } from '../lib/CGF.js';
+import { TEXTURES } from '../core/SceneConstants.js';
 import { createMaterial } from '../rendering/MaterialFactory.js';
 
 export class MyGroundPlane extends CGFobject {
@@ -12,13 +12,7 @@ export class MyGroundPlane extends CGFobject {
 
         this.patchLength = size/nrDivs;
 
-        const vertPath = SHADERS?.ELEVATION_VERT;
-        const fragPath = SHADERS?.ELEVATION_FRAG;
-        this.shader = new CGFshader(scene.gl, vertPath, fragPath);
-
-
         this.texture = new CGFtexture(this.scene, TEXTURES?.TERRAIN?.GROUND);
-        // this.heightMapTexture = new CGFtexture(this.scene, TEXTURES?.TERRAIN?.HEIGHT_MAP);
         this.appearance;
 
         this.heightScale = 50.0;
@@ -51,11 +45,30 @@ export class MyGroundPlane extends CGFobject {
 
                 this.vertices.push(posX, posY, posZ);
 
-                this.normals.push(0, 1, 0);
+                const left  = this.calculateElevation(Math.max(u - 1/this.nrDivs, 0), v);
+                const right = this.calculateElevation(Math.min(u + 1/this.nrDivs, 1), v);
+
+                const down = this.calculateElevation(u, Math.max(v - 1/this.nrDivs, 0));
+                const up   = this.calculateElevation(u, Math.min(v + 1/this.nrDivs, 1));
+
+                const nx = left - right;
+                const ny = 2.0;
+                const nz = down - up;
+
+                const len = Math.sqrt(nx*nx + ny*ny + nz*nz);
+
+                this.normals.push(
+                    nx / len,
+                    ny / len,
+                    nz / len
+                );
+
+                const txU = x / this.nrDivs;
+                const txV = z / this.nrDivs;
 
                 this.texCoords.push(
-                    (x / this.nrDivs),
-                    (z / this.nrDivs)
+                    txU * this.textureRepeat,
+                    txV * this.textureRepeat
                 );
             }
         }
@@ -121,8 +134,8 @@ export class MyGroundPlane extends CGFobject {
 
         this.appearance.setAmbient(1,1,1,1);
         this.appearance.setDiffuse(1,1,1,1);
-        this.appearance.setSpecular(1,1,1,1);
-        this.appearance.setShininess(10);
+        this.appearance.setSpecular(0,0,0,1);
+        this.appearance.setShininess(1);
         this.appearance.setTexture(this.texture);
     }
 
