@@ -110,6 +110,8 @@ export class Wagon {
     }
 
     update(dt) {
+        if (!dt || isNaN(dt)) return;
+
         const intent = this.input.readIntent();
 
         this.movement.update(this, intent, dt);
@@ -164,9 +166,34 @@ export class Wagon {
                 }
             }
         } else {
-            this.activeHorseIndex = 0;
-            this.horseAnimTime = 0;
-            this.horseMirror = false;
+            const steerDelta = this.frontWheelSteering - (this._lastSteering ?? this.frontWheelSteering);
+            this._lastSteering = this.frontWheelSteering;
+
+            const isSteerMoving = Math.abs(steerDelta) > 0.0005;
+
+            if (isSteerMoving) {
+                if (this.activeHorseIndex === 0) {
+                    this.activeHorseIndex = 1;
+                    this.horseMirror = steerDelta < 0;
+                    this.horseAnimTime = 0;
+                }
+
+                const steerFrameTime = this.HORSE_ANIM_SPEED * 3.5;
+
+                this.horseAnimTime += dt;
+
+                while (this.horseAnimTime >= steerFrameTime) {
+                    this.horseAnimTime -= steerFrameTime;
+                    this.horseMirror = !this.horseMirror;
+                }
+
+                this.activeHorseIndex = 1;
+
+            } else {
+                this.activeHorseIndex = 0;
+                this.horseAnimTime = 0;
+                this.horseMirror = false;
+            }
         }
     }
 
