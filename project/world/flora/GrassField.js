@@ -5,7 +5,7 @@ import { GrassChunk } from "./GrassChunk.js";
 
 export class GrassField {
 
-    constructor(scene, chunksX = 20, chunksZ = 20, chunkGridSize = 32, spacing = 2.2, extension = 0.4, height = 0.7) {
+    constructor(scene, chunksX = 15, chunksZ = 15, chunkGridSize = 32, spacing = 2.2, extension = 0.4, height = 1, width = 2) {
         this.scene = scene;
 
         this.chunks = [];
@@ -38,10 +38,10 @@ export class GrassField {
         this.appearance = null;
         this.initAppearance();
 
-        this.initChunks(extension, height);
+        this.initChunks(height, width);
     }
 
-    initChunks(extension, height) {
+    initChunks(height, width) {
 
         const halfX = (this.chunksX * this.chunkWorldSize) / 2;
         const halfZ = (this.chunksZ * this.chunkWorldSize) / 2;
@@ -59,8 +59,8 @@ export class GrassField {
                     this.scene,
                     posX,
                     posZ,
-                    extension,
                     height,
+                    width,
                     this.chunkGridSize,
                     this.spacing
                 );
