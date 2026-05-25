@@ -218,12 +218,12 @@ export class MyIncrementalScene extends CGFscene {
         this.loadIdentity();
         this.applyViewMatrix();
 
-        this.skyDome.display();
+        //this.skyDome.display();
         if (this.showClouds) this.cloudLayer.display();
         if (this.showHorizon) this.horizonRing.display();
 
         this.terrain.display();
-        this.grassField.display();
+        //this.grassField.display();
 
         this.setActiveShader(this.defaultShader);
         this.deliveryZone.display();

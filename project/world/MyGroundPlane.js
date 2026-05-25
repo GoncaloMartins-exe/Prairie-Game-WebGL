@@ -15,21 +15,18 @@ export class MyGroundPlane extends CGFobject {
         const vertPath = SHADERS?.ELEVATION_VERT;
         const fragPath = SHADERS?.ELEVATION_FRAG;
         this.shader = new CGFshader(scene.gl, vertPath, fragPath);
-        this.shader.setUniformsValues({
-            uSampler: 0,
-            uSampler2: 1,
-            heightScale: 50.0,
-            texelSize: 1.0 / 1024.0,
-            terrainRepeat: this.textureRepeat
-        });
 
 
         this.texture = new CGFtexture(this.scene, TEXTURES?.TERRAIN?.GROUND);
-        this.heightMapTexture = new CGFtexture(this.scene, TEXTURES?.TERRAIN?.HEIGHT_MAP);
+        // this.heightMapTexture = new CGFtexture(this.scene, TEXTURES?.TERRAIN?.HEIGHT_MAP);
         this.appearance;
-        
+
+        this.heightScale = 50.0;
+        this.heightData = null;
+        this.heightMapSize = 0;
+
         this.initAppearance();
-        this.initBuffers();
+        this.loadHeightMap(TEXTURES?.TERRAIN?.HEIGHT_MAP);
     }
 
     initBuffers() {
@@ -46,7 +43,11 @@ export class MyGroundPlane extends CGFobject {
 
                 const posX = -half + x * this.patchLength;
                 const posZ = -half + z * this.patchLength;
-                const posY = 0;
+
+                const u = x / this.nrDivs;
+                const v = z / this.nrDivs;
+
+                const posY = this.calculateElevation(u, v);
 
                 this.vertices.push(posX, posY, posZ);
 
@@ -86,12 +87,40 @@ export class MyGroundPlane extends CGFobject {
         this.initGLBuffers();
     }
 
+    loadHeightMap(path) {
+        const img = new Image();
+
+        img.onload = () => {
+
+            const canvas = document.createElement('canvas');
+            canvas.width = img.width;
+            canvas.height = img.height;
+
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0);
+
+            const imageData = ctx.getImageData(
+                0,
+                0,
+                img.width,
+                img.height
+            );
+
+            this.heightData = imageData.data;
+            this.heightMapSize = img.width;
+
+            this.initBuffers();
+        };
+
+        img.src = path;
+    }
+
     initAppearance() {
 
         this.appearance = new CGFappearance(this.scene);
 
-        this.appearance.setAmbient(1,0,0,1);
-        this.appearance.setDiffuse(0,0,0,1);
+        this.appearance.setAmbient(1,1,1,1);
+        this.appearance.setDiffuse(1,1,1,1);
         this.appearance.setSpecular(1,1,1,1);
         this.appearance.setShininess(10);
         this.appearance.setTexture(this.texture);
@@ -105,18 +134,26 @@ export class MyGroundPlane extends CGFobject {
         this.primitiveType = this.scene.gl.LINES;
     }
 
+    calculateElevation(u, v) {
+
+        if (!this.heightData) return 0;
+
+        const x = Math.floor(u * (this.heightMapSize - 1));
+        const y = Math.floor(v * (this.heightMapSize - 1));
+
+        const index = (y * this.heightMapSize + x) * 4;
+
+        const value = this.heightData[index];
+        const normalized = value / 255.0;
+
+        return normalized * this.heightScale;
+    }
+
     display() {
         //TODO: A iluminação no shader da elevação ta hard coded. era bom ver se dava pra passar a posição da luz do sol pelo menos
-        this.scene.setActiveShader(this.shader);
 
         this.appearance.apply();
-
-        this.heightMapTexture.bind(1);
-
         super.display();
 
-        this.heightMapTexture.unbind(1);
-
-        this.scene.setActiveShader(this.scene.defaultShader);
     }
 }
