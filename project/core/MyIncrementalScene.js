@@ -3,7 +3,7 @@ import { CGFscene, CGFcamera, CGFaxis } from '../lib/CGF.js';
 import { SkyDome } from '../world/sky/SkyDome.js';
 import { CloudLayer } from '../world/sky/CloudLayer.js';
 import { HorizonRing } from '../world/sky/HorizonRing.js';
-import { MyGroundPlane } from '../primitives/MyGroundPlane.js';
+import { MyGroundPlane } from '../world/MyGroundPlane.js';
 import { Barn } from '../entities/barn/Barn.js';
 import { DeliveryZone } from '../entities/barn/DeliveryZone.js';
 import { GameState } from '../state/GameState.js';
