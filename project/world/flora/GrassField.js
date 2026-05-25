@@ -5,7 +5,7 @@ import { GrassChunk } from "./GrassChunk.js";
 
 export class GrassField {
 
-    constructor(scene, chunksX = 15, chunksZ = 15, chunkGridSize = 32, spacing = 2.2, extension = 0.4, height = 1, width = 2) {
+    constructor(scene, texture, chunksX = 15, chunksZ = 15, chunkGridSize = 32, spacing = 2.2, height = 1, width = 2, blades = 3) {
         this.scene = scene;
 
         this.chunks = [];
@@ -31,7 +31,7 @@ export class GrassField {
             time: this.time
         });
 
-        this.texture = new CGFtexture(this.scene, TEXTURES?.TERRAIN?.GRASS);
+        this.texture = new CGFtexture(this.scene, texture);
         this.windTexture = new CGFtexture(this.scene, TEXTURES?.TERRAIN?.GRASS_WIND);
         this.heightMapTexture = new CGFtexture(this.scene, TEXTURES?.TERRAIN?.HEIGHT_MAP);
 

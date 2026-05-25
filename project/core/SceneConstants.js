@@ -37,7 +37,15 @@ export const TEXTURES = {
         GROUND: "assets/textures/world/terrain/prairie_ground.jpg",
         HEIGHT_MAP: 'assets/textures/world/terrain/terrain_heightmap.png',
         GRASS: 'assets/textures/world/flora/grass.png',
-        GRASS_WIND: 'assets/textures/world/terrain/terrain_heightmap_subtle.png'
+        GRASS_WIND: 'assets/textures/world/terrain/terrain_heightmap_subtle.png',
+        FLOWERS: {
+            BLUE: 'assets/textures/world/flora/blue_flower.png',
+            ORANGE: 'assets/textures/world/flora/orange_flower.png',
+            PINK: 'assets/textures/world/flora/pink_flower.png',
+            PURPLE: 'assets/textures/world/flora/purple_flower.png',
+            WHITE: 'assets/textures/world/flora/white_flower.png'
+
+        }
     }
 };
 
