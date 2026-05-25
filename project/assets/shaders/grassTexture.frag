@@ -4,6 +4,7 @@ precision highp float;
 
 uniform sampler2D uSampler;
 uniform sampler2D uSampler2;
+uniform sampler2D uSampler4;
 uniform float time;
 
 varying vec2 vTexCoord;
@@ -19,10 +20,8 @@ void main() {
     float wind = texture2D(uSampler2, windUV).r;
 
     if(color.a < 1.0) {discard;}
-    
-    color.g *= 0.8;
 
-    float windLight = wind * 1.3 + 0.3;
+    float windLight = wind + 0.3;
     color.rgb *= windLight;
 
     gl_FragColor = color;
