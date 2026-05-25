@@ -163,10 +163,9 @@ export class MyGroundPlane extends CGFobject {
     }
 
     display() {
-        //TODO: A iluminação no shader da elevação ta hard coded. era bom ver se dava pra passar a posição da luz do sol pelo menos
+        if (!this.heightData) return;
 
         this.appearance.apply();
         super.display();
-
     }
 }
