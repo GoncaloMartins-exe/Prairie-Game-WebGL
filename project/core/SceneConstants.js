@@ -437,7 +437,7 @@ export const WAGON = {
     MAX_CARRIED_BALES: 2,
 
     INITIAL_SPEED: 0,
-    MAX_SPEED: 6,
+    MAX_SPEED: 10,
 
     ACCELERATION: 3,
     BRAKE_FACTOR: 3,

@@ -99,7 +99,7 @@ export class MyIncrementalScene extends CGFscene {
             damageCooldown: ROCK.DAMAGE_COOLDOWN,
             damageMin:      ROCK.DAMAGE_MIN,
             damageMax:      ROCK.DAMAGE_MAX
-        }).register(this.barn);
+        }).register(this.barn, this.hayBale);
     }
 
     initGui(datGui) {

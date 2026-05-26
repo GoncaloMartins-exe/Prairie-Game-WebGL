@@ -13,6 +13,10 @@ export class HayBale extends CGFobject {
 
         this.width  = HAY_BALE.HEIGHT;
         this.length = HAY_BALE.LENGTH;
+
+        this.visible = true;
+        this.isCollectible = true;
+
         this._initGeometry();
         this._initAppearances();
     }
@@ -54,9 +58,17 @@ export class HayBale extends CGFobject {
         this.stringAppearance.setShininess(10);
     }
 
-    isCollidable() { return true; }
+    isCollidable() { 
+        return this.visible; 
+    }
+
+    onCollision(wagon) {
+        this.visible = false;
+    }
 
     getPosition() {
+        if (!this.visible) return [0, -9999, 0];
+
         return [
             this.position[0],
             this.position[1] + (this.width * 0.5) * this.scale,
@@ -65,10 +77,14 @@ export class HayBale extends CGFobject {
     }
 
     getCollisionRadius() {
-        return Math.max(this.width * 0.5, this.width * 0.5, this.length * 0.5) * this.scale;
+        if (!this.visible) return 0;
+
+        return (HAY_BALE.PICKUP_RADIUS ?? Math.max(this.width * 0.5, this.length * 0.5)) * this.scale;
     }
 
     display() {
+        if (!this.visible) return;
+
         const s = this.scene;
         const w = this.width;
         const L = this.length;

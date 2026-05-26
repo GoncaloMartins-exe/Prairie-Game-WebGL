@@ -21,6 +21,12 @@ export class CollisionSystem {
     update(wagon, collidables, gameState, dt) {
         const objects = collidables ?? this.collidables;
 
+        for (let i = objects.length - 1; i >= 0; i--) {
+            if (!objects[i]?.isCollidable?.()) {
+                objects.splice(i, 1);
+            }
+        }
+
         if (!wagon || !objects?.length || !gameState) return;
 
         this.cooldownTimer = Math.max(0, this.cooldownTimer - dt);
@@ -60,16 +66,27 @@ export class CollisionSystem {
                     this._dist(rearPos,  pb) < rearR  + objR;
 
                 if (hit) {
-                    const pushDistance = wagon.speed * 0.18 + 0.5;
-                    wagon.position[0] -= Math.sin(wagon.direction) * pushDistance;
-                    wagon.position[2] -= Math.cos(wagon.direction) * pushDistance;
-                    wagon.speed = 0;
+                    const isPickup = object.isCollectible === true;
+
+                    if (!isPickup) {
+                        const pushDistance = wagon.speed * 0.18 + 0.5;
+                        wagon.position[0] -= Math.sin(wagon.direction) * pushDistance;
+                        wagon.position[2] -= Math.cos(wagon.direction) * pushDistance;
+                        wagon.speed = 0;
+                    }
+
+                    object.visible = false;
                 }
             }
 
             if (hit && this.cooldownTimer <= 0) {
-                const damage = this.randomInt(this.damageMin, this.damageMax);
-                gameState.applyDamage(damage);
+                const isPickup = object.isCollectible === true;
+
+                if (!isPickup) {
+                    const damage = this.randomInt(this.damageMin, this.damageMax);
+                    gameState.applyDamage(damage);
+                }
+
                 wagon.onCollision?.(object);
                 object.onCollision?.(wagon);
                 this.cooldownTimer = this.damageCooldown;
