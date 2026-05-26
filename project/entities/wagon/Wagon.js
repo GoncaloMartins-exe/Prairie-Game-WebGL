@@ -106,7 +106,7 @@ export class Wagon {
         this.pitch = 0;
         this.frontPitch = 0;
 
-        this.hayBalesCount = 2;
+        this.hayBalesCount = 0;
         this.hayBaleModel1 = new HayBale(scene, [0, 0, 0], 0, 0.8);
         this.hayBaleModel2 = new HayBale(scene, [0, 0, 0], 0, 0.8);
     }
