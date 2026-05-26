@@ -6,13 +6,21 @@ varying vec2 vTextureCoord;
 varying vec3 vNormal;
 varying vec3 vPosition;
 
-uniform sampler2D uSampler;
+uniform sampler2D groundTexture;
+uniform sampler2D pathMap;
 uniform float terrainRepeat;
 
 void main() {
 
-    vec2 tiledUV = vTextureCoord * terrainRepeat;
-    vec4 texColor = texture2D(uSampler, tiledUV);
+    vec2 tiledUV = vTextureCoord;
+    vec4 texColor = texture2D(groundTexture, tiledUV);
+    vec4 pathMapTexture = texture2D(pathMap, tiledUV / terrainRepeat);
+
+    if (pathMapTexture.r > 0.5) {
+        texColor.r *= 0.9;
+        texColor.g *= 0.5;
+        texColor.b *= 0.5; 
+    }
 
     // Luz
     vec3 lightPos = vec3(100.0, 200.0, 100.0);

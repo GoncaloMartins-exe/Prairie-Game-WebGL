@@ -5,7 +5,7 @@ import { GrassChunk } from "./GrassChunk.js";
 
 export class GrassField {
 
-    constructor(scene, chunksX = 20, chunksZ = 20, chunkGridSize = 32, spacing = 2.2, extension = 0.4, height = 0.7) {
+    constructor(scene, texture, chunksX = 15, chunksZ = 15, chunkGridSize = 32, spacing = 2.2, height = 1, width = 2, blades = 3) {
         this.scene = scene;
 
         this.chunks = [];
@@ -28,20 +28,22 @@ export class GrassField {
             uSampler: 0,
             uSampler2: 1,
             uSampler3: 2,
+            uSampler4: 3,
             time: this.time
         });
 
-        this.texture = new CGFtexture(this.scene, TEXTURES?.TERRAIN?.GRASS);
+        this.texture = new CGFtexture(this.scene, texture);
         this.windTexture = new CGFtexture(this.scene, TEXTURES?.TERRAIN?.GRASS_WIND);
         this.heightMapTexture = new CGFtexture(this.scene, TEXTURES?.TERRAIN?.HEIGHT_MAP);
+        this.pathTexture = new CGFtexture(this.scene, TEXTURES.TERRAIN.PATH_MAP);
 
         this.appearance = null;
         this.initAppearance();
 
-        this.initChunks(extension, height);
+        this.initChunks(height, width);
     }
 
-    initChunks(extension, height) {
+    initChunks(height, width) {
 
         const halfX = (this.chunksX * this.chunkWorldSize) / 2;
         const halfZ = (this.chunksZ * this.chunkWorldSize) / 2;
@@ -59,8 +61,8 @@ export class GrassField {
                     this.scene,
                     posX,
                     posZ,
-                    extension,
                     height,
+                    width,
                     this.chunkGridSize,
                     this.spacing
                 );
@@ -94,11 +96,13 @@ export class GrassField {
         this.appearance.apply();
         this.windTexture.bind(1);
         this.heightMapTexture.bind(2);
+        this.pathTexture.bind(3);
 
         for (const chunk of this.chunks) {
             chunk.display();
         }
 
+        this.pathTexture.unbind(3);
         this.heightMapTexture.unbind(2);
         this.windTexture.unbind(1);
         this.scene.setActiveShader(this.scene.defaultShader);

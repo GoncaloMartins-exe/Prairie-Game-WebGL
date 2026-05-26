@@ -48,7 +48,16 @@ export const TEXTURES = {
         GROUND: "assets/textures/world/terrain/prairie_ground.jpg",
         HEIGHT_MAP: 'assets/textures/world/terrain/terrain_heightmap.png',
         GRASS: 'assets/textures/world/flora/grass.png',
-        GRASS_WIND: 'assets/textures/world/terrain/terrain_heightmap_subtle.png'
+        GRASS_WIND: 'assets/textures/world/terrain/terrain_heightmap_subtle.png',
+        PATH_MAP: 'assets/textures/world/terrain/path_map.png',
+        FLOWERS: {
+            BLUE: 'assets/textures/world/flora/blue_flower.png',
+            ORANGE: 'assets/textures/world/flora/orange_flower.png',
+            PINK: 'assets/textures/world/flora/pink_flower.png',
+            PURPLE: 'assets/textures/world/flora/purple_flower.png',
+            WHITE: 'assets/textures/world/flora/white_flower.png'
+
+        }
     }
 };
 
@@ -62,8 +71,8 @@ export const SHADERS = {
     DELIVERY_AURA_VERT: 'assets/shaders/deliveryAura.vert?v=4',
     DELIVERY_AURA_FRAG: 'assets/shaders/deliveryAura.frag?v=4',
 
-    ELEVATION_VERT: 'assets/shaders/elevation.vert?v=2',
-    ELEVATION_FRAG: 'assets/shaders/elevation.frag?v=2',
+    GROUND_PLANE_VERT: 'assets/shaders/elevation.vert?v=2',
+    GROUND_PLANE_FRAG: 'assets/shaders/elevation.frag?v=2',
 
     GRASS_TEXTURE_VERT: 'assets/shaders/grassTexture.vert?v=3', 
     GRASS_TEXTURE_FRAG: 'assets/shaders/grassTexture.frag?v=3'

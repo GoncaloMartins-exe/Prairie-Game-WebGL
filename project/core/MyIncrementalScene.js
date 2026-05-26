@@ -47,7 +47,10 @@ export class MyIncrementalScene extends CGFscene {
             position: null,
             target: null
         };
+        
         this.grassField = null;
+        this.pinkFlowers = null;
+        this.whiteFlowers = null;
     }
 
     init(application) {
@@ -132,7 +135,9 @@ export class MyIncrementalScene extends CGFscene {
         const terrainSize = Math.max(WORLD.SKY_SCALE[0], WORLD.SKY_SCALE[2]) * 2.1;
 
         this.terrain = new MyGroundPlane(this, terrainSize, 250);
-        this.grassField = new GrassField(this);
+        this.grassField = new GrassField(this, TEXTURES.TERRAIN.GRASS);
+        this.pinkFlowers = new GrassField(this, TEXTURES.TERRAIN.FLOWERS.PINK, 15, 15, 15, 5, 1, 1, 2);
+        this.whiteFlowers = new GrassField(this, TEXTURES.TERRAIN.FLOWERS.WHITE, 15, 15, 7, 10, 1, 1, 2);
     }
 
     initBarn() {
@@ -181,6 +186,8 @@ export class MyIncrementalScene extends CGFscene {
         this.updateCamera();
 
         this.grassField.update(dt);
+        this.pinkFlowers.update(dt);
+        this.whiteFlowers.update(dt);
     }
 
     updateGameStateForTesting(dt) {
@@ -379,6 +386,9 @@ export class MyIncrementalScene extends CGFscene {
 
         this.terrain.display();
         this.grassField.display();
+        this.pinkFlowers.display();
+        this.whiteFlowers.display();
+        
         if (this.wagon) this.wagon.display();
 
         this.barn.display();

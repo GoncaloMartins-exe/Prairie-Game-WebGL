@@ -1,5 +1,5 @@
-import { CGFappearance, CGFobject, CGFtexture } from '../lib/CGF.js';
-import { TEXTURES } from '../core/SceneConstants.js';
+import { CGFappearance, CGFobject, CGFshader, CGFtexture } from '../lib/CGF.js';
+import { SHADERS, TEXTURES } from '../core/SceneConstants.js';
 import { createMaterial } from '../rendering/MaterialFactory.js';
 
 export class MyGroundPlane extends CGFobject {
@@ -12,15 +12,30 @@ export class MyGroundPlane extends CGFobject {
 
         this.patchLength = size/nrDivs;
 
-        this.texture = new CGFtexture(this.scene, TEXTURES?.TERRAIN?.GROUND);
-        this.appearance;
+        this.texture = new CGFtexture(this.scene, TEXTURES.TERRAIN.GROUND);
+        this.pathTexture = new CGFtexture(this.scene, TEXTURES.TERRAIN.PATH_MAP);
+        this.appearance = null;
+
+        this.vertexShader = SHADERS.GROUND_PLANE_VERT;
+        this.fragmentShader = SHADERS.GROUND_PLANE_FRAG;
+        this.shader = new CGFshader(scene.gl, this.vertexShader, this.fragmentShader);
+
+        this.shader.setUniformsValues({
+            groundTexture: 0,
+            pathMap: 1,
+            terrainRepeat: textureRepeat
+        });
 
         this.heightScale = 50.0;
         this.heightData = null;
         this.heightMapSize = 0;
 
+        this.pathData = null;
+        this.pathMapSize = 0;
+
         this.initAppearance();
-        this.loadHeightMap(TEXTURES?.TERRAIN?.HEIGHT_MAP);
+        this.loadHeightMap(TEXTURES.TERRAIN.HEIGHT_MAP);
+        this.loadPathMap(TEXTURES.TERRAIN.PATH_MAP);
     }
 
     initBuffers() {
@@ -128,6 +143,47 @@ export class MyGroundPlane extends CGFobject {
         img.src = path;
     }
 
+    loadPathMap(path) {
+        const img = new Image();
+
+        img.onload = () => {
+
+            const canvas = document.createElement('canvas');
+            canvas.width = img.width;
+            canvas.height = img.height;
+
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0);
+
+            const imageData = ctx.getImageData(
+                0,
+                0,
+                img.width,
+                img.height
+            );
+
+            this.pathData = imageData.data;
+            this.pathMapSize = img.width;
+
+            this.initBuffers();
+        };
+
+        img.src = path;
+    }
+
+    getPathValue(u, v) {
+        if (!this.pathData) return 0;
+
+        const x = Math.floor(u * (this.pathMapSize - 1));
+        const y = Math.floor(v * (this.pathMapSize - 1));
+
+        const index = (y * this.pathMapSize + x) * 4;
+
+        const r = this.pathData[index];
+
+        return r / 255.0;
+    }
+
     initAppearance() {
 
         this.appearance = new CGFappearance(this.scene);
@@ -165,8 +221,14 @@ export class MyGroundPlane extends CGFobject {
     display() {
         if (!this.heightData) return;
 
+        this.scene.setActiveShader(this.shader);
         this.appearance.apply();
+        this.pathTexture.bind(1);
+
         super.display();
+
+        this.pathTexture.unbind(1);
+        this.scene.setActiveShader(this.scene.defaultShader);
     }
 
     getHeightAt(worldX, worldZ) {
