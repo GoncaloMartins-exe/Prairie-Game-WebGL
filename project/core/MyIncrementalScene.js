@@ -12,6 +12,7 @@ import { Wagon } from '../entities/wagon/Wagon.js';
 import { createMaterial, resolveTexture } from '../rendering/MaterialFactory.js';
 import { MyCube } from '../primitives/MyCube.js';
 import { CollisionSystem } from '../systems/CollisionSystem.js';
+import { HayBale } from '../entities/props/HayBale.js';
 
 import { CAMERA, DEBUG, GAMEPLAY, HAY_BALE, LIGHTING, ROCK, TEXTURES, WORLD, WAGON } from './SceneConstants.js';
 import { GrassField } from '../world/flora/GrassField.js';
@@ -27,6 +28,7 @@ export class MyIncrementalScene extends CGFscene {
         this.terrain = null;
         this.terrainAppearance = null;
         this.barn = null;
+        this.hayBale = null;
         this.deliveryZone = null;
         this.gameState = null;
         this.uiSystem = null;
@@ -88,6 +90,8 @@ export class MyIncrementalScene extends CGFscene {
         this.initTerrain();
         this.initBarn();
         this.wagon = new Wagon(this);
+
+        this.hayBale = new HayBale(this, [15, 0, -8], 0.3, 1.0);
 
         this._hitboxCube = new MyCube(this);
 
@@ -393,6 +397,8 @@ export class MyIncrementalScene extends CGFscene {
 
         this.barn.display();
         this.setActiveShader(this.defaultShader);
+
+        if (this.hayBale) this.hayBale.display();
 
         this.setActiveShader(this.defaultShader);
         this.deliveryZone.display();
