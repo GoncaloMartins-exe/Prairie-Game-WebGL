@@ -22,10 +22,18 @@ export class DeliveryZone {
         this.aura = new DeliveryZoneAura(scene, radius);
     }
 
-    update(dt) {
+    update(dt, wagon = null) {
         const delta = dt ?? 0;
         this.elapsed += delta;
         this.deliveryFlashTime = Math.max(0, this.deliveryFlashTime - delta);
+
+        if (wagon && this.intersects(wagon)) {
+            if (wagon.hayBalesCount > 0) {
+                wagon.hayBalesCount = 0;
+                
+                this.triggerDeliveryFeedback(); 
+            }
+        }
     }
 
     setActive(active) {

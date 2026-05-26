@@ -185,7 +185,7 @@ export class MyIncrementalScene extends CGFscene {
         if (this.showHorizon) this.horizonRing.update(dt);
 
         this.barn.update(dt);
-        this.deliveryZone.update(dt);
+        this.deliveryZone.update(dt, this.wagon);
         if (this.wagon) this.wagon.update(dt);
 
         if (this.wagon && this.collisionSystem) {
