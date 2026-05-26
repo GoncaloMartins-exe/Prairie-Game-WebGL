@@ -45,5 +45,56 @@ export class MovementSystem {
 
     wagon.position[0] += dx;
     wagon.position[2] += dz;
+
+    // Cálculo da altura das rodas e da direção do cavalo
+    const ground = wagon.scene.terrain || wagon.scene.groundPlane;
+
+    if (ground && typeof ground.getSmoothHeightAt === 'function') {
+        const cosD = Math.cos(wagon.direction);
+        const sinD = Math.sin(wagon.direction);
+
+        // Centro do Eixo Frontal (Pivot) em coordenadas globais
+        const fx = wagon.position[0] + WAGON.FRONT_AXLE_Z * sinD;
+        const fz = wagon.position[2] + WAGON.FRONT_AXLE_Z * cosD;
+
+        // Direção global para onde o conjunto frontal está virado (Direção + Steering)
+        const frontAssemblyAngle = wagon.direction + wagon.frontWheelSteering;
+        const cosFA = Math.cos(frontAssemblyAngle);
+        const sinFA = Math.sin(frontAssemblyAngle);
+
+        // Distância local entre o eixo frontal e a amostragem do cavalo
+        const horseDist = WAGON.HORSE_OFFSET[2] - WAGON.FRONT_AXLE_Z;
+
+        // Posição global da frente do cavalo
+        const hx = fx + horseDist * sinFA;
+        const hz = fz + horseDist * cosFA;
+
+        // Alturas para o Conjunto Frontal
+        const hAxle = ground.getSmoothHeightAt(fx, fz);
+        const hHorse = ground.getSmoothHeightAt(hx, hz);
+
+        // Inclinação independente do conjunto frontal
+        wagon.frontPitch = Math.atan2(hHorse - hAxle, horseDist);
+
+        // Posições das Rodas Traseiras (Esquerda e Direita)
+        const rlx = wagon.position[0] + WAGON.REAR_WHEEL_OFFSET_X * cosD + WAGON.REAR_AXLE_Z * sinD;
+        const rlz = wagon.position[2] - WAGON.REAR_WHEEL_OFFSET_X * sinD + WAGON.REAR_AXLE_Z * cosD;
+
+        const rrx = wagon.position[0] - WAGON.REAR_WHEEL_OFFSET_X * cosD + WAGON.REAR_AXLE_Z * sinD;
+        const rrz = wagon.position[2] + WAGON.REAR_WHEEL_OFFSET_X * sinD + WAGON.REAR_AXLE_Z * cosD;
+
+        const hRearLeft = ground.getSmoothHeightAt(rlx, rlz);
+        const hRearRight = ground.getSmoothHeightAt(rrx, rrz);
+        
+        const hRearAxle = (hRearLeft + hRearRight) / 2;
+
+        // Inclinação da Carroça, dependente da linha entre o Pivot Dianteiro e o Eixo Traseiro
+        const axleDist = WAGON.FRONT_AXLE_Z - WAGON.REAR_AXLE_Z;
+        wagon.pitch = Math.atan2(hAxle - hRearAxle, axleDist);
+
+        // Altura central Y da carroça (origem [0,0,0]) calculada por interpolação linear entre os eixos
+        const t = (0 - WAGON.REAR_AXLE_Z) / axleDist;
+        wagon.position[1] = hRearAxle + t * (hAxle - hRearAxle);
+    }
   }
 }

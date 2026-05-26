@@ -168,4 +168,55 @@ export class MyGroundPlane extends CGFobject {
         this.appearance.apply();
         super.display();
     }
+
+    getHeightAt(worldX, worldZ) {
+        if (!this.heightData) return 0;
+
+        const half = this.size / 2;
+        
+        const u = (worldX + half) / this.size;
+        const v = (worldZ + half) / this.size;
+
+        const clampedU = Math.max(0, Math.min(1, u));
+        const clampedV = Math.max(0, Math.min(1, v));
+
+        return this.calculateElevation(clampedU, clampedV);
+    }
+
+    getSmoothHeightAt(worldX, worldZ) {
+        if (!this.heightData) return 0;
+
+        const half = this.size / 2;
+        const u = (worldX + half) / this.size;
+        const v = (worldZ + half) / this.size;
+
+        const clampedU = Math.max(0, Math.min(1, u));
+        const clampedV = Math.max(0, Math.min(1, v));
+
+        const texX = clampedU * (this.heightMapSize - 1);
+        const texY = clampedV * (this.heightMapSize - 1);
+
+        const x0 = Math.floor(texX);
+        const x1 = Math.min(x0 + 1, this.heightMapSize - 1);
+        const y0 = Math.floor(texY);
+        const y1 = Math.min(y0 + 1, this.heightMapSize - 1);
+
+        const fx = texX - x0;
+        const fy = texY - y0;
+
+        const getPixelHeight = (px, py) => {
+            const index = (py * this.heightMapSize + px) * 4;
+            return (this.heightData[index] / 255.0) * this.heightScale;
+        };
+
+        const h00 = getPixelHeight(x0, y0);
+        const h10 = getPixelHeight(x1, y0);
+        const h01 = getPixelHeight(x0, y1);
+        const h11 = getPixelHeight(x1, y1);
+
+        const h0 = h00 * (1 - fx) + h10 * fx;
+        const h1 = h01 * (1 - fx) + h11 * fx;
+
+        return h0 * (1 - fy) + h1 * fy;
+    }
 }

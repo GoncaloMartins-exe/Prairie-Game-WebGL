@@ -101,6 +101,9 @@ export class Wagon {
 
         this.frontCollisionRadius = WAGON.FRONT_COLLISION_RADIUS;
         this.rearCollisionRadius  = WAGON.REAR_COLLISION_RADIUS;
+
+        this.pitch = 0;
+        this.frontPitch = 0;
     }
 
     setHorse(index) {
@@ -218,9 +221,6 @@ export class Wagon {
         this.scene.translate(...this.position);
         this.scene.rotate(this.direction, 0, 1, 0);
 
-        this.body.display();
-        this.cover.display();
-
         const w = this.wheels;
         const frontRadius = WAGON.WHEEL_RADIUS * WAGON.FRONT_WHEEL_SCALE;
         const rearRadius  = WAGON.WHEEL_RADIUS * WAGON.REAR_WHEEL_SCALE;
@@ -232,11 +232,15 @@ export class Wagon {
         const frontXOffset = WAGON.FRONT_WHEEL_OFFSET_X;
         const rearXOffset  = WAGON.REAR_WHEEL_OFFSET_X;
 
-// Conjunto dianteiro (direção + rotação aplicadas ao grupo inteiro)
+    // CONJUNTO DIANTEIRO (Eixo frontal, Rodas Dianteiras e Cavalo)
         // Roda dianteira esquerda
         this.scene.pushMatrix();
         this.scene.translate(0, yFront, WAGON.FRONT_AXLE_Z);
         this.scene.rotate(this.frontWheelSteering, 0, 1, 0);    // direção
+
+        if (this.frontPitch) {
+            this.scene.rotate(-this.frontPitch, 1, 0, 0);
+        }
 
         const stickX = (WAGON.FRONT_AXLE_LENGTH * 0.5) * WAGON.FRONT_STICK_POSITION_RATIO;
 
@@ -305,9 +309,20 @@ export class Wagon {
         w.frontRight.display(WAGON.FRONT_WHEEL_SCALE);
         this.scene.popMatrix();
 
-        this.scene.popMatrix();
+        this.scene.popMatrix(); // Fim do Conjunto Dianteiro
 
-// Conjunto traseiro (só rolamento)
+
+// CORPO DA CARROÇA E EIXO TRASEIRO
+        this.scene.pushMatrix();
+        
+        if (this.pitch) {
+            this.scene.rotate(-this.pitch, 1, 0, 0);
+        }
+
+        this.body.display();
+        this.cover.display();
+
+    // Conjunto traseiro
         // Roda traseira esquerda
         this.scene.pushMatrix();
         this.scene.translate(0, yRear, WAGON.REAR_AXLE_Z);
@@ -325,9 +340,11 @@ export class Wagon {
         w.rearRight.display(WAGON.REAR_WHEEL_SCALE);
         this.scene.popMatrix();
 
-        this.scene.popMatrix();
+        this.scene.popMatrix(); // Fim do Conjunto Traseiro
 
-        this.scene.popMatrix();
+        this.scene.popMatrix(); // Fim do Corpo da Carroça
+
+        this.scene.popMatrix(); // Fim da matriz global
     }
 
     reset() {
