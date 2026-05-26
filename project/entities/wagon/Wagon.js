@@ -2,7 +2,8 @@ import { CGFappearance, CGFtexture } from '../../lib/CGF.js';
 import { MyCylinder } from '../../primitives/MyCylinder.js';
 import { MyCube } from '../../primitives/MyCube.js';
 import { MyOBJModel } from '../../primitives/MyOBJModel.js';
-import { WAGON, TEXTURES, MODELS } from '../../core/SceneConstants.js';
+import { WAGON, TEXTURES, MODELS, HAY_BALE } from '../../core/SceneConstants.js';
+import { HayBale } from '../props/HayBale.js';
 
 import { WagonBody } from './WagonBody.js';
 import { WagonWheel } from './WagonWheel.js';
@@ -104,6 +105,10 @@ export class Wagon {
 
         this.pitch = 0;
         this.frontPitch = 0;
+
+        this.hayBalesCount = 2;
+        this.hayBaleModel1 = new HayBale(scene, [0, 0, 0], 0, 0.8);
+        this.hayBaleModel2 = new HayBale(scene, [0, 0, 0], 0, 0.8);
     }
 
     setHorse(index) {
@@ -239,6 +244,23 @@ export class Wagon {
 
         // CORPO + EIXO TRASEIRO
         this.body.display();
+
+        if (this.hayBalesCount >= 1) {
+            this.scene.pushMatrix();
+            this.scene.translate(0, HAY_BALE.HEIGHT - WAGON.BED_HEIGHT, 1.2); 
+            this.scene.rotate(Math.PI / 3, 0, 1, 0);
+            this.hayBaleModel1.display();
+            this.scene.popMatrix();
+        }
+
+        if (this.hayBalesCount >= 2) {
+            this.scene.pushMatrix();
+            this.scene.translate(0, HAY_BALE.HEIGHT - WAGON.BED_HEIGHT, -1.2);
+            this.scene.rotate(Math.PI / 3 * 2, 0, 1, 0);
+            this.hayBaleModel2.display();
+            this.scene.popMatrix();
+        }
+
         this.cover.display();
 
         // Conjunto traseiro
@@ -393,5 +415,11 @@ export class Wagon {
             this.position[1] + WAGON.REAR_HITBOX_Y_CENTER,
             this.position[2] + wagonLocalZ * cosD
         ];
+    }
+
+    addHayBale() {
+        if (this.hayBalesCount < 2) {
+            this.hayBalesCount++;
+        }
     }
 }

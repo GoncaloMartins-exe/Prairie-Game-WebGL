@@ -483,8 +483,8 @@ export const WAGON_MOVEMENT = {
 };
 
 export const HAY_BALE = {
-    LENGTH: 1.8,
-    HEIGHT: 1.2,
+    LENGTH: 2.16,
+    HEIGHT: 1.44,
 
     HP_VALUE: 50,
     PICKUP_RADIUS: 3.2,
