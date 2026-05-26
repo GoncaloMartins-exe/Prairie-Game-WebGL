@@ -1,0 +1,33 @@
+#ifdef GL_ES
+precision highp float;
+#endif
+
+varying vec2 vTextureCoord;
+varying vec3 vNormal;
+varying vec3 vPosition;
+
+uniform sampler2D uSampler;
+uniform float terrainRepeat;
+
+void main() {
+
+    vec2 tiledUV = vTextureCoord * terrainRepeat;
+    vec4 texColor = texture2D(uSampler, tiledUV);
+
+    // Luz
+    vec3 lightPos = vec3(100.0, 200.0, 100.0);
+    vec3 lightDir = normalize(lightPos - vPosition);
+    vec3 normal = normalize(vNormal);
+
+    // Componentes
+	vec3 viewDir = normalize(-vPosition);
+    vec3 reflectDir = reflect(-lightDir, normal);
+
+    float ambient = 0.25;
+    float diffuse = max(dot(normal, lightDir), 0.0);
+    float specular = pow(max(dot(viewDir, reflectDir), 0.0), 32.0);
+
+    float lighting = ambient + diffuse + specular * 0.3;
+
+    gl_FragColor = vec4(texColor.rgb * lighting, texColor.a);
+}

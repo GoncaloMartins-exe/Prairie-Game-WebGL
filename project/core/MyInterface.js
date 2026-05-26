@@ -1,42 +1,59 @@
 import { CGFinterface, dat } from '../lib/CGF.js';
 
 export class MyInterface extends CGFinterface {
-  constructor() {
-    super();
-    this.gui = null;
-  }
+    constructor() {
+        super();
+        this.keys = {};
+        this.initialized = false;
+        this.datGui = null;
+    }
 
-  init(application) {
-    super.init(application);
-    this.gui = new dat.GUI();
-    return true;
-  }
+    init(application) {
+        if (this.initialized) return true;
 
-  initKeys() {
-    this.scene.gui = this;
-    this.processKeyboard = () => {};
-    this.activeKeys = {};
-  }
+        super.init(application);
 
-  processKeyDown(event) {
-    this.activeKeys[event.code] = true;
-  }
+        this.keys = {};
+        this.datGui = this.gui && typeof this.gui.addFolder === 'function'
+            ? this.gui
+            : new dat.GUI({ width: 340 });
 
-  processKeyUp(event) {
-    this.activeKeys[event.code] = false;
-  }
+        const scene = this.scene ?? application.scene;
+        if (!scene) {
+            console.error('MyInterface: scene is undefined during initialization.');
+            return true;
+        }
 
-  isKeyPressed(keyCode) {
-    return !!this.activeKeys[keyCode];
-  }
+        scene.gui = this;
+        scene.inputInterface = this;
+        scene.interface = this;
 
-  addGameStateFolder(gameState) {
-    const folder = this.gui.addFolder('Game State');
-    folder.add(gameState, 'health').listen();
-    folder.add(gameState, 'instantDamage').listen();
-    folder.add(gameState, 'instantHeal').listen();
-    folder.add(gameState, 'deliveredBales').listen();
-    folder.add(gameState, 'score').listen();
-    folder.open();
-  }
+        if (typeof scene.initGui === 'function') {
+            scene.initGui(this.datGui);
+        }
+
+        this.initialized = true;
+        return true;
+    }
+
+    processKeyDown(event) {
+        this.keys[event.code] = true;
+        if (this.isGameplayKey(event.code)) event.preventDefault();
+    }
+
+    processKeyUp(event) {
+        this.keys[event.code] = false;
+        if (this.isGameplayKey(event.code)) event.preventDefault();
+    }
+
+    isKeyPressed(code) {
+        return this.keys[code] === true;
+    }
+
+    isGameplayKey(code) {
+        return [
+            'KeyW', 'KeyA', 'KeyS', 'KeyD', 'KeyP', 'KeyL', 'KeyR',
+            'Digit0', 'Digit1', 'Digit2', 'Digit3'
+        ].includes(code);
+    }
 }
