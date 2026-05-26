@@ -221,27 +221,52 @@ export class Wagon {
         this.scene.translate(...this.position);
         this.scene.rotate(this.direction, 0, 1, 0);
 
+        // Pivot no eixo traseiro (ponto mais estável)
+        this.scene.pushMatrix();
+        if (this.pitch) {
+            this.scene.translate(0, 0, WAGON.REAR_AXLE_Z);   // move para o pivot
+            this.scene.rotate(-this.pitch, 1, 0, 0);          // inclina
+            this.scene.translate(0, 0, -WAGON.REAR_AXLE_Z);  // volta à origem
+        }
+
         const w = this.wheels;
         const frontRadius = WAGON.WHEEL_RADIUS * WAGON.FRONT_WHEEL_SCALE;
         const rearRadius  = WAGON.WHEEL_RADIUS * WAGON.REAR_WHEEL_SCALE;
-
-        const xOffset = WAGON.AXLE_WIDTH * 0.5;
+        const frontXOffset = WAGON.FRONT_WHEEL_OFFSET_X;
+        const rearXOffset  = WAGON.REAR_WHEEL_OFFSET_X;
         const yFront  = frontRadius + 0.02;
         const yRear   = rearRadius  + 0.02;
 
-        const frontXOffset = WAGON.FRONT_WHEEL_OFFSET_X;
-        const rearXOffset  = WAGON.REAR_WHEEL_OFFSET_X;
+        // CORPO + EIXO TRASEIRO
+        this.body.display();
+        this.cover.display();
 
-    // CONJUNTO DIANTEIRO (Eixo frontal, Rodas Dianteiras e Cavalo)
-        // Roda dianteira esquerda
+        // Conjunto traseiro
+        this.scene.pushMatrix();
+        this.scene.translate(0, yRear, WAGON.REAR_AXLE_Z);
+        this.scene.rotate(this.wheelRotation, 1, 0, 0);
+        this.displayAxleCentered(WAGON.REAR_AXLE_LENGTH);
+        this.scene.pushMatrix();
+        this.scene.translate(rearXOffset, 0, 0);
+        w.rearLeft.display(WAGON.REAR_WHEEL_SCALE);
+        this.scene.popMatrix();
+        this.scene.pushMatrix();
+        this.scene.translate(-rearXOffset, 0, 0);
+        w.rearRight.display(WAGON.REAR_WHEEL_SCALE);
+        this.scene.popMatrix();
+        this.scene.popMatrix();
+
+        // CONJUNTO DIANTEIRO (pivot no eixo frontal, inclinação relativa)
         this.scene.pushMatrix();
         this.scene.translate(0, yFront, WAGON.FRONT_AXLE_Z);
-        this.scene.rotate(this.frontWheelSteering, 0, 1, 0);    // direção
+        this.scene.rotate(this.frontWheelSteering, 0, 1, 0);
 
+        // frontPitch RELATIVO ao pitch do corpo
         if (this.frontPitch) {
             this.scene.rotate(-this.frontPitch, 1, 0, 0);
         }
 
+        // sticks e cavalo
         const stickX = (WAGON.FRONT_AXLE_LENGTH * 0.5) * WAGON.FRONT_STICK_POSITION_RATIO;
 
         const drawStick = (x) => {
@@ -278,6 +303,7 @@ export class Wagon {
         this.axleCylinder.display();
         this.scene.popMatrix();
 
+        // Cavalo
         this.objectAppearance.apply();
         this.scene.pushMatrix();
         this.scene.translate(
@@ -290,10 +316,11 @@ export class Wagon {
         this.horses[this.activeHorseIndex].display();
         this.scene.popMatrix();
 
-        this.scene.rotate(this.wheelRotation, 1, 0, 0);         // rolamento
-
+        // Rodas dianteiras (rolamento sem frontPitch)
+        this.scene.rotate(this.wheelRotation, 1, 0, 0);
         this.displayAxleCentered(WAGON.FRONT_AXLE_LENGTH);
 
+        // Roda dianteira esquerda
         this.scene.pushMatrix();
         this.scene.translate(frontXOffset, 0, 0);
         this.scene.rotate(-this.turnWheelRotation, 1, 0, 0);
@@ -309,42 +336,11 @@ export class Wagon {
         w.frontRight.display(WAGON.FRONT_WHEEL_SCALE);
         this.scene.popMatrix();
 
-        this.scene.popMatrix(); // Fim do Conjunto Dianteiro
+        this.scene.popMatrix(); // Fim conjunto dianteiro
 
+        this.scene.popMatrix(); // Fim pitch global
 
-// CORPO DA CARROÇA E EIXO TRASEIRO
-        this.scene.pushMatrix();
-        
-        if (this.pitch) {
-            this.scene.rotate(-this.pitch, 1, 0, 0);
-        }
-
-        this.body.display();
-        this.cover.display();
-
-    // Conjunto traseiro
-        // Roda traseira esquerda
-        this.scene.pushMatrix();
-        this.scene.translate(0, yRear, WAGON.REAR_AXLE_Z);
-        this.scene.rotate(this.wheelRotation, 1, 0, 0);         //rolamento
-
-        this.displayAxleCentered(WAGON.REAR_AXLE_LENGTH);
-
-        this.scene.pushMatrix();
-        this.scene.translate(rearXOffset, 0, 0);
-        w.rearLeft.display(WAGON.REAR_WHEEL_SCALE);
-        this.scene.popMatrix();
-
-        this.scene.pushMatrix();
-        this.scene.translate(-rearXOffset, 0, 0);
-        w.rearRight.display(WAGON.REAR_WHEEL_SCALE);
-        this.scene.popMatrix();
-
-        this.scene.popMatrix(); // Fim do Conjunto Traseiro
-
-        this.scene.popMatrix(); // Fim do Corpo da Carroça
-
-        this.scene.popMatrix(); // Fim da matriz global
+        this.scene.popMatrix(); // Fim matriz global
     }
 
     reset() {

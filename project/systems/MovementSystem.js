@@ -73,8 +73,9 @@ export class MovementSystem {
         const hAxle = ground.getSmoothHeightAt(fx, fz);
         const hHorse = ground.getSmoothHeightAt(hx, hz);
 
-        // Inclinação independente do conjunto frontal
-        wagon.frontPitch = Math.atan2(hHorse - hAxle, horseDist);
+        // Inclinação (relativo ao corpo da carroça)
+        const absoluteFrontPitch = Math.atan2(hHorse - hAxle, horseDist);
+        wagon.frontPitch = absoluteFrontPitch - wagon.pitch;
 
         // Posições das Rodas Traseiras (Esquerda e Direita)
         const rlx = wagon.position[0] + WAGON.REAR_WHEEL_OFFSET_X * cosD + WAGON.REAR_AXLE_Z * sinD;
