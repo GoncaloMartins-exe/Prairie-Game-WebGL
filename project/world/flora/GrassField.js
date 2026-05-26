@@ -28,12 +28,14 @@ export class GrassField {
             uSampler: 0,
             uSampler2: 1,
             uSampler3: 2,
+            uSampler4: 3,
             time: this.time
         });
 
         this.texture = new CGFtexture(this.scene, texture);
         this.windTexture = new CGFtexture(this.scene, TEXTURES?.TERRAIN?.GRASS_WIND);
         this.heightMapTexture = new CGFtexture(this.scene, TEXTURES?.TERRAIN?.HEIGHT_MAP);
+        this.pathTexture = new CGFtexture(this.scene, TEXTURES.TERRAIN.PATH_MAP);
 
         this.appearance = null;
         this.initAppearance();
@@ -94,11 +96,13 @@ export class GrassField {
         this.appearance.apply();
         this.windTexture.bind(1);
         this.heightMapTexture.bind(2);
+        this.pathTexture.bind(3);
 
         for (const chunk of this.chunks) {
             chunk.display();
         }
 
+        this.pathTexture.unbind(3);
         this.heightMapTexture.unbind(2);
         this.windTexture.unbind(1);
         this.scene.setActiveShader(this.scene.defaultShader);

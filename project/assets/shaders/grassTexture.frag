@@ -18,8 +18,10 @@ void main() {
 
     vec2 windUV = worldToUV + vec2(time, time) * 0.02;
     float wind = texture2D(uSampler2, windUV).r;
+    vec4 pathMap = texture2D(uSampler4, worldToUV);
 
     if(color.a < 1.0) {discard;}
+    if(pathMap.r > 0.0) {discard;}
 
     float windLight = wind + 0.3;
     color.rgb *= windLight;

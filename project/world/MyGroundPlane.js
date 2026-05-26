@@ -171,6 +171,19 @@ export class MyGroundPlane extends CGFobject {
         img.src = path;
     }
 
+    getPathValue(u, v) {
+        if (!this.pathData) return 0;
+
+        const x = Math.floor(u * (this.pathMapSize - 1));
+        const y = Math.floor(v * (this.pathMapSize - 1));
+
+        const index = (y * this.pathMapSize + x) * 4;
+
+        const r = this.pathData[index];
+
+        return r / 255.0;
+    }
+
     initAppearance() {
 
         this.appearance = new CGFappearance(this.scene);
