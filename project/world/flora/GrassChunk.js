@@ -57,8 +57,8 @@ export class GrassChunk extends CGFobject {
                     const cosA = Math.cos(angle);
                     const sinA = Math.sin(angle);
 
-                    const dx = cosA * hw;
-                    const dz = sinA * hw;
+                    const dx = cosA * hw + this.random(-offsetLimit, offsetLimit);
+                    const dz = sinA * hw + this.random(-offsetLimit, offsetLimit);
 
                     // Bottom vertices
                     const blx = centerX - dx;
@@ -68,11 +68,11 @@ export class GrassChunk extends CGFobject {
                     const brz = centerZ + dz;
 
                     // Top vertices
-                    const tlx = centerX - dx + this.random(-0.5, 0.5);;
-                    const tlz = centerZ - dz + this.random(-0.5, 0.5);;
+                    const tlx = centerX - dx + this.random(-0.5, 0.5);
+                    const tlz = centerZ - dz + this.random(-0.5, 0.5);
 
-                    const trx = centerX + dx + this.random(-0.5, 0.5);;
-                    const trz = centerZ + dz + this.random(-0.5, 0.5);;
+                    const trx = centerX + dx + this.random(-0.5, 0.5);
+                    const trz = centerZ + dz + this.random(-0.5, 0.5);
 
                     // Geometry
                     this.vertices.push(
