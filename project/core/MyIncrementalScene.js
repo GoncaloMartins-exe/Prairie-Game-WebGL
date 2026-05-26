@@ -29,6 +29,7 @@ export class MyIncrementalScene extends CGFscene {
         this.terrainAppearance = null;
         this.barn = null;
         this.hayBale = null;
+        this.hayBales = [];
         this.deliveryZone = null;
         this.gameState = null;
         this.uiSystem = null;
@@ -91,15 +92,22 @@ export class MyIncrementalScene extends CGFscene {
         this.initBarn();
         this.wagon = new Wagon(this);
 
-        this.hayBale = new HayBale(this, [15, 0, -8], 0.3, 1.0);
-
         this._hitboxCube = new MyCube(this);
 
         this.collisionSystem = new CollisionSystem({
             damageCooldown: ROCK.DAMAGE_COOLDOWN,
             damageMin:      ROCK.DAMAGE_MIN,
             damageMax:      ROCK.DAMAGE_MAX
-        }).register(this.barn, this.hayBale);
+        }).register(this.barn);
+
+        const checkTerrainReady = () => {
+            if (this.terrain && this.terrain.pathData && this.terrain.heightData) {
+                this.spawnHayBalesOnPath();
+            } else {
+                setTimeout(checkTerrainReady, 50);
+            }
+        };
+        checkTerrainReady();
     }
 
     initGui(datGui) {
@@ -222,6 +230,13 @@ export class MyIncrementalScene extends CGFscene {
             this.gameState.reset();
             this.deliveryZone?.setActive(false);
             this.wagon?.reset();
+            this.wagon.hayBalesCount = 0
+
+            this.hayBales = [];
+            if (this.collisionSystem) {
+                this.collisionSystem.collidables = [this.barn]; 
+                this.spawnHayBalesOnPath();
+            }
         }
 
         if (this.wasKeyPressedOnce('KeyC')) {
@@ -398,7 +413,11 @@ export class MyIncrementalScene extends CGFscene {
         this.barn.display();
         this.setActiveShader(this.defaultShader);
 
-        if (this.hayBale) this.hayBale.display();
+        for (const bale of this.hayBales) {
+            if (bale.visible) {
+                bale.display();
+            }
+        }
 
         this.setActiveShader(this.defaultShader);
         this.deliveryZone.display();
@@ -559,5 +578,49 @@ export class MyIncrementalScene extends CGFscene {
         if (discriminant < 0) return null;
         let t = (-b - Math.sqrt(discriminant)) / 2.0;
         return t > 0 ? t : null;
+    }
+
+    spawnHayBalesOnPath() {
+        const size = this.terrain.size;
+        const halfSize = size / 2;
+        const barnPos = this.barn.getPosition ? this.barn.getPosition() : [0, 0, 0];
+
+        let attempts = 0;
+        const maxAttempts = 2000;
+
+        while (this.hayBales.length < HAY_BALE.SPAWN_COUNT && attempts < maxAttempts) {
+            attempts++;
+
+            const x = (Math.random() * size) - halfSize;
+            const z = (Math.random() * size) - halfSize;
+
+            const u = (x + halfSize) / size;
+            const v = (z + halfSize) / size;
+
+            if (this.terrain.getPathValue(u, v) < 0.5) continue;
+
+            const distToBarn = Math.sqrt((x - barnPos[0])**2 + (z - barnPos[2])**2);
+            if (distToBarn < HAY_BALE.MIN_SPAWN_DISTANCE_FROM_BARN) continue;
+
+            let tooCloseToOtherBale = false;
+            for (const bale of this.hayBales) {
+                const distToBale = Math.sqrt((x - bale.position[0])**2 + (z - bale.position[2])**2);
+                if (distToBale < HAY_BALE.MIN_SPAWN_DISTANCE_FROM_OTHER_BALES) {
+                    tooCloseToOtherBale = true;
+                    break;
+                }
+            }
+            if (tooCloseToOtherBale) continue;
+
+            const y = this.terrain.getSmoothHeightAt(x, z);
+
+            const rotation = Math.random() * Math.PI * 2;
+            const newBale = new HayBale(this, [x, y, z], rotation, 1.0);
+
+            this.hayBales.push(newBale);
+            this.collisionSystem.register(newBale);
+        }
+
+        console.log(`Spawned ${this.hayBales.length} hay bales successfully after ${attempts} attempts.`);
     }
 }
