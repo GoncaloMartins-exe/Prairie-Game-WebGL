@@ -281,4 +281,20 @@ export class MyGroundPlane extends CGFobject {
 
         return h0 * (1 - fy) + h1 * fy;
     }
+
+    isOnPath(worldX, worldZ) {
+        if (!this.pathData) return true;
+
+        const half = this.size / 2;
+        
+        const u = (worldX + half) / this.size;
+        const v = (worldZ + half) / this.size;
+
+        const clampedU = Math.max(0, Math.min(1, u));
+        const clampedV = Math.max(0, Math.min(1, v));
+
+        const pathValue = this.getPathValue(clampedU, clampedV);
+
+        return pathValue > 0.5;
+    }
 }

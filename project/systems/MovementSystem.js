@@ -20,7 +20,16 @@ export class MovementSystem {
       wagon.speed = Math.max(0, wagon.speed - this.friction * dt);
     }
 
-    wagon.speed = Math.max(0, Math.min(this.maxSpeed, wagon.speed));
+    let currentMaxSpeed = this.maxSpeed;
+    const ground = wagon.scene.terrain || wagon.scene.groundPlane;
+
+    if (ground && typeof ground.isOnPath === 'function') {
+        if (!ground.isOnPath(wagon.position[0], wagon.position[2])) {
+            currentMaxSpeed = this.maxSpeed * 0.5; 
+        }
+    }
+
+    wagon.speed = Math.max(0, Math.min(currentMaxSpeed, wagon.speed));
 
     if (input.left) wagon.steeringAngle += this.turnRate * dt;
     if (input.right) wagon.steeringAngle -= this.turnRate * dt;
@@ -66,9 +75,6 @@ export class MovementSystem {
 
         wagon.speed = 0;
     }
-
-    // Cálculo da altura das rodas e da direção do cavalo
-    const ground = wagon.scene.terrain || wagon.scene.groundPlane;
 
     if (ground && typeof ground.getSmoothHeightAt === 'function') {
         const cosD = Math.cos(wagon.direction);
