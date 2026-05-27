@@ -5,6 +5,7 @@ precision highp float;
 uniform sampler2D uSampler;
 uniform sampler2D uSampler2;
 uniform sampler2D uSampler4;
+uniform float terrainSize;
 uniform float time;
 
 varying vec2 vTexCoord;
@@ -14,7 +15,7 @@ void main() {
 
     vec4 color = texture2D(uSampler, vTexCoord);
 
-    vec2 worldToUV = (vWorldPos.xz + 500.0) / 1000.0;
+    vec2 worldToUV = (vWorldPos.xz + terrainSize * 0.5) / terrainSize;
 
     vec2 windUV = worldToUV + vec2(time, time) * 0.02;
     float wind = texture2D(uSampler2, windUV).r;

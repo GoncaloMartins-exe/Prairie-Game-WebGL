@@ -9,10 +9,11 @@ varying vec3 vPosition;
 uniform sampler2D groundTexture;
 uniform sampler2D pathMap;
 uniform float terrainRepeat;
+uniform float terrainSize;
 
 void main() {
 
-    vec2 tiledUV = (vPosition.xz + 500.0) / 1000.0;
+    vec2 tiledUV = (vPosition.xz + terrainSize * 0.5) / terrainSize;
     vec4 texColor = texture2D(groundTexture, tiledUV * terrainRepeat);
     vec4 pathMapTexture = texture2D(pathMap, tiledUV);
 

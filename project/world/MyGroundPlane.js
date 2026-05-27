@@ -23,7 +23,8 @@ export class MyGroundPlane extends CGFobject {
         this.shader.setUniformsValues({
             groundTexture: 0,
             pathMap: 1,
-            terrainRepeat: textureRepeat
+            terrainRepeat: textureRepeat,
+            terrainSize: size
         });
 
         this.heightScale = 50.0;
