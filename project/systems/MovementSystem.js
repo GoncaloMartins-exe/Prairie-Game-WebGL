@@ -26,7 +26,11 @@ export class MovementSystem {
 
     // retorno suave ao centro
     if (!input.left && !input.right && wagon.speed > 0.4) {
-        wagon.steeringAngle *= 0.92;
+        wagon.steeringAngle *= Math.exp(-5.0 * dt);
+
+        if (Math.abs(wagon.steeringAngle) < 0.002) {
+            wagon.steeringAngle = 0;
+        }
     }
 
     wagon.steeringAngle = Math.max(
