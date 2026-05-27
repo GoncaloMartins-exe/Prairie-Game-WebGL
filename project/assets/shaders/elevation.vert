@@ -13,6 +13,7 @@ void main() {
 
     vTextureCoord = aTextureCoord;
     vNormal = aVertexNormal;
+    vPosition = aVertexPosition;
 
     gl_Position = uPMatrix * uMVMatrix * vec4(aVertexPosition, 1.0);
 }

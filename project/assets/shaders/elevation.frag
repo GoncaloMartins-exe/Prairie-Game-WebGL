@@ -12,9 +12,9 @@ uniform float terrainRepeat;
 
 void main() {
 
-    vec2 tiledUV = vTextureCoord;
-    vec4 texColor = texture2D(groundTexture, tiledUV);
-    vec4 pathMapTexture = texture2D(pathMap, tiledUV / terrainRepeat);
+    vec2 tiledUV = (vPosition.xz + 500.0) / 1000.0;
+    vec4 texColor = texture2D(groundTexture, tiledUV * terrainRepeat);
+    vec4 pathMapTexture = texture2D(pathMap, tiledUV);
 
     if (pathMapTexture.r > 0.5) {
         texColor.r *= 0.9;
