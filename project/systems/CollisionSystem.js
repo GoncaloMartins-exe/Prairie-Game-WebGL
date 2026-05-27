@@ -73,13 +73,17 @@ export class CollisionSystem {
                         wagon.position[0] -= Math.sin(wagon.direction) * pushDistance;
                         wagon.position[2] -= Math.cos(wagon.direction) * pushDistance;
                         wagon.speed = 0;
+                        object.visible = false; 
                     } else {
-                        if (typeof wagon.addHayBale === 'function') {
-                            wagon.addHayBale();
+                        if (wagon.hayBalesCount < 2) {
+                            if (typeof wagon.addHayBale === 'function') {
+                                wagon.addHayBale();
+                            }
+                            object.visible = false;
+                        } else {
+                            hit = false;
                         }
                     }
-
-                    object.visible = false;
                 }
             }
 
