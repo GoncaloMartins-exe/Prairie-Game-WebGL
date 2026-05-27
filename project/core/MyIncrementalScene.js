@@ -133,6 +133,7 @@ export class MyIncrementalScene extends CGFscene {
             '0 Toggle Zone': 'Press key 0',
             'R Reset': 'Press key R',
             'C Camera Mode': 'Press key C',
+            'L Loose Camera': 'Press key L',
             'Y Hitboxes': 'Press key Y'
         };
 
@@ -246,6 +247,10 @@ export class MyIncrementalScene extends CGFscene {
         if (this.wasKeyPressedOnce('KeyY')) {
             this.showHitboxes = !this.showHitboxes;
         }
+
+        if (this.wasKeyPressedOnce('KeyL')){
+            this.cameraMode = 3;
+        }
     }
 
     registerDebugDelivery() {
@@ -298,6 +303,9 @@ export class MyIncrementalScene extends CGFscene {
                 this.camera.setPosition([cx, target[1] + 3.5, cz + 12]);
             } else if (this.cameraMode === 2) {
                 this.camera2FixedPos = [this.camera.position[0], this.camera.position[1], this.camera.position[2]];
+            }
+            else if (this.cameraMode === 3) {
+                return;
             }
         }
 
