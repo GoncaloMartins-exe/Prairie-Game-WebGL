@@ -1,4 +1,4 @@
-import { WAGON, WAGON_MOVEMENT } from '../core/SceneConstants.js';
+import { WAGON, WAGON_MOVEMENT, WORLD } from '../core/SceneConstants.js';
 
 export class MovementSystem {
   constructor(config = {}) {
@@ -7,6 +7,7 @@ export class MovementSystem {
     this.maxSpeed = config.maxSpeed ?? WAGON.MAX_SPEED;
     this.turnRate = config.turnRate ?? WAGON.TURN_RATE;
     this.friction = config.friction ?? WAGON.FRICTION;
+    this.mapRadius = config.mapRadius ?? WORLD.PLAYABLE_RADIUS;
   }
 
   update(wagon, input, dt) {
@@ -49,6 +50,22 @@ export class MovementSystem {
 
     wagon.position[0] += dx;
     wagon.position[2] += dz;
+
+    // VERIFICAÇÃO DE LIMITE DO MAPA
+    const currentX = wagon.position[0];
+    const currentZ = wagon.position[2];
+    
+    const distFromCenter = Math.sqrt(currentX * currentX + currentZ * currentZ);
+
+    if (distFromCenter > this.mapRadius) {
+        const pushBackAmount = 6.0; 
+        const safeDistance = this.mapRadius - pushBackAmount;
+
+        wagon.position[0] = (currentX / distFromCenter) * safeDistance;
+        wagon.position[2] = (currentZ / distFromCenter) * safeDistance;
+
+        wagon.speed = 0;
+    }
 
     // Cálculo da altura das rodas e da direção do cavalo
     const ground = wagon.scene.terrain || wagon.scene.groundPlane;

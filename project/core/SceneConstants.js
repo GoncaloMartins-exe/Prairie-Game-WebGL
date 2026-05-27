@@ -91,7 +91,7 @@ export const WORLD = {
     GROUND_Y: 0,
 
     TERRAIN_SIZE: 300,
-    PLAYABLE_RADIUS: 120,
+    PLAYABLE_RADIUS: 480,
 
     SKY_SCALE: [500, 250, 500],
     CLOUD_SCALE: [485, 240, 485],
@@ -437,7 +437,7 @@ export const WAGON = {
     MAX_CARRIED_BALES: 2,
 
     INITIAL_SPEED: 0,
-    MAX_SPEED: 10,
+    MAX_SPEED: 20,
 
     ACCELERATION: 3,
     BRAKE_FACTOR: 3,
