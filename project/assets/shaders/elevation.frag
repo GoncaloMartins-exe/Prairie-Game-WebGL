@@ -23,7 +23,7 @@ void main() {
     }
 
     // Luz
-    vec3 lightPos = vec3(100.0, 200.0, 100.0);
+    vec3 lightPos = vec3(80.0, 400.0, 60.0);
     vec3 lightDir = normalize(lightPos - vPosition);
     vec3 normal = normalize(vNormal);
 
