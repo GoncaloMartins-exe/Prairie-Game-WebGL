@@ -554,7 +554,7 @@ export const GRASS = {
 };
 
 export const GAMEPLAY = {
-    INITIAL_HP: 100,
+    INITIAL_HP: 200,
     HP_LOSS_PER_SECOND: 1,
 
     GAME_OVER_HP: 0,

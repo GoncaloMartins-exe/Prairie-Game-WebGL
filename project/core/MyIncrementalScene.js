@@ -114,10 +114,10 @@ export class MyIncrementalScene extends CGFscene {
         if (this.uiSystem) return;
 
         this.uiSystem = new UISystem(this.gameState, datGui, {
-            maxHealthDisplay: 300,
+            maxHealthDisplay: 200,
             maxDamageDisplay: 50,
-            maxHealDisplay: 150,
-            maxDeliveredBalesDisplay: 50,
+            maxHealDisplay: 200,
+            maxDeliveredBalesDisplay: HAY_BALE.SPAWN_COUNT,
             maxScoreDisplay: 600
         });
 
