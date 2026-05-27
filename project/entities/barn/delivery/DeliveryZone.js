@@ -29,9 +29,22 @@ export class DeliveryZone {
 
         if (wagon && this.intersects(wagon)) {
             if (wagon.hayBalesCount > 0) {
+                const balesToDeliver = wagon.hayBalesCount;
+
+                if (this.scene.gameState.registerDeliveredBales) {
+                    this.scene.gameState.registerDeliveredBales(balesToDeliver);
+                } else {
+                    this.scene.gameState.deliveredBales += balesToDeliver;
+                }
+
+                if (this.scene.gameState.restoreHealth) {
+                    const hpPerBale = 25; 
+                    this.scene.gameState.restoreHealth(hpPerBale * balesToDeliver);
+                }
+
                 wagon.hayBalesCount = 0;
-                
-                this.triggerDeliveryFeedback(); 
+
+                this.triggerDeliveryFeedback();
             }
         }
     }
