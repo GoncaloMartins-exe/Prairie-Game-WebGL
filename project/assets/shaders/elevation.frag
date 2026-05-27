@@ -12,9 +12,9 @@ uniform float terrainRepeat;
 
 void main() {
 
-    vec2 tiledUV = vTextureCoord;
-    vec4 texColor = texture2D(groundTexture, tiledUV);
-    vec4 pathMapTexture = texture2D(pathMap, tiledUV / terrainRepeat);
+    vec2 tiledUV = (vPosition.xz + 500.0) / 1000.0;
+    vec4 texColor = texture2D(groundTexture, tiledUV * terrainRepeat);
+    vec4 pathMapTexture = texture2D(pathMap, tiledUV);
 
     if (pathMapTexture.r > 0.5) {
         texColor.r *= 0.9;
@@ -23,7 +23,7 @@ void main() {
     }
 
     // Luz
-    vec3 lightPos = vec3(100.0, 200.0, 100.0);
+    vec3 lightPos = vec3(80.0, 400.0, 60.0);
     vec3 lightDir = normalize(lightPos - vPosition);
     vec3 normal = normalize(vNormal);
 
