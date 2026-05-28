@@ -151,6 +151,7 @@ export class SpawnSystem {
         return result.item;
     }
 
+    /** Attempts to place one hay bale while respecting gameplay spacing constraints. */
     _createHayBale({ hayBales, rocks = [], preferOnPath, maxAttempts, barnPos, sectorIndex = null, sectorTotal = null }) {
         const minBarnDistance = HAY_BALE.MIN_SPAWN_DISTANCE_FROM_BARN ?? 22;
         const minBaleDistance = HAY_BALE.MIN_SPAWN_DISTANCE_FROM_OTHER_BALES ?? 18;
@@ -179,6 +180,7 @@ export class SpawnSystem {
         return { item: null, attempts: maxAttempts };
     }
 
+    /** Attempts to place one static rock obstacle while keeping paths playable. */
     _createRock({ rocks, hayBales, preferOnPath, maxAttempts, barnPos, sectorIndex = null, sectorTotal = null }) {
         const minBarnDistance = ROCK.MIN_DISTANCE_FROM_BARN ?? 22;
         const minRockDistance = ROCK.MIN_DISTANCE_FROM_OTHER_ROCKS ?? 8;
@@ -217,6 +219,7 @@ export class SpawnSystem {
         return { item: null, attempts: maxAttempts };
     }
 
+    /** Adds an accepted bale to rendering, marker, and collision lists. */
     _acceptHayBale(bale, hayBales, arrowMarkers) {
         if (!bale) return false;
 
@@ -226,6 +229,7 @@ export class SpawnSystem {
         return true;
     }
 
+    /** Adds an accepted rock to rendering and collision lists. */
     _acceptRock(rock, rocks) {
         if (!rock) return false;
 
@@ -285,6 +289,7 @@ export class SpawnSystem {
         return 0;
     }
 
+    /** Samples the terrain path map at a world-space point. */
     getPathValueAt(x, z) {
         if (typeof this.terrain?.getPathValue !== 'function') return 0;
 

@@ -1,3 +1,11 @@
+/**
+ * Central project configuration.
+ *
+ * Most gameplay, layout, rendering, and performance tuning values are kept in
+ * this file so systems can stay deterministic and easy to rebalance. Positions
+ * marked as authored coordinates are converted through WorldLayout before use;
+ * they should not be manually pre-scaled here.
+ */
 export const TEXTURES = {
     SKY: 'assets/textures/world/sky/sky_gradient.png',
     CLOUDS: 'assets/textures/world/sky/sky_clouds_4k.png',

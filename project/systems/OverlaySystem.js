@@ -113,7 +113,12 @@ export class OverlaySystem {
         };
     }
 
-    /** Synchronizes overlay visibility and final-score text with game state. */
+    /**
+     * Synchronizes overlay visibility and final-score text with GameState.
+     *
+     * The overlay never changes gameplay state; keyboard handling in the scene
+     * decides when a run starts or restarts.
+     */
     update() {
         if (!this.root || !this.gameState) return;
 

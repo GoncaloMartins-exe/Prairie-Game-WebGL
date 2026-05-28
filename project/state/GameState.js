@@ -10,6 +10,8 @@ export class GameState {
         this.instantHeal = 0;
         this.deliveredBales = 0;
         this.score = 0;
+        // status drives OverlaySystem and gates active gameplay logic.
+        // Possible values: 'start', 'running', and 'gameover'.
         this.status = 'start';
         this.gameOver = false;
 
@@ -72,7 +74,12 @@ export class GameState {
         }
     }
 
-    /** Adds HP and latches the restored value for display. */
+    /**
+     * Adds HP and latches the restored value for display.
+     *
+     * Health is intentionally not capped so successful deliveries can build a
+     * buffer against future passive drain and rock damage.
+     */
     restoreHealth(amount) {
         if (this.status === 'start') return;
 

@@ -31,6 +31,8 @@ export class MyIncrementalScene extends CGFscene {
     constructor() {
         super();
 
+        // Rendered world objects. These are created during initWorldObjects()
+        // because WebCGF resources require an initialized scene/application.
         this.axis = null;
         this.skyDome = null;
         this.cloudLayer = null;
@@ -41,6 +43,9 @@ export class MyIncrementalScene extends CGFscene {
         this.rocks = [];
         this.arrowMarkers = [];
         this.deliveryZone = null;
+
+        // Gameplay state and systems. The scene coordinates these objects, but
+        // detailed behavior lives in the systems to avoid a monolithic scene file.
         this.gameState = null;
         this.showHitboxes = false;
         this._hitboxCube = null;
@@ -48,6 +53,8 @@ export class MyIncrementalScene extends CGFscene {
         this.collisionSystem = null;
         this.spawnSystem = null;
         this.gameplaySystem = null;
+
+        // DOM/canvas interface layers rendered above WebGL.
         this.overlaySystem = null;
         this.miniMapSystem = null;
         this.hudSystem = null;
@@ -69,6 +76,13 @@ export class MyIncrementalScene extends CGFscene {
         this.whiteFlowers = null;
     }
 
+    /**
+     * WebCGF initialization entrypoint.
+     *
+     * The order is important: cameras/lights/GL state are configured first, then
+     * world objects and systems are created. setUpdatePeriod(16) requests a
+     * regular update loop close to 60 FPS.
+     */
     init(application) {
         super.init(application);
 
@@ -81,6 +95,7 @@ export class MyIncrementalScene extends CGFscene {
         return true;
     }
 
+    /** Configures global WebGL state shared by all scene objects. */
     initGLState() {
         this.gl.clearColor(0.55, 0.75, 0.95, 1.0);
         this.gl.clearDepth(100.0);
@@ -90,6 +105,12 @@ export class MyIncrementalScene extends CGFscene {
         this.enableTextures(true);
     }
 
+    /**
+     * Creates scene entities and behavior systems.
+     *
+     * Terrain-dependent objects are positioned twice: first with their authored
+     * fallback values, then again after the height/path maps finish loading.
+     */
     initWorldObjects() {
         this.axis = new CGFaxis(this, DEBUG.AXIS_SIZE);
         this.skyDome = new SkyDome(this);
@@ -139,6 +160,9 @@ export class MyIncrementalScene extends CGFscene {
             updateInterval: GAMEPLAY.MINIMAP_UPDATE_INTERVAL ?? 0.12
         });
 
+        // Height/path maps are loaded asynchronously by image callbacks.
+        // Spawning before both are available would place objects at flat Y=0 or
+        // ignore path preferences, so the scene waits before final alignment.
         const checkTerrainReady = () => {
             if (this.terrain && this.terrain.pathData && this.terrain.heightData) {
                 this.alignAnchoredObjectsToTerrain();
@@ -183,6 +207,7 @@ export class MyIncrementalScene extends CGFscene {
         helpFolder.open();
     }
 
+    /** Builds the heightmapped terrain and the dense batched flora fields. */
     initTerrain() {
         const terrainSize = WORLD.TERRAIN_SIZE;
         const terrainDivisions = this._scaledCount(PERFORMANCE.TERRAIN_DIVISIONS ?? 250, 96);
@@ -250,6 +275,7 @@ export class MyIncrementalScene extends CGFscene {
         return bounded % 2 === 0 ? Math.min(baseCount, bounded + 1) : bounded;
     }
 
+    /** Creates barn geometry and its associated delivery-zone visual marker. */
     initBarn() {
         this.barn = new Barn(this);
         this.deliveryZone = new DeliveryZone(this);
@@ -267,6 +293,7 @@ export class MyIncrementalScene extends CGFscene {
         this.wagon?.alignToTerrain?.();
     }
 
+    /** Creates the initial camera; updateCamera() takes over after the wagon exists. */
     initCameras() {
         this.camera = new CGFcamera(
             CAMERA.FOV,
@@ -277,6 +304,7 @@ export class MyIncrementalScene extends CGFscene {
         );
     }
 
+    /** Configures the main sunlight used by terrain, props, barn, and wagon. */
     initLights() {
         this.lights[0].setPosition(...LIGHTING.SUN_POSITION);
         this.lights[0].setDiffuse(...LIGHTING.SUN_DIFFUSE);
@@ -285,17 +313,26 @@ export class MyIncrementalScene extends CGFscene {
         this.lights[0].update();
     }
 
-    /** Advances animation, movement, collision, gameplay, UI, and camera state. */
+    /**
+     * Advances one simulation frame.
+     *
+     * WebCGF passes time in milliseconds. The scene converts it to seconds and
+     * then runs systems in dependency order: input/state, movement, collision,
+     * gameplay rules, UI, camera, and shader animation timers.
+     */
     update(t) {
         const dt = this.lastTime === undefined ? 0 : (t - this.lastTime) / 1000.0;
         this.lastTime = t;
 
+        // Environment animations run even on the start/game-over screens.
         this.skyDome.update(dt);
         if (this.showClouds) this.cloudLayer.update(dt);
         if (this.showHorizon) this.horizonRing.update(dt);
 
         this.barn.update(dt);
 
+        // P and L are edge-triggered gameplay actions. Reading them once here
+        // prevents a held key from collecting or dropping several bales per frame.
         const gameplayInput = {
             pickupPressed: this.wasKeyPressedOnce('KeyP'),
             dropPressed: this.wasKeyPressedOnce('KeyL')
@@ -303,6 +340,8 @@ export class MyIncrementalScene extends CGFscene {
 
         this.handleSceneHotkeys();
 
+        // Movement, HP drain, collision damage, and pickup/drop are disabled
+        // until the player starts the run and after game over.
         const isRunning = this.gameState?.isRunning?.() ?? !this.gameState?.gameOver;
         if (this.wagon && isRunning) {
             this.wagon.update(dt);
@@ -330,6 +369,7 @@ export class MyIncrementalScene extends CGFscene {
             spawnSystem: this.spawnSystem
         });
 
+        // DOM systems render above WebGL and only read gameplay state here.
         this.hudSystem?.update({ wagon: this.wagon });
         this.overlaySystem?.update();
         this.miniMapSystem?.update({
@@ -342,6 +382,7 @@ export class MyIncrementalScene extends CGFscene {
         }, dt);
         this.updateCamera();
 
+        // Vegetation shaders use the accumulated time uniform for wind motion.
         this.grassField.update(dt);
         this.pinkFlowers.update(dt);
         this.whiteFlowers.update(dt);
@@ -378,6 +419,7 @@ export class MyIncrementalScene extends CGFscene {
         this.overlaySystem?.update();
     }
 
+    /** Reads keyboard state from whichever WebCGF interface object is active. */
     isKeyPressed(code) {
         if (this.inputInterface?.isKeyPressed) return this.inputInterface.isKeyPressed(code);
         if (this.gui?.isKeyPressed) return this.gui.isKeyPressed(code);
@@ -385,6 +427,7 @@ export class MyIncrementalScene extends CGFscene {
         return false;
     }
 
+    /** Returns true only on the first frame a key becomes pressed. */
     wasKeyPressedOnce(code) {
         const currentlyPressed = this.isKeyPressed(code);
         const previouslyPressed = this.previousTestKeys[code] === true;
@@ -392,6 +435,13 @@ export class MyIncrementalScene extends CGFscene {
         return currentlyPressed && !previouslyPressed;
     }
 
+    /**
+     * Updates the active camera mode.
+     *
+     * Modes 0 and 1 follow the wagon and use collision-aware placement. Mode 2
+     * keeps a fixed camera position while looking at the wagon. Mode 3 is loose
+     * camera, where the scene stops overriding the WebCGF camera transform.
+     */
     updateCamera() {
         if (!this.wagon) return;
 
@@ -517,6 +567,13 @@ export class MyIncrementalScene extends CGFscene {
         this.lastTarget = [target[0], target[1], target[2]];
     }
 
+    /**
+     * Renders the scene in back-to-front logical order.
+     *
+     * Background elements are drawn first, then terrain/flora, then gameplay
+     * entities and transparent feedback effects. UI overlays are not drawn here;
+     * they are DOM/canvas layers managed by their own systems.
+     */
     display() {
         this.gl.viewport(0, 0, this.gl.canvas.width, this.gl.canvas.height);
         this.gl.clear(this.gl.COLOR_BUFFER_BIT | this.gl.DEPTH_BUFFER_BIT);
@@ -525,15 +582,18 @@ export class MyIncrementalScene extends CGFscene {
         this.loadIdentity();
         this.applyViewMatrix();
 
+        // Environment background.
         this.skyDome.display();
         if (this.showClouds) this.cloudLayer.display();
         if (this.showHorizon) this.horizonRing.display();
 
+        // Terrain and batched vegetation.
         this.terrain.display();
         this.grassField.display();
         this.pinkFlowers.display();
         this.whiteFlowers.display();
         
+        // Gameplay entities and landmarks.
         if (this.wagon) this.wagon.display();
 
         this.barn.display();
@@ -551,6 +611,7 @@ export class MyIncrementalScene extends CGFscene {
             marker.display();
         }
 
+        // Feedback and debug overlays are drawn last so they remain readable.
         this.setActiveShader(this.defaultShader);
         this.deliveryZone.display();
         this.setActiveShader(this.defaultShader);
@@ -619,6 +680,7 @@ export class MyIncrementalScene extends CGFscene {
         return idealPos;
     }
 
+    /** Raycasts from the camera target to the desired camera position against an AABB. */
     _raycastAABB(origin, dir, box) {
         const min = [box.cx - box.hw, box.cy - box.hh, box.cz - box.hd];
         const max = [box.cx + box.hw, box.cy + box.hh, box.cz + box.hd];
@@ -641,6 +703,7 @@ export class MyIncrementalScene extends CGFscene {
         return tmax < 0 ? null : tmin;
     }
 
+    /** Raycasts from the camera target to the desired camera position against a sphere. */
     _raycastSphere(origin, dir, center, radius) {
         const oc = [origin[0] - center[0], origin[1] - center[1], origin[2] - center[2]];
         const b = 2.0 * (oc[0]*dir[0] + oc[1]*dir[1] + oc[2]*dir[2]);
@@ -651,6 +714,7 @@ export class MyIncrementalScene extends CGFscene {
         return t > 0 ? t : null;
     }
 
+    /** Returns terrain height through SpawnSystem so all gameplay placement uses one sampler. */
     getTerrainHeight(x, z) {
         if (this.spawnSystem) {
             return this.spawnSystem.getTerrainHeight(x, z);

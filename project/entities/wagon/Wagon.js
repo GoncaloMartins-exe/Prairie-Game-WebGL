@@ -127,6 +127,7 @@ export class Wagon {
         this.cargoBaleModels = [];
     }
 
+    /** Selects the OBJ frame used for the horse animation. */
     setHorse(index) {
         if (index >= 0 && index < this.horses.length) {
             this.activeHorseIndex = index;
@@ -165,6 +166,8 @@ export class Wagon {
             wheel.update(dt);
         }
 
+        // Horse animation speed follows wagon movement. When stationary, the
+        // first frame is used unless the front assembly is still steering.
         if (Math.abs(this.speed) > 0.01) {
             
             if (this.activeHorseIndex === 0) {
@@ -220,6 +223,7 @@ export class Wagon {
         }
     }
 
+    /** Draws an axle cylinder centered on the local origin and aligned on X. */
     displayAxleCentered(length) {
         this.axleAppearance.apply();
 

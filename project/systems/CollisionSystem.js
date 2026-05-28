@@ -86,8 +86,8 @@ export class CollisionSystem {
             if (!isPickup && hit) {
                 this._applyDamage(wagon, object, gameState);
 
-                // The wagon may have been restored to its previous safe transform.
-                // Recompute the proxy centers before testing any remaining objects.
+                // Obstacle resolution can move the wagon out of overlap.
+                // Recompute proxy centers before testing remaining objects.
                 frontPos = wagon.getFrontPosition();
                 rearPos = wagon.getRearPosition();
             }
@@ -98,6 +98,7 @@ export class CollisionSystem {
         }
     }
 
+    /** Prunes picked-up/delivered objects from the active collision list. */
     _removeInactiveObjects(objects) {
         for (let i = objects.length - 1; i >= 0; i--) {
             if (!objects[i]?.isCollidable?.()) {
@@ -106,6 +107,7 @@ export class CollisionSystem {
         }
     }
 
+    /** Resolves wagon radius proxies against an object's AABB collision boxes. */
     _resolveAABBObject(wagon, object, frontPos, rearPos, frontR, rearR) {
         for (const box of object.getCollisionBoxes()) {
             const frontPen = this._sphereAABBPenetration(frontPos, frontR, box);
@@ -128,6 +130,7 @@ export class CollisionSystem {
         return false;
     }
 
+    /** Resolves wagon radius proxies against a circular object proxy. */
     _resolveSphereObject(wagon, object, frontPos, rearPos, frontR, rearR, isPickup) {
         const objectPosition = object.getPosition();
         const objectRadius = object.getCollisionRadius();
@@ -154,11 +157,13 @@ export class CollisionSystem {
         return { hit, collectibleDistance: Infinity };
     }
 
+    /** Chooses the deeper front/rear penetration for stable separation. */
     _selectPenetration(a, b) {
         if (a && b) return a.depth >= b.depth ? a : b;
         return a ?? b ?? null;
     }
 
+    /** Computes horizontal circle-overlap depth and normal. */
     _circlePenetration(center, radius, objectPosition, objectRadius) {
         const dx = center[0] - objectPosition[0];
         const dz = center[2] - objectPosition[2];
@@ -179,6 +184,7 @@ export class CollisionSystem {
         };
     }
 
+    /** Separates the wagon from an obstacle without applying a bounce impulse. */
     _stopWagonAtObstacle(wagon, penetration) {
         if (!penetration) {
             wagon.speed = 0;
@@ -202,6 +208,7 @@ export class CollisionSystem {
         }
     }
 
+    /** Applies obstacle damage with a cooldown so one overlap is not counted every frame. */
     _applyDamage(wagon, object, gameState) {
         if (this.cooldownTimer > 0) return;
 
@@ -213,6 +220,7 @@ export class CollisionSystem {
         this.cooldownTimer = this.damageCooldown;
     }
 
+    /** Computes horizontal sphere-vs-AABB penetration for barn collision boxes. */
     _sphereAABBPenetration(center, radius, box) {
         const minX = box.cx - box.hw;
         const maxX = box.cx + box.hw;

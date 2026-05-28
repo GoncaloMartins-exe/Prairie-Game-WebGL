@@ -95,6 +95,7 @@ export class GameplaySystem {
         }
     }
 
+    /** Collects the nearest valid bale, preferring the one detected by CollisionSystem. */
     pickupNearestBale(wagon, hayBales) {
         const bale = wagon.nearbyBale ?? this.findNearestBale(wagon, hayBales, this.pickupRadius);
         if (!bale) return false;
@@ -104,6 +105,7 @@ export class GameplaySystem {
         return picked;
     }
 
+    /** Fallback proximity search used if the collision system has no nearby bale cached. */
     findNearestBale(wagon, hayBales, radius = this.pickupRadius) {
         if (!wagon) return null;
 
@@ -204,6 +206,7 @@ export class GameplaySystem {
         }
     }
 
+    /** Horizontal distance helper; gameplay intentionally ignores vertical terrain differences. */
     distanceXZ(a, b) {
         const dx = a[0] - b[0];
         const dz = a[2] - b[2];

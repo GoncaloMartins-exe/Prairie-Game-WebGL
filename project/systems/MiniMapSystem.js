@@ -87,7 +87,12 @@ export class MiniMapSystem {
         this.draw(context);
     }
 
-    /** Renders the current gameplay state to the minimap canvas. */
+    /**
+     * Renders the current gameplay state to the minimap canvas.
+     *
+     * Draw order mirrors gameplay priority: map background first, static hazards,
+     * collectables, delivery area, barn landmark, then the wagon on top.
+     */
     draw({ wagon, barn, deliveryZone, hayBales = [], rocks = [], terrainSize = WORLD.TERRAIN_SIZE }) {
         const ctx = this.ctx;
         const s = this.size;

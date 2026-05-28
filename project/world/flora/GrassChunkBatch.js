@@ -58,6 +58,7 @@ export class GrassChunkBatch extends CGFobject {
         this._visibleLastFrame = true;
     }
 
+    /** Builds all billboard quads for every logical chunk in the batch. */
     initBuffers() {
         this.vertices = [];
         this.indices = [];

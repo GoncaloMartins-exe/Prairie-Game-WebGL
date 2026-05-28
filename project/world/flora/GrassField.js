@@ -3,6 +3,13 @@ import { CGFappearance, CGFshader, CGFtexture } from "../../lib/CGF.js";
 import { GrassChunkBatch } from "./GrassChunkBatch.js";
 
 
+/**
+ * Dense billboard vegetation field used for grass and flower patches.
+ *
+ * The same class is reused with different textures and dimensions. It batches
+ * logical chunks into larger meshes, shares shader resources across all fields,
+ * and culls distant batches without changing the authored local density.
+ */
 export class GrassField {
 
     constructor(scene, texture, terrainSize = 1000.0,chunksX = 15, chunksZ = 15, chunkGridSize = 32, spacing = 2.2, height = 1, width = 2, blades = 3) {
@@ -125,10 +132,12 @@ export class GrassField {
         this.appearance.setTexture(this.texture);
     }
 
+    /** Advances the wind shader time used by this vegetation layer. */
     update(deltaTime) {
         this.time += deltaTime;
     }
 
+    /** Applies the vegetation shader/textures and renders visible batches. */
     display() {
         this.scene.setActiveShader(this.shader);
         this.shader.setUniformsValues({

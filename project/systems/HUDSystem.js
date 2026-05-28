@@ -143,6 +143,7 @@ export class HUDSystem {
         document.body.appendChild(this.root);
     }
 
+    /** Creates a reusable translucent panel matching the minimap/overlay style. */
     _createPanel(style = {}) {
         const panel = document.createElement('div');
         Object.assign(panel.style, {
@@ -156,6 +157,7 @@ export class HUDSystem {
         return panel;
     }
 
+    /** Creates one compact labeled statistic block for the top HUD bar. */
     _createSmallStat(label, color) {
         const root = this._createPanel({ minWidth: '72px', textAlign: 'center' });
         const labelNode = document.createElement('div');
@@ -180,6 +182,7 @@ export class HUDSystem {
         return { root, value };
     }
 
+    /** Creates temporary damage/healing feedback chips. */
     _createFeedbackChip(color, label) {
         const chip = document.createElement('div');
         Object.assign(chip.style, {
@@ -285,6 +288,7 @@ export class HUDSystem {
         return 'linear-gradient(90deg, #39d45c, #b9f26c)';
     }
 
+    /** Avoids unnecessary DOM writes by applying updates only when values change. */
     _setIfChanged(key, value, apply) {
         if (this._lastValues[key] === value) return;
         this._lastValues[key] = value;
