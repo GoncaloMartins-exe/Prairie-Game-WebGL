@@ -6,9 +6,11 @@ import {
 } from '../../core/SceneConstants.js';
 
 class HorizonCylinder extends CGFobject {
-    constructor(scene, slices = 160) {
+    constructor(scene, slices = 160, topV = 0.36, bottomV = 0.72) {
         super(scene);
         this.slices = slices;
+        this.topV = topV;
+        this.bottomV = bottomV;
         this.initBuffers();
     }
 
@@ -31,8 +33,8 @@ class HorizonCylinder extends CGFobject {
             this.normals.push(-x, 0, -z);
 
             const u = i / this.slices;
-            this.texCoords.push(u, 1);
-            this.texCoords.push(u, 0);
+            this.texCoords.push(u, this.bottomV);
+            this.texCoords.push(u, this.topV);
         }
 
         for (let i = 0; i < this.slices; i++) {
@@ -53,7 +55,12 @@ class HorizonCylinder extends CGFobject {
 export class HorizonRing {
     constructor(scene) {
         this.scene = scene;
-        this.mesh = new HorizonCylinder(scene, 160);
+        this.mesh = new HorizonCylinder(
+            scene,
+            160,
+            WORLD.HORIZON_TEX_TOP_V ?? 0.36,
+            WORLD.HORIZON_TEX_BOTTOM_V ?? 0.72
+        );
 
         this.appearance = new CGFappearance(scene);
         this.appearance.setAmbient(1.0, 1.0, 1.0, 1.0);

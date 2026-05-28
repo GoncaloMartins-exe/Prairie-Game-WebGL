@@ -2,13 +2,13 @@ import { CGFobject } from '../../lib/CGF.js';
 
 export class GrassChunk extends CGFobject {
 
-    constructor(scene, posX = 0, posZ = 0, height = 1.5, width = 0.08, gridSize = 64, spacing = 0.5) {
+    constructor(scene, posX = 0, posZ = 0, height = 1.5, width = 0.08, gridSize = 64, spacing = 0.5, blades = 3) {
         super(scene);
 
         this.posX = posX;
         this.posZ = posZ;
 
-        this.blades = 3;
+        this.blades = Math.max(1, blades ?? 3);
 
         this.height = height;
         this.width = width;

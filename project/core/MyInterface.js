@@ -28,8 +28,13 @@ export class MyInterface extends CGFinterface {
         scene.inputInterface = this;
         scene.interface = this;
 
+        let guiVisible = false;
         if (typeof scene.initGui === 'function') {
-            scene.initGui(this.datGui);
+            guiVisible = scene.initGui(this.datGui) !== false;
+        }
+
+        if (!guiVisible && this.datGui?.domElement?.style) {
+            this.datGui.domElement.style.display = 'none';
         }
 
         this.initialized = true;
@@ -53,6 +58,7 @@ export class MyInterface extends CGFinterface {
     isGameplayKey(code) {
         return [
             'KeyW', 'KeyA', 'KeyS', 'KeyD', 'KeyP', 'KeyL', 'KeyR',
+            'KeyC', 'KeyY', 'Enter', 'Space',
             'Digit0', 'Digit1', 'Digit2', 'Digit3'
         ].includes(code);
     }

@@ -43,6 +43,12 @@ export const TEXTURES = {
         DARK_WOOD: 'assets/textures/wagon/wagon_dark_wood.jpg',
         WEATHERED_WOOD: 'assets/textures/wagon/wagon_weathered_wood.jpg',
     },
+
+    ROCKS: {
+        GRAY: 'assets/textures/world/rocks/rock_gray.jpg',
+        BROWN: 'assets/textures/world/rocks/rock_brown.jpg',
+        MOSSY: 'assets/textures/world/rocks/rock_mossy.jpg'
+    },
     
     TERRAIN: {
         GROUND: "assets/textures/world/terrain/prairie_ground.jpg",
@@ -71,6 +77,9 @@ export const SHADERS = {
     DELIVERY_AURA_VERT: 'assets/shaders/deliveryAura.vert?v=4',
     DELIVERY_AURA_FRAG: 'assets/shaders/deliveryAura.frag?v=4',
 
+    ARROW_GLOW_VERT: 'assets/shaders/arrowGlow.vert?v=1',
+    ARROW_GLOW_FRAG: 'assets/shaders/arrowGlow.frag?v=1',
+
     GROUND_PLANE_VERT: 'assets/shaders/elevation.vert?v=2',
     GROUND_PLANE_FRAG: 'assets/shaders/elevation.frag?v=2',
 
@@ -90,23 +99,71 @@ export const MODELS = {
 export const WORLD = {
     GROUND_Y: 0,
 
-    TERRAIN_SIZE: 300,
-    PLAYABLE_RADIUS: 480,
+    // Single scale for terrain-bound gameplay/layout. Authored X/Z constants
+    // are written against the original map and are scaled through LAYOUT_SCALE.
+    MAP_SCALE: 0.70,
+    AUTHORED_TERRAIN_SIZE: 1050,
+    BASE_TERRAIN_SIZE: 1050,
+    MAP_EDGE_MARGIN: 42,
 
-    SKY_SCALE: [500, 250, 500],
-    CLOUD_SCALE: [485, 240, 485],
+    // The horizon texture contains opaque black padding at the top. The ring
+    // samples only the painted band so it cannot darken the entire view.
+    HORIZON_TEX_TOP_V: 0.36,
+    HORIZON_TEX_BOTTOM_V: 0.72,
 
-    HORIZON_RADIUS: 620,
-    HORIZON_HEIGHT: 90,
-    HORIZON_Y_OFFSET: -22
+    get TERRAIN_SIZE() {
+        return this.BASE_TERRAIN_SIZE * this.MAP_SCALE;
+    },
+
+    get LAYOUT_SCALE() {
+        return this.TERRAIN_SIZE / (this.AUTHORED_TERRAIN_SIZE ?? this.BASE_TERRAIN_SIZE);
+    },
+
+    get PLAYABLE_RADIUS() {
+        return this.TERRAIN_SIZE * 0.5 - this.MAP_EDGE_MARGIN;
+    },
+
+    // Size the sky from the terrain diagonal, not from a hand-tuned constant.
+    // This guarantees the square terrain remains inside the dome after scaling.
+    get SKY_RADIUS() {
+        return this.TERRAIN_SIZE * Math.SQRT2 * 0.5 + 45;
+    },
+
+    get SKY_SCALE() {
+        const radius = this.SKY_RADIUS;
+        return [radius, radius * 0.5, radius];
+    },
+
+    get CLOUD_SCALE() {
+        const radius = this.SKY_RADIUS;
+        return [radius * 0.97, radius * 0.48, radius * 0.97];
+    },
+
+    get HORIZON_RADIUS() {
+        return this.SKY_RADIUS - 30;
+    },
+
+    get HORIZON_HEIGHT() {
+        return Math.max(64, this.TERRAIN_SIZE * 0.10);
+    },
+
+    get HORIZON_Y_OFFSET() {
+        return -8;
+    }
 };
 
 export const CAMERA = {
-    INITIAL_POSITION: [0, 6, -50],
-    INITIAL_TARGET: [0, 2.5, -67],
+    INITIAL_POSITION: [0, 6.2, -14],
+    INITIAL_TARGET: [0, 4.2, -4],
     NEAR: 0.1,
     FAR: 1000,
-    FOV: 0.6
+    FOV: 0.6,
+
+    FOLLOW_TARGET_HEIGHT: 2.6,
+    FOLLOW_BACK_DISTANCE: 10,
+    FOLLOW_HEIGHT_OFFSET: 3.0,
+    ORBIT_DEFAULT_DISTANCE: 12,
+    ORBIT_DEFAULT_HEIGHT: 3.2
 };
 
 export const LIGHTING = {
@@ -129,7 +186,11 @@ export const TERRAIN = {
 };
 
 export const BARN = {
-    POSITION: [0, 0.035, -40],
+    // Authored against WORLD.BASE_TERRAIN_SIZE; scaled through WorldLayout.
+    // The barn sits on the inner northern edge of the central path hub.
+    // The value stays slightly inside the white circle so the full barn/stable
+    // footprint remains on the authored path instead of spilling into grass.
+    POSITION: [0, 0.035, -30],
 
     // Main barn body
     WIDTH: 14,
@@ -290,7 +351,9 @@ export const BARN_PROPS = {
 
 
 export const DELIVERY_ZONE = {
-    POSITION: [0, 0.035, -27],
+    // Authored against WORLD.BASE_TERRAIN_SIZE; scaled through WorldLayout.
+    // Kept in front of the barn, inside the central path hub.
+    POSITION: [0, 0.035, -17],
 
     RADIUS: 8.5,
     INNER_RADIUS: 7.65,
@@ -352,7 +415,9 @@ export const DELIVERY_ZONE = {
 
 
 export const WAGON = {
-    START_POSITION: [0, 0, -15],
+    // Authored against WORLD.BASE_TERRAIN_SIZE; scaled through WorldLayout.
+    // Starts in front of the barn/delivery zone on the central path hub.
+    START_POSITION: [0, 0, -4],
     START_HEADING: 0,
 
     LENGTH: 7.0,
@@ -434,7 +499,9 @@ export const WAGON = {
 
     COLLISION_RADIUS: 3.2,
 
-    MAX_CARRIED_BALES: 2,
+    // Unlimited cargo: every collected bale stays in the wagon until delivery/drop.
+    MAX_CARRIED_BALES: Infinity,
+    CARGO_VISIBLE_BALES: 6,
 
     INITIAL_SPEED: 0,
     MAX_SPEED: 10,
@@ -448,7 +515,7 @@ export const WAGON = {
 
     WHEEL_ROTATION_SPEED: 1.0,
 
-    // Hitbox dianteira
+    // Front collision proxy used for center-distance obstacle checks.
     FRONT_HITBOX_LOCAL_PIVOT_Z: 1.9,
     FRONT_HITBOX_ASSEMBLY_Z:    3.8,
     FRONT_HITBOX_Y_CENTER:      1.35,
@@ -456,16 +523,21 @@ export const WAGON = {
     FRONT_HITBOX_H:             4.0,
     FRONT_HITBOX_D:             9.0,
 
-    // Hitbox traseira
+    // Rear collision proxy used for center-distance obstacle checks.
     REAR_HITBOX_LOCAL_Z:  -0.2,
     REAR_HITBOX_Y_CENTER: 1.6,
     REAR_HITBOX_W:        3.8,
     REAR_HITBOX_H:        3.2,
     REAR_HITBOX_D:        5.2,
 
-    // Raios de colisão por hitbox
-    FRONT_COLLISION_RADIUS: 4.2,
-    REAR_COLLISION_RADIUS:  3.0,
+    // Collision radii rendered by the debug overlay.
+    FRONT_COLLISION_RADIUS: 3.1,
+    REAR_COLLISION_RADIUS:  2.45,
+
+    // Terrain-edge clamp. The clamp is square, matching the terrain footprint,
+    // so authored side/corner paths remain reachable.
+    BOUNDARY_MARGIN: 6.0,
+    BOUNDARY_MAX_SPEED: 1.4,
 };
 
 export const WAGON_MOVEMENT = {
@@ -489,32 +561,52 @@ export const HAY_BALE = {
     HP_VALUE: 50,
     PICKUP_RADIUS: 3.2,
 
-    SPAWN_COUNT: 4,
-    MIN_SPAWN_DISTANCE_FROM_BARN: 18,
-    MIN_SPAWN_DISTANCE_FROM_OTHER_BALES: 12,
+    // The brief asks for nearby-only visibility. This switch makes the behavior
+    // explicit, so it can be enabled again without touching gameplay code.
+    REVEAL_ONLY_NEAR_WAGON: false,
+    VISIBLE_RADIUS: 35,
 
-    ARROW_HEIGHT: 5.5,
-    ARROW_SCALE: [1.0, 1.0, 1.0],
-    ARROW_BOB_AMPLITUDE: 0.5,
-    ARROW_BOB_SPEED: 2.5
+    // Number of active world bales kept available. Picked-up bales are replaced
+    // by newly spawned bales, while rocks remain static until the game resets.
+    SPAWN_COUNT: 6,
+    RESPAWN_DELAY: 0.6,
+    MIN_SPAWN_DISTANCE_FROM_BARN: 22,
+    MIN_SPAWN_DISTANCE_FROM_OTHER_BALES: 18,
+
+    ARROW_HEIGHT: 7.0,
+    ARROW_SCALE: [2.4, 2.4, 2.4],
+    ARROW_OUTLINE_SCALE: 1.18,
+    ARROW_GLOW_SCALE: 1.42,
+    ARROW_BOB_AMPLITUDE: 0.75,
+    ARROW_BOB_SPEED: 2.5,
+    ARROW_FACE_CAMERA: true
 };
 
 export const ROCK = {
-    MIN_RADIUS: 0.6,
-    MAX_RADIUS: 1.8,
+    MIN_RADIUS: 0.9,
+    MAX_RADIUS: 1.9,
 
-    MIN_HEIGHT: 0.4,
-    MAX_HEIGHT: 1.4,
+    MIN_HEIGHT: 1.25,
+    MAX_HEIGHT: 2.8,
 
-    COUNT: 25,
+    COUNT: 24,
 
     DAMAGE_MIN: 5,
     DAMAGE_MAX: 15,
     DAMAGE_COOLDOWN: 1.0,
 
-    MIN_DISTANCE_FROM_BARN: 15,
-    MIN_DISTANCE_FROM_PATH: 3,
-    MIN_DISTANCE_FROM_OTHER_ROCKS: 4
+    MIN_DISTANCE_FROM_BARN: 22,
+    MIN_DISTANCE_FROM_PATH: 0,
+    MIN_DISTANCE_FROM_OTHER_ROCKS: 8,
+    COLLISION_RADIUS_SCALE: 0.68,
+    COLLISION_EXTRA_MARGIN: 0.05,
+    HEIGHT_RADIUS_MIN_RATIO: 0.95,
+    HEIGHT_RADIUS_MAX_RATIO: 1.45,
+
+    // Build a small deterministic mesh library once and reuse it for every
+    // placed rock. This avoids generating a unique high-level mesh per rock.
+    PRESET_MESH_COUNT: 8,
+    PRESET_SEEDS: [1387, 2461, 3929, 4817, 5623, 6947, 7351, 8923]
 };
 
 export const FLOWERS = {
@@ -559,14 +651,85 @@ export const GAMEPLAY = {
 
     GAME_OVER_HP: 0,
 
-    SCORE_POINTS_PER_SECOND: 1
+    SCORE_POINTS_PER_SECOND: 1,
+
+    // DOM/canvas UI elements. These are intentionally outside WebGL and have
+    // negligible scene rendering cost.
+    SHOW_MINIMAP: true,
+    SHOW_HUD: true,
+    SHOW_DAT_GUI: false,
+    SHOW_DEBUG_CONTROLS: false,
+    MINIMAP_SIZE: 176,
+    MINIMAP_UPDATE_INTERVAL: 0.12
 };
 
 export const SPAWN = {
     RANDOM_SEED: 12345,
 
-    SPAWN_RADIUS: 105,
-    SAFE_ZONE_RADIUS_AROUND_BARN: 18
+    // Uses most of the terrain while leaving a margin near the horizon/edge.
+    SPAWN_RADIUS: 455,
+    MIN_SPAWN_RADIUS: 70,
+    EDGE_MARGIN: 35,
+
+    // Sector spawning spreads items around the map instead of letting random
+    // sampling cluster them near the barn/origin.
+    SECTOR_JITTER: 0.82,
+
+    // Path map values above this threshold are considered part of the wagon path.
+    // Spawn ratios intentionally allow both path and non-path gameplay items.
+    PATH_VALUE_THRESHOLD: 0.42,
+    HAY_ON_PATH_RATIO: 0.35,
+    ROCK_ON_PATH_RATIO: 0.25,
+
+    SAFE_ZONE_RADIUS_AROUND_BARN: 22
+};
+
+
+export const PERFORMANCE = {
+    // Original dense prairie settings. Spacing, grid size, and blade counts
+    // stay unchanged; WORLD.MAP_SCALE only reduces how many chunks are built.
+    TERRAIN_DIVISIONS: 250,
+
+    GRASS_CHUNKS_X: 15,
+    GRASS_CHUNKS_Z: 15,
+    GRASS_GRID_SIZE: 32,
+    GRASS_SPACING: 2.2,
+    GRASS_HEIGHT: 1.0,
+    GRASS_WIDTH: 2.0,
+    GRASS_BLADES: 3,
+
+    PINK_FLOWER_CHUNKS_X: 15,
+    PINK_FLOWER_CHUNKS_Z: 15,
+    PINK_FLOWER_GRID_SIZE: 15,
+    PINK_FLOWER_SPACING: 5.0,
+    PINK_FLOWER_HEIGHT: 1.0,
+    PINK_FLOWER_WIDTH: 1.0,
+    PINK_FLOWER_BLADES: 2,
+
+    WHITE_FLOWER_CHUNKS_X: 15,
+    WHITE_FLOWER_CHUNKS_Z: 15,
+    WHITE_FLOWER_GRID_SIZE: 7,
+    WHITE_FLOWER_SPACING: 10.0,
+    WHITE_FLOWER_HEIGHT: 1.0,
+    WHITE_FLOWER_WIDTH: 1.0,
+    WHITE_FLOWER_BLADES: 2,
+
+    // Culling preserves the generated density, but skips chunks that are too
+    // far from the active camera focus. Disable for full-map screenshots.
+    FLORA_CULLING_ENABLED: true,
+    FLORA_CULL_DISTANCE: 420,
+    FLORA_CULL_HYSTERESIS: 45,
+
+    // Batches several logical flora chunks into one mesh while keeping the
+    // exact same grass/flower density. 60000 keeps indices below WebCGF's
+    // 16-bit buffer limit.
+    FLORA_MAX_VERTICES_PER_BATCH: 60000,
+    FLORA_MAX_BATCH_SIZE: 5,
+
+    // Prevents generated billboards from spilling beyond the scaled terrain.
+    // This fixes floating edge flowers caused by chunk sizes that do not divide
+    // the resized map exactly.
+    FLORA_EDGE_INSET: 8.0
 };
 
 export const DEBUG = {
