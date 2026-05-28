@@ -1,8 +1,3 @@
-export const SCALE = {
-    // World-space values are expressed in meter-like units.
-    UNIT: 1.0
-};
-
 export const TEXTURES = {
     SKY: 'assets/textures/world/sky/sky_gradient.png',
     CLOUDS: 'assets/textures/world/sky/sky_clouds_4k.png',
@@ -119,10 +114,6 @@ export const WORLD = {
         return this.TERRAIN_SIZE / (this.AUTHORED_TERRAIN_SIZE ?? this.BASE_TERRAIN_SIZE);
     },
 
-    get PLAYABLE_RADIUS() {
-        return this.TERRAIN_SIZE * 0.5 - this.MAP_EDGE_MARGIN;
-    },
-
     // Size the sky from the terrain diagonal, not from a hand-tuned constant.
     // This guarantees the square terrain remains inside the dome after scaling.
     get SKY_RADIUS() {
@@ -170,19 +161,6 @@ export const LIGHTING = {
     SUN_POSITION: [80, 120, 60, 1],
     SUN_DIFFUSE: [1.0, 0.96, 0.88, 1.0],
     SUN_AMBIENT: [0.42, 0.42, 0.42, 1.0]
-};
-
-export const TERRAIN = {
-    SIZE: 1000,
-    PLACEHOLDER_TEXTURE_REPEAT: 80,
-
-    MAX_HEIGHT: 4.0,
-    MIN_HEIGHT: -0.3,
-    SUBDIVISIONS: 128,
-
-    PATH_WIDTH: 8,
-    PATH_TEXTURE_REPEAT: 20,
-    GROUND_TEXTURE_REPEAT: 35
 };
 
 export const BARN = {
@@ -609,42 +587,6 @@ export const ROCK = {
     PRESET_SEEDS: [1387, 2461, 3929, 4817, 5623, 6947, 7351, 8923]
 };
 
-export const FLOWERS = {
-    PATCH_COUNT: 18,
-    FLOWERS_PER_PATCH_MIN: 8,
-    FLOWERS_PER_PATCH_MAX: 22,
-
-    STEM_HEIGHT_MIN: 0.25,
-    STEM_HEIGHT_MAX: 0.65,
-
-    PETAL_RADIUS_MIN: 0.08,
-    PETAL_RADIUS_MAX: 0.18,
-
-    SCALE_MIN: 0.7,
-    SCALE_MAX: 1.3,
-
-    PATCH_RADIUS_MIN: 2.0,
-    PATCH_RADIUS_MAX: 5.0
-};
-
-export const GRASS = {
-    PATCH_COUNT: 35,
-
-    PATCH_RADIUS_MIN: 3,
-    PATCH_RADIUS_MAX: 8,
-
-    BLADE_HEIGHT_MIN: 0.25,
-    BLADE_HEIGHT_MAX: 0.9,
-
-    BLADE_WIDTH: 0.04,
-
-    DENSE_GRASS_PER_PATCH: 60,
-    DEAD_GRASS_PER_PATCH: 35,
-
-    WIND_AMPLITUDE: 0.15,
-    WIND_SPEED: 1.5
-};
-
 export const GAMEPLAY = {
     INITIAL_HP: 200,
     HP_LOSS_PER_SECOND: 1,
@@ -658,7 +600,7 @@ export const GAMEPLAY = {
     SHOW_MINIMAP: true,
     SHOW_HUD: true,
     SHOW_DAT_GUI: false,
-    SHOW_DEBUG_CONTROLS: false,
+    SHOW_CONTROL_REFERENCE: false,
     MINIMAP_SIZE: 176,
     MINIMAP_UPDATE_INTERVAL: 0.12
 };
@@ -667,13 +609,8 @@ export const SPAWN = {
     RANDOM_SEED: 12345,
 
     // Uses most of the terrain while leaving a margin near the horizon/edge.
-    SPAWN_RADIUS: 455,
     MIN_SPAWN_RADIUS: 70,
     EDGE_MARGIN: 35,
-
-    // Sector spawning spreads items around the map instead of letting random
-    // sampling cluster them near the barn/origin.
-    SECTOR_JITTER: 0.82,
 
     // Path map values above this threshold are considered part of the wagon path.
     // Spawn ratios intentionally allow both path and non-path gameplay items.
@@ -681,7 +618,6 @@ export const SPAWN = {
     HAY_ON_PATH_RATIO: 0.35,
     ROCK_ON_PATH_RATIO: 0.25,
 
-    SAFE_ZONE_RADIUS_AROUND_BARN: 22
 };
 
 
@@ -739,6 +675,4 @@ export const DEBUG = {
     SHOW_CLOUDS: true,
     SHOW_HORIZON: true,
 
-    SHOW_COLLISION_RADII: false,
-    SHOW_SPAWN_POINTS: false
 };

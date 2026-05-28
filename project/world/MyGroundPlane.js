@@ -47,7 +47,7 @@ export class MyGroundPlane extends CGFobject {
 
         const half = this.size / 2;
         
-        // Vertices, Normals e Coordenadas da Textura
+        // Vertices, normals, and texture coordinates
         for (let z = 0; z <= this.nrDivs; z++) {
             for (let x = 0; x <= this.nrDivs; x++) {
 

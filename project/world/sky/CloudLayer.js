@@ -1,9 +1,10 @@
-import { CGFappearance, CGFtexture } from '../../lib/CGF.js';
+import { CGFappearance, CGFshader, CGFtexture } from '../../lib/CGF.js';
 import { MyCloudHalfSphere } from '../../primitives/MyCloudHalfSphere.js';
 
 import {
     WORLD,
-    TEXTURES
+    TEXTURES,
+    SHADERS
 } from '../../core/SceneConstants.js';
 
 export class CloudLayer {
@@ -23,13 +24,14 @@ export class CloudLayer {
         this.appearance.setShininess(1.0);
 
         this.texture = new CGFtexture(scene, TEXTURES.CLOUDS);
+        this.shader = new CGFshader(scene.gl, SHADERS.CLOUD_VERT, SHADERS.CLOUD_FRAG);
 
         this.appearance.setTexture(this.texture);
         this.appearance.setTextureWrap('REPEAT', 'CLAMP_TO_EDGE');
 
-        // Slow rotation gives the cloud layer a subtle drifting feeling
-        // without needing the previous procedural cloud shader.
+        // Mesh rotation and shader UV drift combine into a slow moving cloud layer.
         this.rotationSpeed = 0.012;
+        this.alpha = 0.78;
     }
 
     update(dt) {
@@ -42,7 +44,12 @@ export class CloudLayer {
         const previousDepthMask = gl.getParameter(gl.DEPTH_WRITEMASK);
         const wasBlendEnabled = gl.isEnabled(gl.BLEND);
 
-        this.scene.setActiveShader(this.scene.defaultShader);
+        this.scene.setActiveShader(this.shader);
+        this.shader.setUniformsValues({
+            uSampler: 0,
+            uTime: this.time,
+            uAlpha: this.alpha
+        });
 
         gl.enable(gl.BLEND);
         gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
@@ -63,6 +70,7 @@ export class CloudLayer {
 
         this.scene.popMatrix();
 
+        this.scene.setActiveShader(this.scene.defaultShader);
         gl.depthMask(previousDepthMask);
 
         if (!wasBlendEnabled) {

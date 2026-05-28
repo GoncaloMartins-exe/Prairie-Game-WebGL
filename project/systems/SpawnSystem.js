@@ -86,8 +86,6 @@ export class SpawnSystem {
             attempts += result.attempts;
             if (!this._acceptHayBale(result.item, hayBales, arrowMarkers)) break;
         }
-
-        console.log(`Spawned ${hayBales.length} hay bales across the terrain after ${attempts} attempts.`);
     }
 
     /** Spawns static rock obstacles once. Rocks are not respawned during play. */
@@ -129,8 +127,6 @@ export class SpawnSystem {
             attempts += result.attempts;
             if (!this._acceptRock(result.item, rocks)) break;
         }
-
-        console.log(`Spawned ${rocks.length} rocks across the terrain after ${attempts} attempts.`);
     }
 
     /**

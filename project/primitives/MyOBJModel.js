@@ -22,7 +22,7 @@ export class MyOBJModel extends CGFobject {
             this.initGLBuffers();
             this.loaded = true;
         } catch (error) {
-            console.error("Erro ao carregar o ficheiro OBJ: " + url, error);
+            console.error("Error loading OBJ file: " + url, error);
         }
     }
 

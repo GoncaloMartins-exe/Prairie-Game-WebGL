@@ -151,20 +151,20 @@ export class MyIncrementalScene extends CGFscene {
     }
 
     /**
-     * Keeps dat.GUI disabled by default so the DOM HUD is the only gameplay UI.
-     * Returning false lets the interface hide the empty GUI container while it
-     * continues to provide keyboard input for the scene.
+     * Initializes the optional dat.GUI panel. The main gameplay interface is the
+     * DOM HUD, so this panel is disabled by default and kept only as a compact
+     * keyboard reference for development builds.
      */
     initGui(datGui) {
         if (GAMEPLAY.SHOW_DAT_GUI !== true) return false;
 
-        this.initTestControls(datGui);
+        this.initControlReference(datGui);
         return true;
     }
 
-    /** Adds optional keyboard-reference controls for development builds. */
-    initTestControls(datGui) {
-        if (GAMEPLAY.SHOW_DEBUG_CONTROLS !== true) return;
+    /** Adds an optional keyboard-reference panel without gameplay side effects. */
+    initControlReference(datGui) {
+        if (GAMEPLAY.SHOW_CONTROL_REFERENCE !== true) return;
 
         const helpFolder = datGui.addFolder('Controls');
         const controls = {
@@ -347,27 +347,9 @@ export class MyIncrementalScene extends CGFscene {
         this.whiteFlowers.update(dt);
     }
 
-    /** Handles debug/test shortcuts and scene-level controls. */
+    /** Handles one-shot scene-level controls such as start, restart, camera, and hitbox display. */
     handleSceneHotkeys() {
         if (!this.gameState) return;
-
-        if (GAMEPLAY.SHOW_DEBUG_CONTROLS === true) {
-            if (this.wasKeyPressedOnce('Digit1')) {
-                this.gameState.applyDamage(this.randomInt(ROCK.DAMAGE_MIN, ROCK.DAMAGE_MAX));
-            }
-
-            if (this.wasKeyPressedOnce('Digit2')) {
-                this.gameState.restoreHealth(HAY_BALE.HP_VALUE);
-            }
-
-            if (this.wasKeyPressedOnce('Digit3')) {
-                this.registerDebugDelivery();
-            }
-
-            if (this.wasKeyPressedOnce('Digit0')) {
-                this.deliveryZone?.setActive(!this.deliveryZone.active);
-            }
-        }
 
         if (this.wasKeyPressedOnce('Enter') || this.wasKeyPressedOnce('Space')) {
             if (this.gameState.gameOver) this.restartGame(true);
@@ -394,18 +376,6 @@ export class MyIncrementalScene extends CGFscene {
         this.wagon?.reset();
         this.resetGameplayItems();
         this.overlaySystem?.update();
-    }
-
-    registerDebugDelivery() {
-        if (!this.wagon || this.wagon.hayBalesCount <= 0) return;
-
-        const delivery = this.wagon.deliverBales?.() ?? { count: 0, restored: 0 };
-        if (delivery.count <= 0) return;
-
-        this.gameState.registerDeliveredBales?.(delivery.count);
-        this.gameState.restoreHealth(delivery.restored);
-        this.deliveryZone?.triggerDeliveryFeedback?.();
-        this.deliveryZone?.setActive(false);
     }
 
     isKeyPressed(code) {
@@ -545,10 +515,6 @@ export class MyIncrementalScene extends CGFscene {
         }
 
         this.lastTarget = [target[0], target[1], target[2]];
-    }
-
-    randomInt(min, max) {
-        return Math.floor(Math.random() * (max - min + 1)) + min;
     }
 
     display() {

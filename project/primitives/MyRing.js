@@ -3,9 +3,9 @@ import { CGFobject } from '../lib/CGF.js';
 export class MyRing extends CGFobject {
     /**
      * @param {CGFscene} scene
-     * @param {number} innerRadius  - raio interior (buraco)
-     * @param {number} outerRadius  - raio exterior
-     * @param {number} slices       - divisões angulares
+     * @param {number} innerRadius  - inner radius
+     * @param {number} outerRadius  - outer radius
+     * @param {number} slices       - angular subdivisions
      */
     constructor(scene, innerRadius, outerRadius, slices = 32) {
         super(scene);
@@ -26,12 +26,12 @@ export class MyRing extends CGFobject {
             const cos = Math.cos(angle);
             const sin = Math.sin(angle);
 
-            // vértice exterior
+            // outer vertex
             this.vertices.push(cos * this.outerRadius, sin * this.outerRadius, 0);
             this.normals.push(0, 0, 1);
             this.texCoords.push(0.5 + 0.5 * cos, 0.5 - 0.5 * sin);
 
-            // vértice interior
+            // inner vertex
             this.vertices.push(cos * this.innerRadius, sin * this.innerRadius, 0);
             this.normals.push(0, 0, 1);
 
@@ -46,9 +46,9 @@ export class MyRing extends CGFobject {
             const outer1 = (i + 1) * 2;
             const inner1 = (i + 1) * 2 + 1;
 
-            // triângulo A
+            // triangle A
             this.indices.push(outer0, inner0, outer1);
-            // triângulo B
+            // triangle B
             this.indices.push(inner0, inner1, outer1);
         }
 

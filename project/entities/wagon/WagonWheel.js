@@ -55,7 +55,7 @@ export class WagonWheel {
 
         this.woodAppearance.apply();
         
-        // Superfície interior do aro
+        // Inner wheel-rim surface
         this.scene.pushMatrix();
         this.scene.rotate(Math.PI / 2, 0, 1, 0);
         this.scene.scale(innerR, innerR, wheelWidth);
