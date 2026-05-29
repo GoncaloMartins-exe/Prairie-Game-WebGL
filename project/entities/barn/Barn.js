@@ -1,4 +1,5 @@
 import { BARN } from '../../core/SceneConstants.js';
+import { anchoredPositionOnTerrain, scalePositionXZ } from '../../core/WorldLayout.js';
 
 import { BarnBody } from './BarnBody.js';
 import { BarnRoof } from './BarnRoof.js';
@@ -13,7 +14,8 @@ export class Barn {
     constructor(scene) {
         this.scene = scene;
 
-        this.position = BARN.POSITION ?? [0, 0, -85];
+        this.basePosition = BARN.POSITION ?? [0, 0, -85];
+        this.position = scalePositionXZ(this.basePosition);
 
         this.body = new BarnBody(scene);
         this.roof = new BarnRoof(scene);
@@ -26,6 +28,11 @@ export class Barn {
     }
 
     update(dt) {}
+
+    /** Aligns the barn anchor with the current terrain and map scale. */
+    alignToTerrain() {
+        this.position = anchoredPositionOnTerrain(this.scene, this.basePosition);
+    }
 
     display() {
         const s = this.scene;
@@ -69,6 +76,8 @@ export class Barn {
     }
 
     isCollidable() { return true; }
+
+    getPosition() { return this.position; }
 
     getCollisionBoxes() {
         const [bx, by, bz] = this.position;

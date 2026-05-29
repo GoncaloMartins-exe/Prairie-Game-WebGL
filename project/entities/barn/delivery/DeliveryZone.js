@@ -1,13 +1,22 @@
 import { MyCube } from '../../../primitives/MyCube.js';
 import { DELIVERY_ZONE } from '../../../core/SceneConstants.js';
+import { anchoredPositionOnTerrain, scalePositionXZ } from '../../../core/WorldLayout.js';
 import { DeliveryZoneRing } from './DeliveryZoneRing.js';
 import { DeliveryZoneDecorations } from './DeliveryZoneDecorations.js';
 import { DeliveryZoneAura } from './DeliveryZoneAura.js';
 
+/**
+ * Visual and geometric representation of the hay delivery area.
+ *
+ * This class intentionally does not modify HP or wagon cargo. Gameplay rules are
+ * handled by GameplaySystem; the zone only reports intersection state and renders
+ * feedback for active/delivered states.
+ */
 export class DeliveryZone {
     constructor(scene, position = DELIVERY_ZONE.POSITION, radius = DELIVERY_ZONE.RADIUS) {
         this.scene = scene;
-        this.position = position;
+        this.basePosition = position;
+        this.position = scalePositionXZ(position);
         this.radius = radius;
         this.active = false;
         this.visible = true;
@@ -22,39 +31,24 @@ export class DeliveryZone {
         this.aura = new DeliveryZoneAura(scene, radius);
     }
 
-    update(dt, wagon = null) {
+    /** Advances visual timers. Occupancy is set externally by gameplay logic. */
+    update(dt) {
         const delta = dt ?? 0;
         this.elapsed += delta;
         this.deliveryFlashTime = Math.max(0, this.deliveryFlashTime - delta);
-
-        if (wagon && this.intersects(wagon)) {
-            if (wagon.hayBalesCount > 0) {
-                const balesToDeliver = wagon.hayBalesCount;
-
-                if (this.scene.gameState.registerDeliveredBales) {
-                    this.scene.gameState.registerDeliveredBales(balesToDeliver);
-                } else {
-                    this.scene.gameState.deliveredBales += balesToDeliver;
-                }
-
-                if (this.scene.gameState.restoreHealth) {
-                    const hpPerBale = 25; 
-                    this.scene.gameState.restoreHealth(hpPerBale * balesToDeliver);
-                }
-
-                wagon.hayBalesCount = 0;
-
-                this.triggerDeliveryFeedback();
-            }
-        }
     }
 
     setActive(active) {
         this.active = Boolean(active);
     }
 
+    /** Aligns the zone anchor with the current terrain and map scale. */
+    alignToTerrain() {
+        this.position = anchoredPositionOnTerrain(this.scene, this.basePosition);
+    }
+
+    /** Starts a short visual flash after successful cargo delivery. */
     triggerDeliveryFeedback() {
-        // Delivery feedback is transient; setActive() remains the source of zone occupancy.
         this.deliveryFlashTime = this.deliveryFlashDuration;
     }
 

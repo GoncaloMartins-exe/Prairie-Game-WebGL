@@ -58,14 +58,14 @@ export class WagonCover {
 
         this.metalAppearance.apply();
 
-        // Segmento reto à esquerda (subindo)
+        // Left vertical arch segment
         this.scene.pushMatrix();
         this.scene.translate(-halfSpan, wallTopY, 0);
         this.scene.rotate(-Math.PI / 2, 1, 0, 0);
         this.displaySegment(straightH);
         this.scene.popMatrix();
 
-        // Segmento reto à direita (subindo)
+        // Right vertical arch segment
         this.scene.pushMatrix();
         this.scene.translate(halfSpan, wallTopY, 0);
         this.scene.rotate(-Math.PI / 2, 1, 0, 0);
@@ -106,10 +106,10 @@ export class WagonCover {
         const zStart = -BED_LENGTH * 0.5;
         const zEnd   =  BED_LENGTH * 0.5;
         
-        // Altura do topo das paredes laterais da carroça
+        // Height of the wagon side-wall top
         const wallTopY = WAGON.WHEEL_RADIUS + WAGON.BED_HEIGHT + WAGON.WALL_HEIGHT + 0.325;
 
-        // Altura da parte reta vertical dos aros metálicos
+        // Height of the vertical arch sections
         const straightH = WAGON.COVER_ARCH_HEIGHT * 0.25;
 
         // Base do arco semicircular
@@ -117,7 +117,7 @@ export class WagonCover {
 
         const archZPositions = [];
 
-        // Posições dos aros pela carroça
+        // Arch positions along the wagon bed
         for (let i = 0; i < COVER_ARCH_COUNT; i++) {
             const z = zStart + (i / (COVER_ARCH_COUNT - 1)) * (zEnd - zStart);
             archZPositions.push(z);

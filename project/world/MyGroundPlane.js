@@ -1,7 +1,13 @@
 import { CGFappearance, CGFobject, CGFshader, CGFtexture } from '../lib/CGF.js';
 import { SHADERS, TEXTURES } from '../core/SceneConstants.js';
-import { createMaterial } from '../rendering/MaterialFactory.js';
 
+/**
+ * Heightmapped terrain mesh with path-map sampling.
+ *
+ * The same UV conversion is used for rendering, path detection, object height
+ * placement, and minimap coordinates. This keeps visual paths and gameplay
+ * placement aligned even when the terrain size is scaled.
+ */
 export class MyGroundPlane extends CGFobject {
     constructor(scene, size = 1000, nrDivs = 100, textureRepeat = 50.0) {
         super(scene);
@@ -39,6 +45,7 @@ export class MyGroundPlane extends CGFobject {
         this.loadPathMap(TEXTURES.TERRAIN.PATH_MAP);
     }
 
+    /** Builds the terrain grid after height data is available. */
     initBuffers() {
         this.vertices = [];
         this.indices = [];
@@ -47,7 +54,8 @@ export class MyGroundPlane extends CGFobject {
 
         const half = this.size / 2;
         
-        // Vertices, Normals e Coordenadas da Textura
+        // Vertices, normals, and texture coordinates. Normals are estimated
+        // from neighboring height samples so terrain lighting follows the hills.
         for (let z = 0; z <= this.nrDivs; z++) {
             for (let x = 0; x <= this.nrDivs; x++) {
 
@@ -116,6 +124,7 @@ export class MyGroundPlane extends CGFobject {
         this.initGLBuffers();
     }
 
+    /** Loads the height map into CPU-readable pixel data, then rebuilds the mesh. */
     loadHeightMap(path) {
         const img = new Image();
 
@@ -144,6 +153,7 @@ export class MyGroundPlane extends CGFobject {
         img.src = path;
     }
 
+    /** Loads the path map used by movement penalties, spawning, and minimap display. */
     loadPathMap(path) {
         const img = new Image();
 
@@ -172,6 +182,7 @@ export class MyGroundPlane extends CGFobject {
         img.src = path;
     }
 
+    /** Returns normalized path brightness at UV coordinates; white means path. */
     getPathValue(u, v) {
         if (!this.pathData) return 0;
 
@@ -204,6 +215,7 @@ export class MyGroundPlane extends CGFobject {
         this.primitiveType = this.scene.gl.LINES;
     }
 
+    /** Converts a height-map UV sample into world-space elevation. */
     calculateElevation(u, v) {
 
         if (!this.heightData) return 0;
@@ -232,6 +244,7 @@ export class MyGroundPlane extends CGFobject {
         this.scene.setActiveShader(this.scene.defaultShader);
     }
 
+    /** Returns nearest-sample terrain height for a world X/Z coordinate. */
     getHeightAt(worldX, worldZ) {
         if (!this.heightData) return 0;
 
@@ -246,6 +259,12 @@ export class MyGroundPlane extends CGFobject {
         return this.calculateElevation(clampedU, clampedV);
     }
 
+    /**
+     * Returns bilinearly interpolated terrain height.
+     *
+     * Gameplay objects use this smoother sampler to avoid visible snapping when
+     * the wagon, barn, delivery zone, rocks, and hay bales are placed on hills.
+     */
     getSmoothHeightAt(worldX, worldZ) {
         if (!this.heightData) return 0;
 
@@ -283,6 +302,7 @@ export class MyGroundPlane extends CGFobject {
         return h0 * (1 - fy) + h1 * fy;
     }
 
+    /** Tests if a world X/Z point belongs to the authored path mask. */
     isOnPath(worldX, worldZ) {
         if (!this.pathData) return true;
 

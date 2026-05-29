@@ -7,36 +7,57 @@ import { MyGroundPlane } from '../world/MyGroundPlane.js';
 import { Barn } from '../entities/barn/Barn.js';
 import { DeliveryZone } from '../entities/barn/DeliveryZone.js';
 import { GameState } from '../state/GameState.js';
-import { UISystem } from '../systems/UISystem.js';
 import { Wagon } from '../entities/wagon/Wagon.js';
-import { createMaterial, resolveTexture } from '../rendering/MaterialFactory.js';
 import { MyCube } from '../primitives/MyCube.js';
+import { MyRing } from '../primitives/MyRing.js';
 import { CollisionSystem } from '../systems/CollisionSystem.js';
-import { HayBale } from '../entities/props/HayBale.js';
+import { GameplaySystem } from '../systems/GameplaySystem.js';
+import { SpawnSystem } from '../systems/SpawnSystem.js';
+import { OverlaySystem } from '../systems/OverlaySystem.js';
+import { MiniMapSystem } from '../systems/MiniMapSystem.js';
+import { HUDSystem } from '../systems/HUDSystem.js';
 
-import { CAMERA, DEBUG, GAMEPLAY, HAY_BALE, LIGHTING, ROCK, TEXTURES, WORLD, WAGON } from './SceneConstants.js';
+import { CAMERA, DEBUG, GAMEPLAY, HAY_BALE, LIGHTING, PERFORMANCE, ROCK, TEXTURES, WORLD } from './SceneConstants.js';
 import { GrassField } from '../world/flora/GrassField.js';
 
+/**
+ * Main WebCGF scene used by the application.
+ *
+ * The scene owns render order, cameras, lighting, and high-level system wiring.
+ * Stateful gameplay behavior is delegated to dedicated systems so rendering code
+ * stays separate from collision, spawning, and scoring rules.
+ */
 export class MyIncrementalScene extends CGFscene {
     constructor() {
         super();
 
+        // Rendered world objects. These are created during initWorldObjects()
+        // because WebCGF resources require an initialized scene/application.
         this.axis = null;
         this.skyDome = null;
         this.cloudLayer = null;
         this.horizonRing = null;
         this.terrain = null;
-        this.terrainAppearance = null;
         this.barn = null;
-        this.hayBale = null;
         this.hayBales = [];
+        this.rocks = [];
+        this.arrowMarkers = [];
         this.deliveryZone = null;
+
+        // Gameplay state and systems. The scene coordinates these objects, but
+        // detailed behavior lives in the systems to avoid a monolithic scene file.
         this.gameState = null;
-        this.uiSystem = null;
         this.showHitboxes = false;
         this._hitboxCube = null;
-        this.collidables = [];
+        this._hitboxRing = null;
         this.collisionSystem = null;
+        this.spawnSystem = null;
+        this.gameplaySystem = null;
+
+        // DOM/canvas interface layers rendered above WebGL.
+        this.overlaySystem = null;
+        this.miniMapSystem = null;
+        this.hudSystem = null;
 
         this.previousTestKeys = {};
         this.lastTime = undefined;
@@ -45,17 +66,23 @@ export class MyIncrementalScene extends CGFscene {
 
         this.cameraMode = 0;
         this.orbitAngle = 0;
-
         this.freeCameraState = {
             position: null,
             target: null
         };
-        
+
         this.grassField = null;
         this.pinkFlowers = null;
         this.whiteFlowers = null;
     }
 
+    /**
+     * WebCGF initialization entrypoint.
+     *
+     * The order is important: cameras/lights/GL state are configured first, then
+     * world objects and systems are created. setUpdatePeriod(16) requests a
+     * regular update loop close to 60 FPS.
+     */
     init(application) {
         super.init(application);
 
@@ -68,6 +95,7 @@ export class MyIncrementalScene extends CGFscene {
         return true;
     }
 
+    /** Configures global WebGL state shared by all scene objects. */
     initGLState() {
         this.gl.clearColor(0.55, 0.75, 0.95, 1.0);
         this.gl.clearDepth(100.0);
@@ -77,6 +105,12 @@ export class MyIncrementalScene extends CGFscene {
         this.enableTextures(true);
     }
 
+    /**
+     * Creates scene entities and behavior systems.
+     *
+     * Terrain-dependent objects are positioned twice: first with their authored
+     * fallback values, then again after the height/path maps finish loading.
+     */
     initWorldObjects() {
         this.axis = new CGFaxis(this, DEBUG.AXIS_SIZE);
         this.skyDome = new SkyDome(this);
@@ -87,22 +121,52 @@ export class MyIncrementalScene extends CGFscene {
             damageDisplayDuration: 0.9,
             healDisplayDuration: 1.2
         });
+        this.overlaySystem = new OverlaySystem(this.gameState);
+        this.hudSystem = new HUDSystem(this.gameState, {
+            enabled: GAMEPLAY.SHOW_HUD !== false,
+            maxHealth: GAMEPLAY.INITIAL_HP ?? 100
+        });
 
         this.initTerrain();
         this.initBarn();
         this.wagon = new Wagon(this);
 
         this._hitboxCube = new MyCube(this);
+        this._hitboxRing = new MyRing(this, 0.965, 1.0, 96);
 
         this.collisionSystem = new CollisionSystem({
             damageCooldown: ROCK.DAMAGE_COOLDOWN,
-            damageMin:      ROCK.DAMAGE_MIN,
-            damageMax:      ROCK.DAMAGE_MAX
+            damageMin: ROCK.DAMAGE_MIN,
+            damageMax: ROCK.DAMAGE_MAX
         }).register(this.barn);
 
+        this.spawnSystem = new SpawnSystem(this, {
+            terrain: this.terrain,
+            barn: this.barn,
+            collisionSystem: this.collisionSystem
+        });
+
+        this.gameplaySystem = new GameplaySystem(this.gameState, {
+            hpLossPerSecond: GAMEPLAY?.HP_LOSS_PER_SECOND ?? 1,
+            pickupRadius: HAY_BALE.PICKUP_RADIUS,
+            visibleRadius: HAY_BALE.VISIBLE_RADIUS,
+            revealOnlyNearWagon: HAY_BALE.REVEAL_ONLY_NEAR_WAGON,
+            respawnDelay: HAY_BALE.RESPAWN_DELAY
+        });
+
+        this.miniMapSystem = new MiniMapSystem({
+            enabled: GAMEPLAY.SHOW_MINIMAP !== false,
+            size: GAMEPLAY.MINIMAP_SIZE ?? 176,
+            updateInterval: GAMEPLAY.MINIMAP_UPDATE_INTERVAL ?? 0.12
+        });
+
+        // Height/path maps are loaded asynchronously by image callbacks.
+        // Spawning before both are available would place objects at flat Y=0 or
+        // ignore path preferences, so the scene waits before final alignment.
         const checkTerrainReady = () => {
             if (this.terrain && this.terrain.pathData && this.terrain.heightData) {
-                this.spawnHayBalesOnPath();
+                this.alignAnchoredObjectsToTerrain();
+                this.spawnGameplayItems();
             } else {
                 setTimeout(checkTerrainReady, 50);
             }
@@ -110,30 +174,29 @@ export class MyIncrementalScene extends CGFscene {
         checkTerrainReady();
     }
 
+    /**
+     * Initializes the optional dat.GUI panel. The main gameplay interface is the
+     * DOM HUD, so this panel is disabled by default and kept only as a compact
+     * keyboard reference for development builds.
+     */
     initGui(datGui) {
-        if (this.uiSystem) return;
+        if (GAMEPLAY.SHOW_DAT_GUI !== true) return false;
 
-        this.uiSystem = new UISystem(this.gameState, datGui, {
-            maxHealthDisplay: 200,
-            maxDamageDisplay: 50,
-            maxHealDisplay: 200,
-            maxDeliveredBalesDisplay: HAY_BALE.SPAWN_COUNT,
-            maxScoreDisplay: 600
-        });
-
-        this.initTestControls(datGui);
+        this.initControlReference(datGui);
+        return true;
     }
 
-    initTestControls(datGui) {
-        const helpFolder = datGui.addFolder('UI Test Controls');
+    /** Adds an optional keyboard-reference panel without gameplay side effects. */
+    initControlReference(datGui) {
+        if (GAMEPLAY.SHOW_CONTROL_REFERENCE !== true) return;
+
+        const helpFolder = datGui.addFolder('Controls');
         const controls = {
-            '1 Damage': 'Press key 1',
-            '2 Heal': 'Press key 2',
-            '3 Deliver Bale': 'Press key 3',
-            '0 Toggle Zone': 'Press key 0',
-            'R Reset': 'Press key R',
-            'C Camera Mode': 'Press key C',
-            'L Loose Camera': 'Press key L',
+            'P Pick Up Bale': 'Press key P near bale',
+            'L Drop/Deliver Bale': 'Press key L',
+            'Enter Start': 'Press Enter or Space',
+            'R Restart': 'Press key R',
+            'C Camera Mode': 'Press key C, includes loose camera',
             'Y Hitboxes': 'Press key Y'
         };
 
@@ -144,21 +207,93 @@ export class MyIncrementalScene extends CGFscene {
         helpFolder.open();
     }
 
+    /** Builds the heightmapped terrain and the dense batched flora fields. */
     initTerrain() {
-        const terrainSize = Math.max(WORLD.SKY_SCALE[0], WORLD.SKY_SCALE[2]) * 2.1;
+        const terrainSize = WORLD.TERRAIN_SIZE;
+        const terrainDivisions = this._scaledCount(PERFORMANCE.TERRAIN_DIVISIONS ?? 250, 96);
 
-        this.terrain = new MyGroundPlane(this, terrainSize, 250);
-        this.grassField = new GrassField(this, TEXTURES.TERRAIN.GRASS, terrainSize);
-        this.pinkFlowers = new GrassField(this, TEXTURES.TERRAIN.FLOWERS.PINK, terrainSize, 15, 15, 15, 5, 1, 1, 2);
-        this.whiteFlowers = new GrassField(this, TEXTURES.TERRAIN.FLOWERS.WHITE, terrainSize, 15, 15, 7, 10, 1, 1, 2);
+        this.terrain = new MyGroundPlane(this, terrainSize, terrainDivisions);
+        this.grassField = new GrassField(
+            this,
+            TEXTURES.TERRAIN.GRASS,
+            terrainSize,
+            this._chunkCountForTerrain(PERFORMANCE.GRASS_CHUNKS_X ?? 15, PERFORMANCE.GRASS_GRID_SIZE ?? 32, PERFORMANCE.GRASS_SPACING ?? 2.2, 5),
+            this._chunkCountForTerrain(PERFORMANCE.GRASS_CHUNKS_Z ?? 15, PERFORMANCE.GRASS_GRID_SIZE ?? 32, PERFORMANCE.GRASS_SPACING ?? 2.2, 5),
+            PERFORMANCE.GRASS_GRID_SIZE ?? 32,
+            PERFORMANCE.GRASS_SPACING ?? 2.2,
+            PERFORMANCE.GRASS_HEIGHT ?? 1,
+            PERFORMANCE.GRASS_WIDTH ?? 2,
+            PERFORMANCE.GRASS_BLADES ?? 3
+        );
+        this.pinkFlowers = new GrassField(
+            this,
+            TEXTURES.TERRAIN.FLOWERS.PINK,
+            terrainSize,
+            this._chunkCountForTerrain(PERFORMANCE.PINK_FLOWER_CHUNKS_X ?? 15, PERFORMANCE.PINK_FLOWER_GRID_SIZE ?? 15, PERFORMANCE.PINK_FLOWER_SPACING ?? 5, 5),
+            this._chunkCountForTerrain(PERFORMANCE.PINK_FLOWER_CHUNKS_Z ?? 15, PERFORMANCE.PINK_FLOWER_GRID_SIZE ?? 15, PERFORMANCE.PINK_FLOWER_SPACING ?? 5, 5),
+            PERFORMANCE.PINK_FLOWER_GRID_SIZE ?? 15,
+            PERFORMANCE.PINK_FLOWER_SPACING ?? 5,
+            PERFORMANCE.PINK_FLOWER_HEIGHT ?? 1,
+            PERFORMANCE.PINK_FLOWER_WIDTH ?? 1,
+            PERFORMANCE.PINK_FLOWER_BLADES ?? 2
+        );
+        this.whiteFlowers = new GrassField(
+            this,
+            TEXTURES.TERRAIN.FLOWERS.WHITE,
+            terrainSize,
+            this._chunkCountForTerrain(PERFORMANCE.WHITE_FLOWER_CHUNKS_X ?? 15, PERFORMANCE.WHITE_FLOWER_GRID_SIZE ?? 7, PERFORMANCE.WHITE_FLOWER_SPACING ?? 10, 5),
+            this._chunkCountForTerrain(PERFORMANCE.WHITE_FLOWER_CHUNKS_Z ?? 15, PERFORMANCE.WHITE_FLOWER_GRID_SIZE ?? 7, PERFORMANCE.WHITE_FLOWER_SPACING ?? 10, 5),
+            PERFORMANCE.WHITE_FLOWER_GRID_SIZE ?? 7,
+            PERFORMANCE.WHITE_FLOWER_SPACING ?? 10,
+            PERFORMANCE.WHITE_FLOWER_HEIGHT ?? 1,
+            PERFORMANCE.WHITE_FLOWER_WIDTH ?? 1,
+            PERFORMANCE.WHITE_FLOWER_BLADES ?? 2
+        );
     }
 
+    /**
+     * Scales mesh resolution by the actual terrain footprint. This preserves
+     * approximately the same triangle size as the authored full-size map.
+     */
+    _scaledCount(baseValue, minimum = 1) {
+        const scale = WORLD.LAYOUT_SCALE ?? (WORLD.MAP_SCALE ?? 1.0);
+        return Math.max(minimum, Math.round(baseValue * scale));
+    }
+
+    /**
+     * Computes just enough dense flora chunks to cover the current terrain.
+     * Local density stays unchanged because spacing, grid size, and blade count
+     * remain the authored values; only off-map wasted chunks are removed.
+     */
+    _chunkCountForTerrain(baseCount, gridSize, spacing, minimum = 1) {
+        const terrainSize = WORLD.TERRAIN_SIZE ?? 1000;
+        const chunkWorldSize = gridSize * spacing;
+        const required = Math.ceil(terrainSize / chunkWorldSize);
+        const bounded = Math.min(baseCount, Math.max(minimum, required));
+
+        // Odd counts keep the authored field centered around the origin.
+        return bounded % 2 === 0 ? Math.min(baseCount, bounded + 1) : bounded;
+    }
+
+    /** Creates barn geometry and its associated delivery-zone visual marker. */
     initBarn() {
         this.barn = new Barn(this);
         this.deliveryZone = new DeliveryZone(this);
         this.deliveryZone.setActive(false);
     }
 
+    /**
+     * Re-snaps authored layout anchors after asynchronous height/path maps load.
+     * This keeps barn, wagon start, and delivery zone at their intended path-map
+     * UVs when the terrain is scaled.
+     */
+    alignAnchoredObjectsToTerrain() {
+        this.barn?.alignToTerrain?.();
+        this.deliveryZone?.alignToTerrain?.();
+        this.wagon?.alignToTerrain?.();
+    }
+
+    /** Creates the initial camera; updateCamera() takes over after the wagon exists. */
     initCameras() {
         this.camera = new CGFcamera(
             CAMERA.FOV,
@@ -169,6 +304,7 @@ export class MyIncrementalScene extends CGFscene {
         );
     }
 
+    /** Configures the main sunlight used by terrain, props, barn, and wagon. */
     initLights() {
         this.lights[0].setPosition(...LIGHTING.SUN_POSITION);
         this.lights[0].setDiffuse(...LIGHTING.SUN_DIFFUSE);
@@ -177,93 +313,113 @@ export class MyIncrementalScene extends CGFscene {
         this.lights[0].update();
     }
 
+    /**
+     * Advances one simulation frame.
+     *
+     * WebCGF passes time in milliseconds. The scene converts it to seconds and
+     * then runs systems in dependency order: input/state, movement, collision,
+     * gameplay rules, UI, camera, and shader animation timers.
+     */
     update(t) {
         const dt = this.lastTime === undefined ? 0 : (t - this.lastTime) / 1000.0;
         this.lastTime = t;
 
+        // Environment animations run even on the start/game-over screens.
         this.skyDome.update(dt);
         if (this.showClouds) this.cloudLayer.update(dt);
         if (this.showHorizon) this.horizonRing.update(dt);
 
         this.barn.update(dt);
-        this.deliveryZone.update(dt, this.wagon);
-        if (this.wagon) this.wagon.update(dt);
 
-        if (this.wagon && this.collisionSystem) {
-            this.collisionSystem.update(this.wagon, null, this.gameState, dt);
+        // P and L are edge-triggered gameplay actions. Reading them once here
+        // prevents a held key from collecting or dropping several bales per frame.
+        const gameplayInput = {
+            pickupPressed: this.wasKeyPressedOnce('KeyP'),
+            dropPressed: this.wasKeyPressedOnce('KeyL')
+        };
+
+        this.handleSceneHotkeys();
+
+        // Movement, HP drain, collision damage, and pickup/drop are disabled
+        // until the player starts the run and after game over.
+        const isRunning = this.gameState?.isRunning?.() ?? !this.gameState?.gameOver;
+        if (this.wagon && isRunning) {
+            this.wagon.update(dt);
+        } else if (this.wagon) {
+            this.wagon.speed = 0;
         }
 
-        this.updateGameStateForTesting(dt);
-        this.handleUITestKeys();
-        this.uiSystem?.update();
+        if (this.wagon && this.collisionSystem && isRunning) {
+            this.collisionSystem.update(this.wagon, null, this.gameState, dt);
+        } else {
+            this.wagon?.clearNearbyBale?.();
+        }
+
+        this.deliveryZone.update(dt);
+        this.gameplaySystem?.update({
+            wagon: this.wagon,
+            deliveryZone: this.deliveryZone,
+            hayBales: this.hayBales,
+            rocks: this.rocks,
+            arrowMarkers: this.arrowMarkers,
+            dt,
+            input: isRunning ? gameplayInput : {},
+            terrainHeightAt: (x, z) => this.getTerrainHeight(x, z),
+            collisionSystem: this.collisionSystem,
+            spawnSystem: this.spawnSystem
+        });
+
+        // DOM systems render above WebGL and only read gameplay state here.
+        this.hudSystem?.update({ wagon: this.wagon });
+        this.overlaySystem?.update();
+        this.miniMapSystem?.update({
+            wagon: this.wagon,
+            barn: this.barn,
+            deliveryZone: this.deliveryZone,
+            hayBales: this.hayBales,
+            rocks: this.rocks,
+            terrainSize: this.terrain?.size ?? WORLD.TERRAIN_SIZE
+        }, dt);
         this.updateCamera();
 
+        // Vegetation shaders use the accumulated time uniform for wind motion.
         this.grassField.update(dt);
         this.pinkFlowers.update(dt);
         this.whiteFlowers.update(dt);
     }
 
-    updateGameStateForTesting(dt) {
-        if (!this.gameState || dt <= 0 || this.gameState.gameOver) return;
-        this.gameState.tick(dt, GAMEPLAY?.HP_LOSS_PER_SECOND ?? 1);
-    }
-
-    handleUITestKeys() {
+    /** Handles one-shot scene-level controls such as start, restart, camera, and hitbox display. */
+    handleSceneHotkeys() {
         if (!this.gameState) return;
 
-        if (this.wasKeyPressedOnce('Digit1')) {
-            this.gameState.applyDamage(this.randomInt(ROCK.DAMAGE_MIN, ROCK.DAMAGE_MAX));
-        }
-
-        if (this.wasKeyPressedOnce('Digit2')) {
-            this.gameState.restoreHealth(HAY_BALE.HP_VALUE);
-        }
-
-        if (this.wasKeyPressedOnce('Digit3')) {
-            this.registerDebugDelivery();
-        }
-
-        if (this.wasKeyPressedOnce('Digit0')) {
-            this.deliveryZone?.setActive(!this.deliveryZone.active);
+        if (this.wasKeyPressedOnce('Enter') || this.wasKeyPressedOnce('Space')) {
+            if (this.gameState.gameOver) this.restartGame(true);
+            else this.gameState.start();
         }
 
         if (this.wasKeyPressedOnce('KeyR')) {
-            this.gameState.reset();
-            this.deliveryZone?.setActive(false);
-            this.wagon?.reset();
-            this.wagon.hayBalesCount = 0
-
-            this.hayBales = [];
-            if (this.collisionSystem) {
-                this.collisionSystem.collidables = [this.barn]; 
-                this.spawnHayBalesOnPath();
-            }
+            this.restartGame(true);
         }
 
         if (this.wasKeyPressedOnce('KeyC')) {
-            this.cameraMode = (this.cameraMode + 1) % 3;
+            this.cameraMode = (this.cameraMode + 1) % 4;
         }
 
         if (this.wasKeyPressedOnce('KeyY')) {
             this.showHitboxes = !this.showHitboxes;
         }
-
-        if (this.wasKeyPressedOnce('KeyL')){
-            this.cameraMode = 3;
-        }
     }
 
-    registerDebugDelivery() {
-        this.gameState.registerDeliveredBales?.(1);
-        if (!this.gameState.registerDeliveredBales) this.gameState.deliveredBales += 1;
-
-        this.gameState.restoreHealth(HAY_BALE.HP_VALUE);
-        this.deliveryZone?.triggerDeliveryFeedback?.();
-
-        // Occupancy remains explicit; the shortcut only emits a delivery event.
+    /** Resets scene gameplay entities and optionally starts the run immediately. */
+    restartGame(startImmediately = true) {
+        this.gameState?.reset?.({ running: startImmediately });
         this.deliveryZone?.setActive(false);
+        this.wagon?.reset();
+        this.resetGameplayItems();
+        this.overlaySystem?.update();
     }
 
+    /** Reads keyboard state from whichever WebCGF interface object is active. */
     isKeyPressed(code) {
         if (this.inputInterface?.isKeyPressed) return this.inputInterface.isKeyPressed(code);
         if (this.gui?.isKeyPressed) return this.gui.isKeyPressed(code);
@@ -271,6 +427,7 @@ export class MyIncrementalScene extends CGFscene {
         return false;
     }
 
+    /** Returns true only on the first frame a key becomes pressed. */
     wasKeyPressedOnce(code) {
         const currentlyPressed = this.isKeyPressed(code);
         const previouslyPressed = this.previousTestKeys[code] === true;
@@ -278,6 +435,13 @@ export class MyIncrementalScene extends CGFscene {
         return currentlyPressed && !previouslyPressed;
     }
 
+    /**
+     * Updates the active camera mode.
+     *
+     * Modes 0 and 1 follow the wagon and use collision-aware placement. Mode 2
+     * keeps a fixed camera position while looking at the wagon. Mode 3 is loose
+     * camera, where the scene stops overriding the WebCGF camera transform.
+     */
     updateCamera() {
         if (!this.wagon) return;
 
@@ -286,7 +450,7 @@ export class MyIncrementalScene extends CGFscene {
         const cy = wPos[1];
         const cz = wPos[2];
 
-        const target = [cx, cy + 3.5, cz];
+        const target = [cx, cy + (CAMERA.FOLLOW_TARGET_HEIGHT ?? 2.6), cz];
 
         if (!this.lastTarget) {
             this.lastTarget = [target[0], target[1], target[2]];
@@ -298,19 +462,27 @@ export class MyIncrementalScene extends CGFscene {
             if (this.cameraMode === 0) {
                 const dirX = Math.sin(this.wagon.direction);
                 const dirZ = Math.cos(this.wagon.direction);
-                this.camera.setPosition([cx - dirX * 10, target[1] + 3.5, cz - dirZ * 10]);
+                const backDistance = CAMERA.FOLLOW_BACK_DISTANCE ?? 10;
+                const heightOffset = CAMERA.FOLLOW_HEIGHT_OFFSET ?? 3.0;
+                this.camera.setPosition([cx - dirX * backDistance, target[1] + heightOffset, cz - dirZ * backDistance]);
             } else if (this.cameraMode === 1) {
-                this.camera.setPosition([cx, target[1] + 3.5, cz + 12]);
+                this.camera.setPosition([cx, target[1] + (CAMERA.ORBIT_DEFAULT_HEIGHT ?? 3.2), cz + (CAMERA.ORBIT_DEFAULT_DISTANCE ?? 12)]);
             } else if (this.cameraMode === 2) {
                 this.camera2FixedPos = [this.camera.position[0], this.camera.position[1], this.camera.position[2]];
-            }
-            else if (this.cameraMode === 3) {
+            } else if (this.cameraMode === 3) {
+                this.freeCameraState.position = [this.camera.position[0], this.camera.position[1], this.camera.position[2]];
+                this.freeCameraState.target = [...target];
                 return;
             }
         }
 
         if (this.cameraMode === 2 && !this.camera2FixedPos) {
             this.camera2FixedPos = [this.camera.position[0], this.camera.position[1], this.camera.position[2]];
+        }
+
+        if (this.cameraMode === 3) {
+            this.lastTarget = [target[0], target[1], target[2]];
+            return;
         }
 
         let dxOld = this.camera.position[0] - this.lastTarget[0];
@@ -321,11 +493,11 @@ export class MyIncrementalScene extends CGFscene {
         const currentXZDistance = Math.sqrt(dxOld * dxOld + dzOld * dzOld);
 
         // =====================================================
-        // CAMERA 0 - FOLLOW FIXA ATRÁS DA CARROÇA
+        // Follow camera positioned behind the wagon.
         // =====================================================
         if (this.cameraMode === 0) {
-            const baseBackDistance = 8;
-            const baseHeightOffset = 2;
+            const baseBackDistance = CAMERA.FOLLOW_BACK_DISTANCE ?? 10;
+            const baseHeightOffset = CAMERA.FOLLOW_HEIGHT_OFFSET ?? 3.0;
             const baseTotalDistance = Math.sqrt(baseBackDistance * baseBackDistance + baseHeightOffset * baseHeightOffset);
 
             const MIN_ZOOM_3D = 8;
@@ -355,18 +527,18 @@ export class MyIncrementalScene extends CGFscene {
             this.camera.setTarget(target);
         }
 
-        // CAMERA 1 - ORBITAL (Com Zoom)
+        // Orbital camera preserving user zoom around the wagon.
         else if (this.cameraMode === 1) {
             let radius = currentXZDistance;
             let heightOffset = dyOld;
 
             if (radius < 0.1) {
-                radius = 12;
-                heightOffset = 3.5;
+                radius = CAMERA.ORBIT_DEFAULT_DISTANCE ?? 12;
+                heightOffset = CAMERA.ORBIT_DEFAULT_HEIGHT ?? 3.2;
             }
 
-            const MIN_RADIUS = 5.0;    // Raio mínimo horizontal
-            const MAX_RADIUS = 28.0;   // Raio máximo horizontal
+            const MIN_RADIUS = 5.0;
+            const MAX_RADIUS = 28.0;
             radius = Math.max(MIN_RADIUS, Math.min(radius, MAX_RADIUS));
 
             const MIN_HEIGHT = 1.5;
@@ -386,7 +558,7 @@ export class MyIncrementalScene extends CGFscene {
             this.camera.setTarget(target);
         }
 
-        // CAMERA 2 - CÂMARA FIXA NO ESPAÇO (Segue a carroça sem zoom)
+        // Fixed-position camera that keeps looking at the wagon.
         else if (this.cameraMode === 2) {
             this.camera.setPosition(this.camera2FixedPos);
             this.camera.setTarget(target);
@@ -395,10 +567,13 @@ export class MyIncrementalScene extends CGFscene {
         this.lastTarget = [target[0], target[1], target[2]];
     }
 
-    randomInt(min, max) {
-        return Math.floor(Math.random() * (max - min + 1)) + min;
-    }
-
+    /**
+     * Renders the scene in back-to-front logical order.
+     *
+     * Background elements are drawn first, then terrain/flora, then gameplay
+     * entities and transparent feedback effects. UI overlays are not drawn here;
+     * they are DOM/canvas layers managed by their own systems.
+     */
     display() {
         this.gl.viewport(0, 0, this.gl.canvas.width, this.gl.canvas.height);
         this.gl.clear(this.gl.COLOR_BUFFER_BIT | this.gl.DEPTH_BUFFER_BIT);
@@ -407,26 +582,36 @@ export class MyIncrementalScene extends CGFscene {
         this.loadIdentity();
         this.applyViewMatrix();
 
+        // Environment background.
         this.skyDome.display();
         if (this.showClouds) this.cloudLayer.display();
         if (this.showHorizon) this.horizonRing.display();
 
+        // Terrain and batched vegetation.
         this.terrain.display();
         this.grassField.display();
         this.pinkFlowers.display();
         this.whiteFlowers.display();
         
+        // Gameplay entities and landmarks.
         if (this.wagon) this.wagon.display();
 
         this.barn.display();
         this.setActiveShader(this.defaultShader);
 
-        for (const bale of this.hayBales) {
-            if (bale.visible) {
-                bale.display();
-            }
+        for (const rock of this.rocks) {
+            rock.display();
         }
 
+        for (const bale of this.hayBales) {
+            bale.display();
+        }
+
+        for (const marker of this.arrowMarkers) {
+            marker.display();
+        }
+
+        // Feedback and debug overlays are drawn last so they remain readable.
         this.setActiveShader(this.defaultShader);
         this.deliveryZone.display();
         this.setActiveShader(this.defaultShader);
@@ -439,68 +624,7 @@ export class MyIncrementalScene extends CGFscene {
         }
     }
 
-    _displayHitboxes() {
-        const gl = this.gl;
-
-        gl.disable(gl.DEPTH_TEST);
-        gl.disable(gl.CULL_FACE);
-
-        this.setActiveShader(this.defaultShader);
-        this.enableTextures(false);
-
-        // Cor vermelha
-        this.setAmbient(1, 0, 0, 1);
-        this.setDiffuse(0, 0, 0, 1);
-        this.setSpecular(0, 0, 0, 1);
-        this.setEmission(1, 0, 0, 1);
-
-        // Desenha as 12 arestas exteriores usando pequenos blocos lineares (t = espessura)
-        const drawCage = (w, h, d, t = 0.02) => {
-            // 4 arestas verticais ao longo do eixo Y
-            for (let x of [-w/2, w/2]) {
-                for (let z of [-d/2, d/2]) {
-                    this.pushMatrix(); this.translate(x, 0, z); this.scale(t, h, t); this._hitboxCube.display(); this.popMatrix();
-                }
-            }
-            // 4 arestas longitudinais ao longo do eixo Z
-            for (let x of [-w/2, w/2]) {
-                for (let y of [-h/2, h/2]) {
-                    this.pushMatrix(); this.translate(x, y, 0); this.scale(t, t, d); this._hitboxCube.display(); this.popMatrix();
-                }
-            }
-            // 4 arestas transversais ao longo do eixo X
-            for (let y of [-h/2, h/2]) {
-                for (let z of [-d/2, d/2]) {
-                    this.pushMatrix(); this.translate(0, y, z); this.scale(w, t, t); this._hitboxCube.display(); this.popMatrix();
-                }
-            }
-        };
-
-        // HITBOX DIANTEIRA (Articulada)
-        this.pushMatrix();
-        this.translate(this.wagon.position[0], this.wagon.position[1], this.wagon.position[2]);
-        this.rotate(this.wagon.direction, 0, 1, 0);
-        const yFront = 0.65 + 0.02;
-        this.translate(0, WAGON.FRONT_HITBOX_Y_CENTER - WAGON.FRONT_HITBOX_Y_CENTER + yFront, WAGON.FRONT_HITBOX_LOCAL_PIVOT_Z);
-        this.rotate(this.wagon.frontWheelSteering, 0, 1, 0);
-        this.translate(0, WAGON.FRONT_HITBOX_Y_CENTER, WAGON.FRONT_HITBOX_ASSEMBLY_Z);
-        drawCage(WAGON.FRONT_HITBOX_W, WAGON.FRONT_HITBOX_H, WAGON.FRONT_HITBOX_D);
-        this.popMatrix();
-
-        // HITBOX TRASEIRA (Fixa)
-        this.pushMatrix();
-        this.translate(this.wagon.position[0], this.wagon.position[1], this.wagon.position[2]);
-        this.rotate(this.wagon.direction, 0, 1, 0);
-        this.translate(0, WAGON.REAR_HITBOX_Y_CENTER, WAGON.REAR_HITBOX_LOCAL_Z);
-        drawCage(WAGON.REAR_HITBOX_W, WAGON.REAR_HITBOX_H, WAGON.REAR_HITBOX_D);
-        this.popMatrix();
-
-        this.enableTextures(true);
-        gl.enable(gl.DEPTH_TEST);
-    }
-
-    // SISTEMA DE COLISÃO DA CÂMARA (RAYCASTING)
-
+    /** Keeps the camera outside collidable objects when following the wagon. */
     _calculateSafeCameraPos(target, idealPos) {
         if (!this.collisionSystem || !this.collisionSystem.collidables) return idealPos;
 
@@ -518,10 +642,15 @@ export class MyIncrementalScene extends CGFscene {
 
         let minHitDist = maxDist;
         
-        // Margem de segurança para a câmara não cortar as texturas
+        // Safety margin to keep the near plane away from collision geometry.
         const CAM_RADIUS = 0.5; 
 
         for (const obj of this.collisionSystem.collidables) {
+            // Collectables should not behave like camera blockers. Dropped hay
+            // bales remain interactable for pickup, but ignoring them here
+            // prevents the follow camera from snapping forward after a drop.
+            if (obj?.isCollectible) continue;
+
             if (obj.getCollisionBoxes) {
                 for (const box of obj.getCollisionBoxes()) {
                     const expBox = {
@@ -556,6 +685,7 @@ export class MyIncrementalScene extends CGFscene {
         return idealPos;
     }
 
+    /** Raycasts from the camera target to the desired camera position against an AABB. */
     _raycastAABB(origin, dir, box) {
         const min = [box.cx - box.hw, box.cy - box.hh, box.cz - box.hd];
         const max = [box.cx + box.hw, box.cy + box.hh, box.cz + box.hd];
@@ -578,6 +708,7 @@ export class MyIncrementalScene extends CGFscene {
         return tmax < 0 ? null : tmin;
     }
 
+    /** Raycasts from the camera target to the desired camera position against a sphere. */
     _raycastSphere(origin, dir, center, radius) {
         const oc = [origin[0] - center[0], origin[1] - center[1], origin[2] - center[2]];
         const b = 2.0 * (oc[0]*dir[0] + oc[1]*dir[1] + oc[2]*dir[2]);
@@ -588,47 +719,38 @@ export class MyIncrementalScene extends CGFscene {
         return t > 0 ? t : null;
     }
 
-    spawnHayBalesOnPath() {
-        const size = this.terrain.size;
-        const halfSize = size / 2;
-        const barnPos = this.barn.getPosition ? this.barn.getPosition() : [0, 0, 0];
-
-        let attempts = 0;
-        const maxAttempts = 2000;
-
-        while (this.hayBales.length < HAY_BALE.SPAWN_COUNT && attempts < maxAttempts) {
-            attempts++;
-
-            const x = (Math.random() * size) - halfSize;
-            const z = (Math.random() * size) - halfSize;
-
-            const u = (x + halfSize) / size;
-            const v = (z + halfSize) / size;
-
-            if (this.terrain.getPathValue(u, v) < 0.5) continue;
-
-            const distToBarn = Math.sqrt((x - barnPos[0])**2 + (z - barnPos[2])**2);
-            if (distToBarn < HAY_BALE.MIN_SPAWN_DISTANCE_FROM_BARN) continue;
-
-            let tooCloseToOtherBale = false;
-            for (const bale of this.hayBales) {
-                const distToBale = Math.sqrt((x - bale.position[0])**2 + (z - bale.position[2])**2);
-                if (distToBale < HAY_BALE.MIN_SPAWN_DISTANCE_FROM_OTHER_BALES) {
-                    tooCloseToOtherBale = true;
-                    break;
-                }
-            }
-            if (tooCloseToOtherBale) continue;
-
-            const y = this.terrain.getSmoothHeightAt(x, z);
-
-            const rotation = Math.random() * Math.PI * 2;
-            const newBale = new HayBale(this, [x, y, z], rotation, 1.0);
-
-            this.hayBales.push(newBale);
-            this.collisionSystem.register(newBale);
+    /** Returns terrain height through SpawnSystem so all gameplay placement uses one sampler. */
+    getTerrainHeight(x, z) {
+        if (this.spawnSystem) {
+            return this.spawnSystem.getTerrainHeight(x, z);
         }
+        return 0;
+    }
 
-        console.log(`Spawned ${this.hayBales.length} hay bales successfully after ${attempts} attempts.`);
+    /** Respawns collectables and obstacles, then exposes them for rendering. */
+    resetGameplayItems() {
+        this.gameplaySystem?.clearPendingRespawns?.();
+        this.spawnGameplayItems();
+    }
+
+    /** Delegates terrain-aware item creation to SpawnSystem. */
+    spawnGameplayItems() {
+        this.spawnSystem?.setContext({
+            terrain: this.terrain,
+            barn: this.barn,
+            collisionSystem: this.collisionSystem
+        });
+
+        const spawned = this.spawnSystem?.spawnAll();
+        this.hayBales = spawned?.hayBales ?? [];
+        this.rocks = spawned?.rocks ?? [];
+        this.arrowMarkers = spawned?.arrowMarkers ?? [];
+
+        this.gameplaySystem?.updateHayBaleVisibilityAndMarkers(
+            this.wagon,
+            this.hayBales,
+            this.arrowMarkers,
+            0
+        );
     }
 }

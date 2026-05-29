@@ -25,7 +25,7 @@ export class MyNapaCover extends CGFobject {
 
         const sagDepth = this.archRadius * 0.15;
 
-        // Vértices
+        // Vertices
         for (let i = 0; i <= this.samplesX; i++) {
 
             const tx = i / this.samplesX;
@@ -63,7 +63,7 @@ export class MyNapaCover extends CGFobject {
             }
         }
 
-        // Índices
+        // Indices
         for (let i = 0; i < this.samplesX; i++) {
             for (let j = 0; j < this.samplesZ; j++) {
 

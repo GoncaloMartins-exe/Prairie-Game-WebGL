@@ -1,5 +1,9 @@
 import { WAGON, WAGON_MOVEMENT, WORLD } from '../core/SceneConstants.js';
 
+/**
+ * Applies keyboard movement intent to wagon speed, steering, heading, and
+ * terrain-following pitch. Rendering classes consume the resulting transform.
+ */
 export class MovementSystem {
   constructor(config = {}) {
     this.acceleration = config.acceleration ?? WAGON.ACCELERATION;
@@ -7,11 +11,17 @@ export class MovementSystem {
     this.maxSpeed = config.maxSpeed ?? WAGON.MAX_SPEED;
     this.turnRate = config.turnRate ?? WAGON.TURN_RATE;
     this.friction = config.friction ?? WAGON.FRICTION;
-    this.mapRadius = config.mapRadius ?? WORLD.PLAYABLE_RADIUS;
+    this.boundaryMargin = config.boundaryMargin ?? WAGON.BOUNDARY_MARGIN ?? 7.5;
   }
 
+  /** Advances wagon kinematics and aligns the body to the terrain surface. */
   update(wagon, input, dt) {
     if (!wagon || dt <= 0) return;
+
+    // Store the transform before integration for debug/recovery systems that
+    // need to know the most recent movement state. Obstacle resolution itself
+    // uses non-bouncy separation so the wagon can steer away after contact.
+    wagon.recordSafeTransform?.();
 
     if (input.forward) wagon.speed += this.acceleration * dt;
     if (input.brake) wagon.speed -= this.brakeFactor * dt;
@@ -34,7 +44,7 @@ export class MovementSystem {
     if (input.left) wagon.steeringAngle += this.turnRate * dt;
     if (input.right) wagon.steeringAngle -= this.turnRate * dt;
 
-    // retorno suave ao centro
+    // Smoothly return steering to center when the player stops turning.
     if (!input.left && !input.right && wagon.speed > 0.4) {
         wagon.steeringAngle *= Math.exp(-5.0 * dt);
 
@@ -60,51 +70,57 @@ export class MovementSystem {
     wagon.position[0] += dx;
     wagon.position[2] += dz;
 
-    // VERIFICAÇÃO DE LIMITE DO MAPA
-    const currentX = wagon.position[0];
-    const currentZ = wagon.position[2];
-    
-    const distFromCenter = Math.sqrt(currentX * currentX + currentZ * currentZ);
+    // Clamp against the square terrain bounds rather than a circular radius.
+    // The path texture reaches toward the sides/corners of the square map, so a
+    // radial clamp made legitimate outer paths unreachable. Independent X/Z
+    // clamping keeps the wagon on terrain while still letting it slide along an
+    // edge and turn back into the prairie.
+    const terrainSize = ground?.size ?? WORLD.TERRAIN_SIZE ?? 1000;
+    const halfTerrain = terrainSize * 0.5;
+    const boundaryMargin = Math.max(1, this.boundaryMargin);
+    const min = -halfTerrain + boundaryMargin;
+    const max =  halfTerrain - boundaryMargin;
 
-    if (distFromCenter > this.mapRadius) {
-        const pushBackAmount = 6.0; 
-        const safeDistance = this.mapRadius - pushBackAmount;
+    const clampedX = Math.max(min, Math.min(max, wagon.position[0]));
+    const clampedZ = Math.max(min, Math.min(max, wagon.position[2]));
+    const hitBoundary = clampedX !== wagon.position[0] || clampedZ !== wagon.position[2];
 
-        wagon.position[0] = (currentX / distFromCenter) * safeDistance;
-        wagon.position[2] = (currentZ / distFromCenter) * safeDistance;
+    wagon.position[0] = clampedX;
+    wagon.position[2] = clampedZ;
 
-        wagon.speed = 0;
+    if (hitBoundary) {
+        wagon.speed = Math.min(wagon.speed, WAGON.BOUNDARY_MAX_SPEED ?? 1.4);
     }
 
     if (ground && typeof ground.getSmoothHeightAt === 'function') {
         const cosD = Math.cos(wagon.direction);
         const sinD = Math.sin(wagon.direction);
 
-        // Centro do Eixo Frontal (Pivot) em coordenadas globais
+        // Front axle pivot in world coordinates.
         const fx = wagon.position[0] + WAGON.FRONT_AXLE_Z * sinD;
         const fz = wagon.position[2] + WAGON.FRONT_AXLE_Z * cosD;
 
-        // Direção global para onde o conjunto frontal está virado (Direção + Steering)
+        // World direction of the articulated front assembly.
         const frontAssemblyAngle = wagon.direction + wagon.frontWheelSteering;
         const cosFA = Math.cos(frontAssemblyAngle);
         const sinFA = Math.sin(frontAssemblyAngle);
 
-        // Distância local entre o eixo frontal e a amostragem do cavalo
+        // Local distance between the front axle and the horse sampling point.
         const horseDist = WAGON.HORSE_OFFSET[2] - WAGON.FRONT_AXLE_Z;
 
-        // Posição global da frente do cavalo
+        // World position used to estimate the horse/front assembly slope.
         const hx = fx + horseDist * sinFA;
         const hz = fz + horseDist * cosFA;
 
-        // Alturas para o Conjunto Frontal
+        // Terrain heights for the front assembly.
         const hAxle = ground.getSmoothHeightAt(fx, fz);
         const hHorse = ground.getSmoothHeightAt(hx, hz);
 
-        // Inclinação (relativo ao corpo da carroça)
+        // Front pitch relative to the wagon body.
         const absoluteFrontPitch = Math.atan2(hHorse - hAxle, horseDist);
         wagon.frontPitch = absoluteFrontPitch - wagon.pitch;
 
-        // Posições das Rodas Traseiras (Esquerda e Direita)
+        // Rear wheel positions used to average rear axle height.
         const rlx = wagon.position[0] + WAGON.REAR_WHEEL_OFFSET_X * cosD + WAGON.REAR_AXLE_Z * sinD;
         const rlz = wagon.position[2] - WAGON.REAR_WHEEL_OFFSET_X * sinD + WAGON.REAR_AXLE_Z * cosD;
 
@@ -116,11 +132,11 @@ export class MovementSystem {
         
         const hRearAxle = (hRearLeft + hRearRight) / 2;
 
-        // Inclinação da Carroça, dependente da linha entre o Pivot Dianteiro e o Eixo Traseiro
+        // Body pitch from the rear axle to the front pivot.
         const axleDist = WAGON.FRONT_AXLE_Z - WAGON.REAR_AXLE_Z;
         wagon.pitch = Math.atan2(hAxle - hRearAxle, axleDist);
 
-        // Altura central Y da carroça (origem [0,0,0]) calculada por interpolação linear entre os eixos
+        // Center height from linear interpolation between rear and front axles.
         const t = (0 - WAGON.REAR_AXLE_Z) / axleDist;
         wagon.position[1] = hRearAxle + t * (hAxle - hRearAxle);
     }

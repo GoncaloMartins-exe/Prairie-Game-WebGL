@@ -120,7 +120,7 @@ class WagonWalls {
         this.plank.display();
         this.scene.popMatrix();
 
-        // Parede de trás
+        // Back wall
         this.scene.pushMatrix();
         this.scene.translate(0, newCenterY, -bedLength * 0.5 + WAGON.WALL_THICKNESS * 0.5);
         this.scene.rotate(Math.PI / 2, 0, 0, 1);
@@ -128,7 +128,7 @@ class WagonWalls {
         this.plank.display();
         this.scene.popMatrix();
 
-        // Frames (fora da carroça)
+        // Outer wall frames
         appearance.setAmbient(0.95, 0.88, 0.72, 1.0);
         appearance.setDiffuse(1.0,  0.92, 0.75, 1.0);
         appearance.apply();
@@ -153,13 +153,13 @@ class WagonWalls {
         this.drawWallFrame(bedWidth, totalHeight, WAGON.WALL_FRAME_DEPTH, 2);
         this.scene.popMatrix();
 
-        // Frame de trás
+        // Rear frame
         this.scene.pushMatrix();
         this.scene.translate(0, newCenterY, -bedLength * 0.5 - WAGON.WALL_FRAME_DEPTH * 0.5);
         this.drawWallFrame(bedWidth, totalHeight, WAGON.WALL_FRAME_DEPTH, 2);
         this.scene.popMatrix();
 
-        // Reset da aparência
+        // Restore the default material
         appearance.setAmbient(0.7, 0.7, 0.7, 1.0);
         appearance.setDiffuse(0.9, 0.9, 0.9, 1.0);
         appearance.apply();
@@ -215,14 +215,14 @@ class WagonWalls {
         for (let i = 0; i < numPlanks; i++) {
             const xPos = -width * 0.5 + (width / (numPlanks + 1)) * (i + 1);
 
-            // Tábua superior
+            // Upper plank
             this.scene.pushMatrix();
             this.scene.translate(xPos, yUpper, 0);
             this.scene.scale(t * 0.8, plankHeight, depth * 0.9);
             this.plank.display();
             this.scene.popMatrix();
 
-            // Tábua inferior
+            // Lower plank
             this.scene.pushMatrix();
             this.scene.translate(xPos, yLower, 0);
             this.scene.scale(t * 0.8, plankHeight, depth * 0.9);
