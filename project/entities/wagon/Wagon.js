@@ -126,11 +126,13 @@ export class Wagon {
             neckY: 2.60,
             neckZ: 1.0
         };
+        this.updateReinOffsets();
     }
 
     setHorse(index) {
         if (index >= 0 && index < this.horses.length) {
             this.activeHorseIndex = index;
+            this.updateReinOffsets();
         }
     }
 
@@ -356,6 +358,7 @@ export class Wagon {
         this.scene.popMatrix();
 
         // Fios a ligar ao cavalo
+        this.updateReinOffsets();
         this.reinAppearance.apply();
         
         const cosPitch = Math.cos(WAGON.FRONT_STICK_PITCH);
@@ -466,6 +469,24 @@ export class Wagon {
         if (this.hayBalesCount < 2) {
             this.hayBalesCount++;
         }
+    }
+
+    updateReinOffsets() {
+        const horseFrameConfigs = {
+            0: { neckX: 0.25, neckY: 3.2, neckZ: 1.0, sagY: 0.0 },  // Parado   (H1)
+            1: { neckX: 0.18, neckY: 3.2, neckZ: 1.30, sagY: 0.0 }, // Passo 1  (H2)
+            2: { neckX: 0.20, neckY: 2.9, neckZ: 1.50, sagY: 0.0 }, // Passo 2  (H3)
+            3: { neckX: 0.18, neckY: 2.8, neckZ: 1.48, sagY: 0.0 }, // Passo 3  (H4)
+            4: { neckX: 0.18, neckY: 2.7, neckZ: 1.40, sagY: 0.0 }, // Passo 4  (H5)
+            5: { neckX: 0.18, neckY: 3.0, neckZ: 1.40, sagY: 0.0 }, // Passo 5  (H6)
+        };
+
+        const currentConfig = horseFrameConfigs[this.activeHorseIndex] || horseFrameConfigs[0];
+
+        this.reinOffsets.neckX = currentConfig.neckX;
+        this.reinOffsets.neckY = currentConfig.neckY;
+        this.reinOffsets.neckZ = currentConfig.neckZ;
+        this.reinOffsets.sagY  = currentConfig.sagY;
     }
 
     drawReinSegment(p1, p2) {
