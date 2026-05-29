@@ -109,6 +109,23 @@ export class Wagon {
         this.hayBalesCount = 0;
         this.hayBaleModel1 = new HayBale(scene, [0, 0, 0], 0, 0.8);
         this.hayBaleModel2 = new HayBale(scene, [0, 0, 0], 0, 0.8);
+
+        this.reinCylinder = new MyCylinder(scene, 8, 1);
+        this.reinAppearance = new CGFappearance(scene);
+        this.reinAppearance.setAmbient(0.2, 0.15, 0.1, 1.0);
+        this.reinAppearance.setDiffuse(0.3, 0.2, 0.1, 1.0);
+        this.reinAppearance.setSpecular(0.1, 0.1, 0.1, 1.0);
+        this.reinAppearance.setShininess(10);
+
+        // OFFSETS
+        this.reinOffsets = {
+            thickness: 0.02,
+            sagY: 0,
+
+            neckX: 0.25,
+            neckY: 2.60,
+            neckZ: 1.0
+        };
     }
 
     setHorse(index) {
@@ -338,6 +355,34 @@ export class Wagon {
         this.horses[this.activeHorseIndex].display();
         this.scene.popMatrix();
 
+        // Fios a ligar ao cavalo
+        this.reinAppearance.apply();
+        
+        const cosPitch = Math.cos(WAGON.FRONT_STICK_PITCH);
+        const sinPitch = Math.sin(WAGON.FRONT_STICK_PITCH);
+
+        const stickTipY = -WAGON.FRONT_STICK_LENGTH * sinPitch; 
+        const stickTipZ = WAGON.FRONT_STICK_LENGTH * cosPitch;
+
+        const leftStickTip  = [-stickX, stickTipY, stickTipZ];
+        const rightStickTip = [ stickX, stickTipY, stickTipZ];
+
+        const horseLocalX = WAGON.HORSE_OFFSET[0];
+        const horseLocalY = WAGON.HORSE_OFFSET[1] - yFront;
+        const horseLocalZ = WAGON.HORSE_OFFSET[2] - WAGON.FRONT_AXLE_Z;
+
+        const leftNeck  = [horseLocalX - this.reinOffsets.neckX, horseLocalY + this.reinOffsets.neckY, horseLocalZ + this.reinOffsets.neckZ];
+        const rightNeck = [horseLocalX + this.reinOffsets.neckX, horseLocalY + this.reinOffsets.neckY, horseLocalZ + this.reinOffsets.neckZ];
+
+        const leftSag  = [(leftStickTip[0] + leftNeck[0]) * 0.5,  ((leftStickTip[1] + leftNeck[1]) * 0.5) + this.reinOffsets.sagY,  (leftStickTip[2] + leftNeck[2]) * 0.5];
+        const rightSag = [(rightStickTip[0] + rightNeck[0]) * 0.5, ((rightStickTip[1] + rightNeck[1]) * 0.5) + this.reinOffsets.sagY, (rightStickTip[2] + rightNeck[2]) * 0.5];
+
+        this.drawReinSegment(leftStickTip, leftSag);
+        this.drawReinSegment(leftSag, leftNeck);
+
+        this.drawReinSegment(rightStickTip, rightSag);
+        this.drawReinSegment(rightSag, rightNeck);
+
         // Rodas dianteiras (rolamento sem frontPitch)
         this.scene.rotate(this.wheelRotation, 1, 0, 0);
         this.displayAxleCentered(WAGON.FRONT_AXLE_LENGTH);
@@ -421,5 +466,24 @@ export class Wagon {
         if (this.hayBalesCount < 2) {
             this.hayBalesCount++;
         }
+    }
+
+    drawReinSegment(p1, p2) {
+        const dx = p2[0] - p1[0];
+        const dy = p2[1] - p1[1];
+        const dz = p2[2] - p1[2];
+        const distance = Math.sqrt(dx * dx + dy * dy + dz * dz);
+
+        this.scene.pushMatrix();
+        this.scene.translate(p1[0], p1[1], p1[2]);
+        
+        this.scene.rotate(Math.atan2(dx, dz), 0, 1, 0);
+        
+        this.scene.rotate(-Math.atan2(dy, Math.sqrt(dx * dx + dz * dz)), 1, 0, 0);
+        
+        this.scene.scale(this.reinOffsets.thickness, this.reinOffsets.thickness, distance);
+        
+        this.reinCylinder.display();
+        this.scene.popMatrix();
     }
 }
