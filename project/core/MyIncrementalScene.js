@@ -286,7 +286,7 @@ export class MyIncrementalScene extends CGFscene {
         const cy = wPos[1];
         const cz = wPos[2];
 
-        const target = [cx, cy + 1.5, cz];
+        const target = [cx, cy + 3.5, cz];
 
         if (!this.lastTarget) {
             this.lastTarget = [target[0], target[1], target[2]];
@@ -324,8 +324,8 @@ export class MyIncrementalScene extends CGFscene {
         // CAMERA 0 - FOLLOW FIXA ATRÁS DA CARROÇA
         // =====================================================
         if (this.cameraMode === 0) {
-            const baseBackDistance = 10;
-            const baseHeightOffset = 3.5;
+            const baseBackDistance = 8;
+            const baseHeightOffset = 2;
             const baseTotalDistance = Math.sqrt(baseBackDistance * baseBackDistance + baseHeightOffset * baseHeightOffset);
 
             const MIN_ZOOM_3D = 8;
