@@ -618,16 +618,23 @@ export class Wagon {
 
     /** Moves a world bale into wagon cargo without applying delivery rewards. */
     pickupBale(bale) {
-        if (!bale || bale.pickedUp) {
-            return false;
-        }
-
-        bale.pickUp?.();
-        this.carriedBales.push(bale);
-        this.hayBalesCount = this.carriedBales.length;
-        this.nearbyBale = null;
-        return true;
+    if (!bale || bale.pickedUp) {
+        return false;
     }
+
+    const maxCarriedBales = WAGON.MAX_CARRIED_BALES ?? 2;
+
+    if (this.carriedBales.length >= maxCarriedBales) {
+        return false;
+    }
+
+    bale.pickUp?.();
+    this.carriedBales.push(bale);
+    this.hayBalesCount = this.carriedBales.length;
+    this.nearbyBale = null;
+
+    return true;
+}
 
     addHayBale(bale = null) {
         // Backwards-compatible helper used by older collision code.
