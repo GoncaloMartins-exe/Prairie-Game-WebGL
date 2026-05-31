@@ -218,7 +218,7 @@ The project includes the following advanced features:
 
 ### Screenshot 5 — Gameplay / Delivery / Interface
 
-![Gameplay and interface](screenshots/project-t01g02-5.png)
+![Gameplay and interface](screenshots/project-t01g02-5.gif)
 
 ---
 
