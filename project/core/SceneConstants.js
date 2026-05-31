@@ -72,23 +72,23 @@ export const TEXTURES = {
 };
 
 export const SHADERS = {
-    SKY_VERT: 'assets/shaders/sky.vert?v=1',
-    SKY_FRAG: 'assets/shaders/sky.frag?v=1',
+    SKY_VERT: 'assets/shaders/sky.vert?v=2',
+    SKY_FRAG: 'assets/shaders/sky.frag?v=2',
 
-    CLOUD_VERT: 'assets/shaders/cloud.vert?v=82',
-    CLOUD_FRAG: 'assets/shaders/cloud.frag?v=82',
+    CLOUD_VERT: 'assets/shaders/cloud.vert?v=85',
+    CLOUD_FRAG: 'assets/shaders/cloud.frag?v=85',
 
-    DELIVERY_AURA_VERT: 'assets/shaders/deliveryAura.vert?v=4',
-    DELIVERY_AURA_FRAG: 'assets/shaders/deliveryAura.frag?v=4',
+    DELIVERY_AURA_VERT: 'assets/shaders/deliveryAura.vert?v=7',
+    DELIVERY_AURA_FRAG: 'assets/shaders/deliveryAura.frag?v=7',
 
-    ARROW_GLOW_VERT: 'assets/shaders/arrowGlow.vert?v=1',
-    ARROW_GLOW_FRAG: 'assets/shaders/arrowGlow.frag?v=1',
+    ARROW_GLOW_VERT: 'assets/shaders/arrowGlow.vert?v=8',
+    ARROW_GLOW_FRAG: 'assets/shaders/arrowGlow.frag?v=8',
 
-    GROUND_PLANE_VERT: 'assets/shaders/elevation.vert?v=2',
-    GROUND_PLANE_FRAG: 'assets/shaders/elevation.frag?v=2',
+    GROUND_PLANE_VERT: 'assets/shaders/elevation.vert?v=3',
+    GROUND_PLANE_FRAG: 'assets/shaders/elevation.frag?v=3',
 
-    GRASS_TEXTURE_VERT: 'assets/shaders/grassTexture.vert?v=3', 
-    GRASS_TEXTURE_FRAG: 'assets/shaders/grassTexture.frag?v=3'
+    GRASS_TEXTURE_VERT: 'assets/shaders/grassTexture.vert?v=10', 
+    GRASS_TEXTURE_FRAG: 'assets/shaders/grassTexture.frag?v=10'
 };
 
 export const MODELS = {

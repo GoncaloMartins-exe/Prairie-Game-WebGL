@@ -27,7 +27,7 @@ export class CloudLayer {
         this.shader = new CGFshader(scene.gl, SHADERS.CLOUD_VERT, SHADERS.CLOUD_FRAG);
 
         this.appearance.setTexture(this.texture);
-        this.appearance.setTextureWrap('REPEAT', 'CLAMP_TO_EDGE');
+        this.appearance.setTextureWrap('REPEAT', 'REPEAT');
 
         // Mesh rotation and shader UV drift combine into a slow moving cloud layer.
         this.rotationSpeed = 0.012;
