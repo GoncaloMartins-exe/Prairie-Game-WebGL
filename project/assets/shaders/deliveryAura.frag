@@ -1,3 +1,4 @@
+/* Fragment shader for the animated delivery-zone aura feedback. */
 #ifdef GL_ES
 precision highp float;
 #endif

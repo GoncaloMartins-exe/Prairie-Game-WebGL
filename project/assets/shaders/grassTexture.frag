@@ -1,3 +1,4 @@
+/* Fragment shader for vegetation texture alpha and color output. */
 #ifdef GL_ES
 precision highp float;
 #endif

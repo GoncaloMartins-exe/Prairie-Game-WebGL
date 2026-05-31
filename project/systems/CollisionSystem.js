@@ -1,5 +1,3 @@
-import { WAGON } from '../core/SceneConstants.js';
-
 /**
  * Resolves wagon collisions against registered world objects.
  *

@@ -1,7 +1,13 @@
 import { CGFobject } from '../../lib/CGF.js';
 import { WAGON } from '../../core/SceneConstants.js';
 
-export class MyNapaCover extends CGFobject {
+/**
+ * Curved canvas surface used between two wagon cover ribs.
+ *
+ * The mesh follows a semi-circular arch with a slight sag so the covered wagon
+ * reads as fabric instead of a rigid cylinder section.
+ */
+export class WagonCanvasPanel extends CGFobject {
 
     constructor(scene, archRadius, length, texture, samplesX = 40, samplesZ = 20) {
         super(scene);
@@ -25,7 +31,7 @@ export class MyNapaCover extends CGFobject {
 
         const sagDepth = this.archRadius * 0.15;
 
-        // Vertices
+        // Generate the curved panel vertices and texture coordinates.
         for (let i = 0; i <= this.samplesX; i++) {
 
             const tx = i / this.samplesX;
@@ -63,7 +69,7 @@ export class MyNapaCover extends CGFobject {
             }
         }
 
-        // Indices
+        // Connect neighbouring samples into triangles.
         for (let i = 0; i < this.samplesX; i++) {
             for (let j = 0; j < this.samplesZ; j++) {
 

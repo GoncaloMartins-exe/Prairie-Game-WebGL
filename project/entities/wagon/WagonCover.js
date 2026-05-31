@@ -1,7 +1,10 @@
+/**
+ * Covered wagon fabric frame and canvas panels.
+ */
 import { CGFappearance, CGFtexture } from '../../lib/CGF.js';
 import { MyCylinder } from '../../primitives/MyCylinder.js';
 import { WAGON, TEXTURES } from '../../core/SceneConstants.js';
-import { MyNapaCover } from './MyNapaCover.js';
+import { WagonCanvasPanel } from './WagonCanvasPanel.js';
 
 export class WagonCover {
     constructor(scene) {
@@ -9,7 +12,6 @@ export class WagonCover {
 
         this.cylinder = new MyCylinder(scene, WAGON.COVER_ARCH_SEGMENTS, 1);
 
-        this.napas = [];
 
         this.metalAppearance = new CGFappearance(scene);
         this.metalAppearance.setAmbient(0.2, 0.2, 0.2, 1);
@@ -72,7 +74,7 @@ export class WagonCover {
         this.displaySegment(straightH);
         this.scene.popMatrix();
 
-        // Arco semicircular
+        // Semicircular arch
         const arcBaseY = wallTopY + straightH;
 
         for (let i = 0; i < segments; i++) {
@@ -100,9 +102,9 @@ export class WagonCover {
     }
 
     display() {
-        const { BED_LENGTH, COVER_ARCH_COUNT, FRONT_AXLE_Z, REAR_AXLE_Z } = WAGON;
+        const { BED_LENGTH, COVER_ARCH_COUNT } = WAGON;
 
-        // Limites frontal e traseiro da cobertura
+        // Front and rear cover limits
         const zStart = -BED_LENGTH * 0.5;
         const zEnd   =  BED_LENGTH * 0.5;
         
@@ -112,7 +114,7 @@ export class WagonCover {
         // Height of the vertical arch sections
         const straightH = WAGON.COVER_ARCH_HEIGHT * 0.25;
 
-        // Base do arco semicircular
+        // Base of the semicircular arch
         const arcBaseY = wallTopY + straightH;
 
         const archZPositions = [];
@@ -123,7 +125,7 @@ export class WagonCover {
             archZPositions.push(z);
         }
 
-        // Desenho dos aros
+        // Draw the cover ribs
         for (let i = 0; i < COVER_ARCH_COUNT; i++) {
             this.scene.pushMatrix();
             this.scene.translate(0, 0, archZPositions[i]);
@@ -131,7 +133,7 @@ export class WagonCover {
             this.scene.popMatrix();
         }
 
-        // Desenho das napas
+        // Draw the fabric panels
         for (let i = 0; i < COVER_ARCH_COUNT - 1; i++) {
 
             const z0 = archZPositions[i];
@@ -140,12 +142,12 @@ export class WagonCover {
             const sectionLength = z1 - z0;
             const centerZ = (z0 + z1) * 0.5;
 
-            const napa = new MyNapaCover(this.scene, WAGON.BED_WIDTH * 0.5, sectionLength, this.canvasTexture);
+            const canvasPanel = new WagonCanvasPanel(this.scene, WAGON.BED_WIDTH * 0.5, sectionLength, this.canvasTexture);
 
             this.scene.pushMatrix();
             this.scene.translate(0, arcBaseY, centerZ);
             this.canvasAppearance.apply();
-            napa.display();
+            canvasPanel.display();
             this.scene.popMatrix();
         }
     }

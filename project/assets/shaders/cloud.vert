@@ -1,3 +1,4 @@
+/* Vertex shader for the rotating cloud dome layer. */
 precision highp float;
 
 attribute vec3 aVertexPosition;

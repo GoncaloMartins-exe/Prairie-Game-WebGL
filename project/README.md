@@ -4,14 +4,14 @@
 
 **Course:** Computer Graphics / Computação Gráfica — L.EIC, FEUP  
 **Academic Year:** 2025/2026  
-**Class Section:** TXX  
-**Group:** GXX
+**Class Section:** T01  
+**Group:** G02
 
 | Name | Student Number |
 | --- | --- |
-| Gonçalo Martins | upXXXXXXXXX |
-| Guilherme Sá | upXXXXXXXXX |
-| Henrique Vilarinho | upXXXXXXXXX |
+| Gonçalo Martins | 202306967 |
+| Guilherme Sá | 202409670 |
+| Henrique Vilarinho | 202307037 |
 
 ---
 
@@ -194,34 +194,31 @@ The project includes the following advanced features:
 - The scene is visually dense and may still be demanding on lower-end hardware, especially because of dense animated vegetation and imported OBJ horse models.
 - Collision uses simplified gameplay proxies rather than exact mesh collision. This improves stability but can differ slightly from the visual mesh boundaries.
 - The minimap is an approximate 2D gameplay aid. It reuses the path map and entity positions, but it is not a second 3D render.
-- Carrying many hay bales is supported by gameplay logic and the HUD, but the visible wagon cargo is simplified to avoid excessive clipping inside the wagon.
-- Final screenshot links and class/group identifiers still need to be completed before submission.
+- Carried hay bales use a simplified display inside the wagon to avoid excessive clipping.
 
 ---
 
 ## Screenshots
 
-> Replace the placeholders below with the final submitted images or repository-relative links.
-
 ### Screenshot 1 — Overall Scene Overview
 
-![Overall scene overview](screenshots/project-tXXgXX-1.png)
+![Overall scene overview](screenshots/project-t01g02-1.png)
 
 ### Screenshot 2 — Flowers, Rocks, and Floor Detail
 
-![Flowers, rocks, and floor detail](screenshots/project-tXXgXX-2.png)
+![Flowers, rocks, and floor detail](screenshots/project-t01g02-2.png)
 
 ### Screenshot 3 — Wagon Close-up
 
-![Wagon close-up](screenshots/project-tXXgXX-3.png)
+![Wagon close-up](screenshots/project-t01g02-3.png)
 
 ### Screenshot 4 — Shader Animation
 
-![Shader animation](screenshots/project-tXXgXX-4.gif)
+![Shader animation](screenshots/project-t01g02-4.gif)
 
 ### Screenshot 5 — Gameplay / Delivery / Interface
 
-![Gameplay and interface](screenshots/project-tXXgXX-5.png)
+![Gameplay and interface](screenshots/project-t01g02-5.png)
 
 ---
 

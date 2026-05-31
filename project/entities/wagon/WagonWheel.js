@@ -63,14 +63,14 @@ export class WagonWheel {
         this.cylinder.display();
         this.scene.popMatrix();
         
-        // Face lateral esquerda do aro
+        // Left side face of the rim
         this.scene.pushMatrix();
         this.scene.rotate(Math.PI / 2, 0, 1, 0);
         this.scene.translate(0, 0, wheelWidth / 2);
         rimFace.display();
         this.scene.popMatrix();
 
-        // Face lateral direita do aro
+        // Right side face of the rim
         this.scene.pushMatrix();
         this.scene.rotate(-Math.PI / 2, 0, 1, 0);
         this.scene.translate(0, 0, wheelWidth / 2);

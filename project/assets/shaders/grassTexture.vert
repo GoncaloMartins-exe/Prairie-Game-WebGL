@@ -1,3 +1,4 @@
+/* Vertex shader for wind animation on grass and flower billboards. */
 attribute vec3 aVertexPosition;
 attribute vec2 aTextureCoord;
 

@@ -1,3 +1,4 @@
+/* Vertex shader for the sky dome gradient. */
 precision highp float;
 
 attribute vec3 aVertexPosition;

@@ -44,7 +44,7 @@ export const TEXTURES = {
         AXLE: 'assets/textures/wagon/wagon_axle_wood.jpg',
         CANVAS: 'assets/textures/wagon/wagon_canvas_cloth.jpg',
         DARK_WOOD: 'assets/textures/wagon/wagon_dark_wood.jpg',
-        WEATHERED_WOOD: 'assets/textures/wagon/wagon_weathered_wood.jpg',
+        WEATHERED_WOOD: 'assets/textures/wagon/wagon_weathered_wood.jpg'
     },
 
     ROCKS: {
@@ -53,9 +53,9 @@ export const TEXTURES = {
         BROWN: 'assets/textures/world/rocks/rock_brown.jpg',
         MOSSY: 'assets/textures/world/rocks/rock_mossy.jpg'
     },
-    
+
     TERRAIN: {
-        GROUND: "assets/textures/world/terrain/prairie_ground.jpg",
+        GROUND: 'assets/textures/world/terrain/prairie_ground.jpg',
         HEIGHT_MAP: 'assets/textures/world/terrain/terrain_heightmap.png',
         GRASS: 'assets/textures/world/flora/grass.png',
         GRASS_WIND: 'assets/textures/world/terrain/terrain_heightmap_subtle.png',
@@ -66,7 +66,6 @@ export const TEXTURES = {
             PINK: 'assets/textures/world/flora/pink_flower.png',
             PURPLE: 'assets/textures/world/flora/purple_flower.png',
             WHITE: 'assets/textures/world/flora/white_flower.png'
-
         }
     }
 };
@@ -87,7 +86,7 @@ export const SHADERS = {
     GROUND_PLANE_VERT: 'assets/shaders/elevation.vert?v=3',
     GROUND_PLANE_FRAG: 'assets/shaders/elevation.frag?v=3',
 
-    GRASS_TEXTURE_VERT: 'assets/shaders/grassTexture.vert?v=10', 
+    GRASS_TEXTURE_VERT: 'assets/shaders/grassTexture.vert?v=10',
     GRASS_TEXTURE_FRAG: 'assets/shaders/grassTexture.frag?v=10'
 };
 
@@ -97,7 +96,7 @@ export const MODELS = {
     HORSE3: 'assets/models/H3.obj',
     HORSE4: 'assets/models/H4.obj',
     HORSE5: 'assets/models/H5.obj',
-    HORSE6: 'assets/models/H6.obj',
+    HORSE6: 'assets/models/H6.obj'
 };
 
 export const WORLD = {
@@ -336,7 +335,6 @@ export const BARN_PROPS = {
     WEATHER_VANE_OFFSET: [0, 0, 0.2]
 };
 
-
 export const DELIVERY_ZONE = {
     // Authored against WORLD.BASE_TERRAIN_SIZE; scaled through WorldLayout.
     // Kept in front of the barn, inside the central path hub.
@@ -486,7 +484,7 @@ export const WAGON = {
 
     COLLISION_RADIUS: 3.2,
 
-    // Unlimited cargo: every collected bale stays in the wagon until delivery/drop.
+    // Carry and display limits are separated so visual cargo can be tuned independently.
     MAX_CARRIED_BALES: 2,
     CARGO_VISIBLE_BALES: 6,
 
@@ -524,7 +522,7 @@ export const WAGON = {
     // Terrain-edge clamp. The clamp is square, matching the terrain footprint,
     // so authored side/corner paths remain reachable.
     BOUNDARY_MARGIN: 6.0,
-    BOUNDARY_MAX_SPEED: 1.4,
+    BOUNDARY_MAX_SPEED: 1.4
 };
 
 export const WAGON_MOVEMENT = {
@@ -630,10 +628,8 @@ export const SPAWN = {
     // Spawn ratios intentionally allow both path and non-path gameplay items.
     PATH_VALUE_THRESHOLD: 0.42,
     HAY_ON_PATH_RATIO: 0.35,
-    ROCK_ON_PATH_RATIO: 0.25,
-
+    ROCK_ON_PATH_RATIO: 0.25
 };
-
 
 export const PERFORMANCE = {
     // Original dense prairie settings. Spacing, grid size, and blade counts
@@ -687,6 +683,5 @@ export const DEBUG = {
     AXIS_SIZE: 10,
 
     SHOW_CLOUDS: true,
-    SHOW_HORIZON: true,
-
+    SHOW_HORIZON: true
 };

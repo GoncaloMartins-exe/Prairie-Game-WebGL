@@ -1,3 +1,4 @@
+/* Fragment shader for terrain texture and path-map blending. */
 #ifdef GL_ES
 precision highp float;
 #endif

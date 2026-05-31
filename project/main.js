@@ -1,3 +1,6 @@
+/**
+ * Browser entry point for the WebCGF prairie survival scene.
+ */
 import { CGFapplication } from './lib/CGF.js';
 import { MyInterface } from './core/MyInterface.js';
 import { MyIncrementalScene } from './core/MyIncrementalScene.js';

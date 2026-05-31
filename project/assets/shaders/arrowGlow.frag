@@ -1,3 +1,4 @@
+/* Fragment shader for the animated hay-bale arrow marker glow. */
 #ifdef GL_ES
 precision highp float;
 #endif

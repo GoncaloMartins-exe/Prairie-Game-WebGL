@@ -1,3 +1,4 @@
+/* Vertex shader for the animated hay-bale arrow marker. */
 #ifdef GL_ES
 precision highp float;
 #endif

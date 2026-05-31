@@ -1,3 +1,4 @@
+/* Fragment shader for the sky dome gradient. */
 precision mediump float;
 
 varying vec3 vLocalPosition;

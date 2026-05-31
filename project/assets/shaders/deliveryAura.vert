@@ -1,3 +1,4 @@
+/* Vertex shader for the transparent delivery-zone aura. */
 #ifdef GL_ES
 precision highp float;
 #endif

@@ -1,3 +1,4 @@
+/* Fragment shader for the low, drifting cloud band. */
 precision mediump float;
 
 uniform sampler2D uSampler;
@@ -14,7 +15,7 @@ void main() {
     float heightMask = smoothstep(0.00, 0.28, h);
     float horizonFade = smoothstep(0.00, 0.24, h);
 
-    // Avoid weird artifacts exactly at the top pole.
+    // Avoid sampling artifacts exactly at the top pole.
     float radial = length(vLocalPosition.xz);
     float poleFade = smoothstep(0.04, 0.18, radial);
 
