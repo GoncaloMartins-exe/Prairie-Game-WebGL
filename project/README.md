@@ -235,7 +235,6 @@ AI assistance was used for:
 - Help refining shader behavior and shader parameters, especially for vegetation wind, cloud motion, delivery-zone feedback, and hay bale arrow markers.
 - Assistance implementing and polishing the HUD, start overlay, game-over overlay, and minimap.
 - Debugging gameplay behavior such as hay bale pickup, hay delivery, hay respawn logic, rock collisions, hitbox visualization, and map-boundary consistency.
-- Refactoring parts of the codebase for clearer separation of concerns.
-- Removing unused placeholder code and improving professional code comments.
+- Removing unused placeholder code and improving code comments.
 
 All generated or AI-assisted suggestions were reviewed, adapted, and integrated by the group. Final implementation decisions, testing, visual tuning, and submission preparation remained the responsibility of the group members.

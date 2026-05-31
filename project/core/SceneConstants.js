@@ -487,7 +487,7 @@ export const WAGON = {
     COLLISION_RADIUS: 3.2,
 
     // Unlimited cargo: every collected bale stays in the wagon until delivery/drop.
-    MAX_CARRIED_BALES: Infinity,
+    MAX_CARRIED_BALES: 2,
     CARGO_VISIBLE_BALES: 6,
 
     INITIAL_SPEED: 0,
@@ -550,7 +550,7 @@ export const HAY_BALE = {
 
     // The brief asks for nearby-only visibility. This switch makes the behavior
     // explicit, so it can be enabled again without touching gameplay code.
-    REVEAL_ONLY_NEAR_WAGON: false,
+    REVEAL_ONLY_NEAR_WAGON: true,
     VISIBLE_RADIUS: 35,
 
     // Number of active world bales kept available. Picked-up bales are replaced
@@ -683,7 +683,7 @@ export const PERFORMANCE = {
 };
 
 export const DEBUG = {
-    SHOW_AXIS: true,
+    SHOW_AXIS: false,
     AXIS_SIZE: 10,
 
     SHOW_CLOUDS: true,
